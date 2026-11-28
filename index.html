@@ -1,0 +1,3542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Аптека</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#7c3aed">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    var db = supabase.createClient(
+      'https://ulmcahkwgftaoszyeubx.supabase.co',
+      'sb_publishable_o4ZnXdnm4t-Q8umi3WlAsQ_ZZ53AndX'
+    );
+  </script>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icons/icon-192.png" />
+
+<!-- iOS: иконка на рабочий стол + запуск без рамок браузера -->
+<link rel="apple-touch-icon" href="/icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <style>
+:root {
+        --pri: #2c68bba6;
+        --pri2: #2b7de9;
+        --bg: #f2f4f8;
+        --txt: #1a1a1a
+    }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent
+        }
+        body {
+            font-family: -apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+            background: #e9edf3;
+            color: var(--txt)
+        }
+        #app {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--bg);
+            position: relative;
+            padding-bottom: 78px
+        }
+        #view {
+            padding: 14px 12px 20px;
+            animation: fadeIn .25s ease
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }}
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            overflow: hidden
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px
+        }
+        .ptile {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform .2s
+        }
+        .ptile:active {
+            transform: scale(.98)
+        }
+        .pimg {
+            position: relative;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px
+        }
+        .heartbtn,.sharebtn {
+            position: absolute;
+            border: none;
+            background: rgba(255,255,255,.95);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,.15);
+            line-height: 1
+        }
+        .heartbtn {
+            top: 7px;
+            right: 7px
+        }
+        .sharebtn {
+            top: 7px;
+            left: 7px
+        }
+        .stkbadge {
+            position: absolute;
+            bottom: 7px;
+            left: 7px;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #fff;
+            background: #ff9800
+        }
+        .stockout {
+            position: absolute;
+            bottom: 7px;
+            left: 7px;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #fff;
+            background: #e53935
+        }
+        .pname {
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 10px 2px;
+            line-height: 1.25;
+            min-height: 33px
+        }
+        .psubst {
+            font-size: 11px;
+            color: #8a8f98;
+            padding: 0 10px
+        }
+        .prow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px 10px
+        }
+        .price {
+            font-weight: 800;
+            font-size: 16px
+        }
+        .old {
+            font-size: 12px;
+            color: #b0b0b0;
+            text-decoration: line-through;
+            margin-left: 5px;
+            font-weight: 400
+        }
+        .cartbtn {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg,var(--pri2),var(--pri));
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(31,111,224,.35)
+        }
+        .cartbtn:active {
+            transform: scale(.92)
+        }
+        .cartbtn.out {
+            background: #b0b4bc;
+            box-shadow: none
+        }
+        .analogbtn {
+            margin: 0 10px 8px;
+            padding: 7px;
+            border: 1.4px solid var(--pri);
+            color: var(--pri);
+            background: #fff;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer
+        }
+        .catgrid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 10px
+        }
+        .cattile {
+            background: #fff;
+            border-radius: 16px;
+            padding: 14px 6px;
+            text-align: center;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: transform .15s
+        }
+        .cattile:active {
+            transform: scale(.96)
+        }
+        .cattile .em {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 6px
+        }
+        .searchrow {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px
+        }
+        .sinput {
+            flex: 1;
+            position: relative
+        }
+        .sinput input {
+            width: 100%;
+            padding: 12px 38px 12px 40px;
+            border: none;
+            border-radius: 14px;
+            font-size: 14px;
+            background: #fff;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            outline: none
+        }
+        .sinput .lupa {
+            position: absolute;
+            left: 13px;
+            top: 12px;
+            color: #999
+        }
+        .sinput .clear {
+            position: absolute;
+            right: 10px;
+            top: 9px;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #999;
+            cursor: pointer
+        }
+        .icbtn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            font-size: 18px;
+            cursor: pointer
+        }
+        .h2 {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 18px 0 10px
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            scrollbar-width: none
+        }
+        .row::-webkit-scrollbar {
+            display: none
+        }
+        .row .ptile {
+            min-width: 152px;
+            max-width: 152px;
+            flex-shrink: 0
+        }
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: #fff;
+            display: flex;
+            border-radius: 20px 20px 0 0;
+            border-top: 1px solid #eceff4;
+            z-index: 50;
+            padding: 8px 0 6px;
+            box-shadow: 0 -4px 20px rgba(30,45,80,.1)
+        }
+        .nav button {
+            flex: 1;
+            background: none;
+            border: none;
+            font-size: 10px;
+            color: #9aa0a6;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 2px 0;
+            position: relative
+        }
+        .nav button .ni {
+            font-size: 21px
+        }
+        .nav button.active {
+            color: var(--pri);
+            font-weight: 700
+        }
+        .badge {
+            position: absolute;
+            top: -4px;
+            right: calc(50% - 22px);
+            background: #ff3b30;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            box-shadow: 0 2px 4px rgba(255,59,48,.4)
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 4px;
+            margin-bottom: 10px
+        }
+        .topbar .ic {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 3px 10px rgba(30,45,80,.12);
+            font-size: 17px;
+            cursor: pointer
+        }
+        .topbar h1 {
+            font-size: 18px;
+            flex: 1
+        }
+        .pdbig {
+            height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 100px;
+            border-radius: 20px;
+            background: #fff;
+            position: relative;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08)
+        }
+        .addcart {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg,var(--pri2),var(--pri));
+            color: #fff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            margin: 14px 0;
+            box-shadow: 0 4px 14px rgba(31,111,224,.35)
+        }
+        .addcart:active {
+            transform: scale(.98)
+        }
+        .pchip {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: #777;
+            margin: 8px 0 4px
+        }
+        .menu {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            margin-bottom: 16px
+        }
+        .menu button {
+            width: 100%;
+            text-align: left;
+            padding: 16px;
+            border: none;
+            background: none;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 1px solid #f2f4f8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+        .menu button:last-child {
+            border-bottom: none
+        }
+        .menu .arr {
+            color: #c0c4cc
+        }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(20,25,40,.55);
+            z-index: 100;
+            display: none;
+            align-items: flex-end;
+            justify-content: center
+        }
+        .overlay.open {
+            display: flex
+        }
+        .sheet {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 22px 22px 0 0;
+            padding: 20px 16px 28px;
+            animation: up .25s ease
+        }
+        @keyframes up {
+            from {
+                transform: translateY(40px);
+                opacity: .5
+            }
+
+            to {
+                transform: none;
+                opacity: 1
+            }}
+        .sheet h3 {
+            font-size: 17px;
+            margin-bottom: 14px
+        }
+        .sheet .opt {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border: 1.4px solid #e8ebf1;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600
+        }
+        .sheet .opt:active {
+            border-color: var(--pri);
+            background: #f4f8ff
+        }
+        .toast {
+            position: fixed;
+            bottom: 92px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #23293a;
+            color: #fff;
+            padding: 11px 20px;
+            border-radius: 24px;
+            font-size: 13px;
+            z-index: 200;
+            opacity: 0;
+            transition: .3s;
+            pointer-events: none;
+            box-shadow: 0 4px 16px rgba(0,0,0,.25)
+        }
+        .toast.show {
+            opacity: .96
+        }
+        .cartitem {
+            display: flex;
+            gap: 10px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 11px;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08)
+        }
+        .cartitem input[type=checkbox] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--pri);
+            margin-top: 8px
+        }
+        .cimg {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0
+        }
+        .qty {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6px
+        }
+        .qty button {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            border: 1px solid #dde1e8;
+            background: #fff;
+            font-size: 15px;
+            cursor: pointer
+        }
+        .sumbar {
+            position: sticky;
+            bottom: 76px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 15px;
+            box-shadow: 0 -2px 20px rgba(30,45,80,.12);
+            margin-top: 12px
+        }
+        .sumbar .total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 10px
+        }
+        .sumbar .line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px
+        }
+        .okbtn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg,var(--pri2),var(--pri));
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(31,111,224,.3)
+        }
+        .okbtn:active {
+            transform: scale(.98)
+        }
+        .empty {
+            text-align: center;
+            color: #8a8f98;
+            padding: 40px 20px;
+            font-size: 14px
+        }
+        .empty .em {
+            font-size: 54px;
+            display: block;
+            margin-bottom: 14px
+        }
+        .field {
+            margin-bottom: 12px
+        }
+        .field label {
+            font-size: 12px;
+            color: #8a8f98;
+            display: block;
+            margin-bottom: 5px
+        }
+        .field input,.field textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1.4px solid #e2e6ec;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            font-family: inherit;
+            box-sizing: border-box
+        }
+        .field input:focus,.field textarea:focus {
+            border-color: var(--pri)
+        }
+        .savebtn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg,var(--pri2),var(--pri));
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer
+        }
+        .profhead {
+            background: linear-gradient(135deg,var(--pri2),var(--pri));
+            border-radius: 20px;
+            color: #fff;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 6px 20px rgba(31,111,224,.3);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer
+        }
+        .profhead::after {
+            content: '';
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.12);
+            top: -40px;
+            right: -20px
+        }
+        .profhead .pname2 {
+            font-size: 21px;
+            font-weight: 800
+        }
+        .profhead .pmeta {
+            font-size: 13px;
+            opacity: .9;
+            margin-top: 6px
+        }
+        video {
+            width: 100%;
+            border-radius: 14px;
+            background: #000
+        }
+        .delivcard {
+            background: #fff;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            margin-bottom: 12px
+        }
+        .delivcard .t {
+            font-weight: 800;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px
+        }
+        .slotbtn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 11px 12px;
+            border: 1.4px solid #e8ebf1;
+            border-radius: 12px;
+            background: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 8px
+        }
+        .slotbtn small {
+            display: block;
+            font-weight: 400;
+            color: #8a8f98;
+            font-size: 11px;
+            margin-top: 2px
+        }
+        .slotbtn.on {
+            border-color: var(--pri);
+            background: #f4f8ff
+        }
+        .payopt {
+            flex: 1;
+            min-width: 130px;
+            border: 1.4px solid #e8ebf1;
+            border-radius: 12px;
+            padding: 11px 12px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center
+        }
+        .payopt.on {
+            border-color: var(--pri);
+            background: #f4f8ff
+        }
+        .freebn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #e9f7ef;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #2e7d32;
+            font-weight: 600;
+            margin-top: 8px
+        }
+        .stbadge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700
+        }
+        .dangerbtn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: #ff3b30;
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 8px
+        }
+        .dangerbtn:active {
+            transform: scale(.98)
+        }
+        .asel {
+            width: 100%;
+            padding: 10px;
+            border: 1.4px solid #e8ebf1;
+            border-radius: 10px;
+            font-size: 13px;
+            background: #fff;
+            margin-top: 8px;
+            outline: none
+        }
+        .aitem {
+            font-size: 12px;
+            color: #777;
+            line-height: 1.6;
+            margin: 6px 0
+        }
+        .ahint {
+            font-size: 11px;
+            color: #8a8f98;
+            background: #eef1f5;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 12px
+        }
+        .atiles {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 8px;
+            margin-bottom: 12px
+        }
+        .atile {
+            background: #fff;
+            border-radius: 14px;
+            padding: 10px 4px;
+            text-align: center;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08)
+        }
+        .atile .n {
+            font-size: 20px;
+            font-weight: 800
+        }
+        .atile .l {
+            font-size: 10px;
+            color: #8a8f98;
+            margin-top: 2px
+        }
+        .atabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            margin-bottom: 12px;
+            scrollbar-width: none
+        }
+        .atabs::-webkit-scrollbar {
+            display: none
+        }
+        .atab {
+            flex-shrink: 0;
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: 1.4px solid #e8ebf1;
+            background: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer
+        }
+        .atab.on {
+            background: var(--pri);
+            border-color: var(--pri);
+            color: #fff
+        }
+        .sgroup {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .06em;
+            color: #8a8f98;
+            margin: 10px 0 8px
+        }
+        .ordcard {
+            background: #fff;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            margin-bottom: 12px
+        }
+        .tline {
+            margin-top: 10px
+        }
+        .notifrow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 600
+        }
+        .notifrow input[type=checkbox] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--pri)
+        }
+        .nrow {
+            display: flex;
+            gap: 10px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 13px;
+            box-shadow: 0 3px 14px rgba(30,45,80,.08);
+            margin-bottom: 10px;
+            font-size: 13px
+        }
+        .nrow.unread {
+            border-left: 3px solid var(--pri)
+        }
+        .ndot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--pri);
+            flex-shrink: 0;
+            margin-top: 4px
+        }
+        .ndate {
+            font-size: 11px;
+            color: #8a8f98;
+            margin-top: 3px
+        }
+        .stkbtn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            border: 1px solid #dde1e8;
+            background: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            flex-shrink: 0
+        }
+        .stkbtn:active {
+            transform: scale(.92)
+        }
+        .statrow {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 8px;
+            margin-bottom: 4px
+        }
+        .bar {
+            flex: 1;
+            background: linear-gradient(180deg,var(--pri2),var(--pri));
+            border-radius: 5px 5px 0 0;
+            min-height: 4px
+        }
+        .barlbl {
+            font-size: 9px;
+            color: #8a8f98;
+            text-align: center;
+            margin-top: 3px
+        }
+        .exportrow {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px
+        }
+        .exportrow .okbtn {
+            flex: 1;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 700
+        }
+        .exbtn2 {
+            background: linear-gradient(135deg,#43a047,#2e7d32)!important;
+            box-shadow: 0 4px 12px rgba(46,125,50,.3)!important
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="view"></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="overlay" id="overlay">
+        <div class="sheet" id="sheet"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+<script>
+ // if ('serviceWorker' in navigator) {
+   // window.addEventListener('load', () => {
+    //  navigator.serviceWorker
+      //  .register('/sw.js')
+       // .then((reg) => console.log('SW зарегистрирован:', reg.scope))
+      //  .catch((err) => console.error('Ошибка SW:', err));
+   // });
+ // }
+</script>
+
+    <script>
+        // ---------- КАТЕГОРИИ И ТОВАРЫ ----------
+        const CATS = [{
+            id: 'lek',
+            name: 'Лекарства',
+            em: '💊'
+        },
+            {
+                id: 'vit',
+                name: 'Витамины и БАДы',
+                em: '🍋'
+            },
+            {
+                id: 'cos',
+                name: 'Косметика и уход',
+                em: '🧴'
+            },
+            {
+                id: 'hyg',
+                name: 'Гигиена',
+                em: '🪥'
+            },
+            {
+                id: 'mom',
+                name: 'Мама и малыш',
+                em: '🍼'
+            },
+            {
+                id: 'dev',
+                name: 'Медприборы',
+                em: '🩺'
+            },
+            {
+                id: 'med',
+                name: 'Медизделия',
+                em: '🩹'
+            },
+            {
+                id: 'ort',
+                name: 'Ортопедия',
+                em: '🦴'
+            },
+            {
+                id: 'opt',
+                name: 'Оптика',
+                em: '👓'
+            }];
+        function P(id, cat, em, name, subst, brand, form, dose, pack, shelf, storage, country, price, old) {
+            return {
+                id,
+                cat,
+                em,
+                name,
+                subst,
+                brand,
+                form,
+                dose,
+                pack,
+                shelf,
+                storage,
+                country,
+                price,
+                old: old || 0
+            };
+        }
+        const DB = [
+            P(1, 'lek', '💊', 'Нурофен Экспресс капсулы, 200мг, №24', 'Ибупрофен', 'Нурофен', 'Капсулы', '200мг', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Нидерланды/Великобритания', 459, 561),
+            P(2, 'lek', '💊', 'Ибупрофен Реневал таблетки п/о 200мг, №20', 'Ибупрофен', 'Реневал', 'Таблетки покрытые оболочкой', '200мг', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Россия', 209, 0),
+            P(3, 'lek', '💊', 'Ибупрофен Форте суспензия, 200мг', 'Ибупрофен', 'Ибупрофен', 'Суспензия', '200мг/5мл', 'Флакон', '36 месяцев', 'Не выше +25С', 'Россия', 189, 0),
+            P(4, 'lek', '💊', 'Налгезин таблетки 275мг, №20', 'Напроксен', 'КРКА', 'Таблетки покрытые оболочкой', '275мг', 'Блистер — пачка картонная', '48 месяцев', 'Не выше +30С', 'Словения', 289, 340),
+            P(5, 'lek', '💊', 'Парацетамол Реневал таблетки 500мг, №30', 'Парацетамол', 'Реневал', 'Таблетки', '500мг', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Россия', 151, 0),
+            P(6, 'lek', '💊', 'Парацетамол ЭКОлаб таблетки 500мг, №20', 'Парацетамол', 'ЭКОлаб', 'Таблетки', '500мг', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Россия', 89, 0),
+            P(7, 'lek', '💊', 'Цитрамон П таблетки, №20', 'Парацетамол + кофеин', 'Фармстандарт', 'Таблетки', '—', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Россия', 79, 0),
+            P(8, 'lek', '💊', 'Лоратадин-Тева таблетки 10мг, №10', 'Лоратадин', 'Teva', 'Таблетки', '10мг', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Венгрия', 58, 0),
+            P(9, 'lek', '💊', 'Лоратадин-Акрихин таблетки 10мг, №30', 'Лоратадин', 'Акрихин', 'Таблетки', '10мг', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Россия', 98, 0),
+            P(10, 'lek', '💊', 'Лорагексал таблетки 10мг, №10', 'Лоратадин', 'Sandoz', 'Таблетки', '10мг', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Венгрия', 58, 0),
+            P(11, 'lek', '💊', 'Монурал гранулы 3г, №2', 'Фосфомицин', 'Монурал', 'Гранулы', '3г', 'Саше — пачка', '36 месяцев', 'Не выше +30С', 'Италия', 1519, 0),
+            P(12, 'lek', '💊', 'Фосфорал гранулы 3г, №1', 'Фосфомицин', 'Замбон', 'Гранулы', '3г', 'Саше — пачка', '36 месяцев', 'Не выше +30С', 'Италия', 649, 0),
+            P(13, 'lek', '💊', 'Цисто-Уро сбор от цистита 1,5г, №20', 'Фитосбор', 'VitaScience', 'Фильтр-пакеты', '1,5г', 'Пачка', '24 месяца', 'Не выше +25С', 'Россия', 169, 0),
+            P(14, 'lek', '💊', 'Канефрон Н таблетки, №60', 'Фитосбор', 'Бионорика', 'Драже', '—', 'Блистер — пачка', '48 месяцев', 'Не выше +25С', 'Германия', 589, 0),
+            P(15, 'lek', '💊', 'Смекта порошок 3г, №10', 'Диосмектит', 'Смекта', 'Порошок', '3г', 'Саше', '36 месяцев', 'Не выше +25С', 'Франция', 249, 0),
+            P(16, 'lek', '💊', 'Мезим Форте таблетки, №20', 'Панкреатин', 'Берлин-Хеми', 'Таблетки', '—', 'Блистер — пачка', '36 месяцев', 'Не выше +25С', 'Германия', 189, 0),
+            P(17, 'lek', '💊', 'Эспумизан капсулы 40мг, №50', 'Симетикон', 'Берлин-Хеми', 'Капсулы', '40мг', 'Блистер — пачка', '36 месяцев', 'Не выше +25С', 'Германия', 429, 0),
+            P(18, 'lek', '💊', 'Фосфоглив капсулы, №50', 'Фосфолипиды', 'Фармстандарт', 'Капсулы', '—', 'Блистер — пачка', '36 месяцев', 'Не выше +20С', 'Россия', 549, 0),
+            P(19, 'lek', '💊', 'Амиксин таблетки 60мг, №10', 'Тилорон', 'Отисифарм', 'Таблетки', '60мг', 'Блистер — пачка', '36 месяцев', 'Не выше +30С', 'Россия', 689, 0),
+            P(20, 'vit', '🍋', 'Аскорбиновая кислота таблетки 500мг, №20', 'Аскорбиновая кислота', 'ЭКОлаб', 'Таблетки', '500мг', 'Банка', '24 месяца', 'Не выше +25С', 'Россия', 45, 0),
+            P(21, 'vit', '🌞', 'Витамин D3 капли, 25мл', 'Колекальциферол', 'Аквадетрим', 'Капли', '15000 МЕ/мл', 'Флакон', '24 месяца', 'Не выше +25С', 'Польша', 320, 0),
+            P(22, 'vit', '💪', 'Мульти-табс Иммуно Плюс, №60', 'Комплекс витаминов', 'Мульти-табс', 'Таблетки', '—', 'Пачка', '24 месяца', 'Не выше +25С', 'Дания', 549, 0),
+            P(23, 'vit', '⚗️', 'Магний B6 таблетки, №50', 'Магния лактат', 'Магне B6', 'Таблетки', '—', 'Блистер', '36 месяцев', 'Не выше +25С', 'Франция', 412, 0),
+            P(24, 'vit', '🐟', 'Омега-3 капсулы, №90', 'Рыбий жир', 'Биафишенол', 'Капсулы', '—', 'Банка', '24 месяца', 'Не выше +25С', 'Россия', 790, 890),
+            P(25, 'cos', '🧴', 'Пенка для умывания, 150мл', '—', 'Чистая линия', 'Пенка', '—', 'Туба', '24 месяца', 'Не выше +25С', 'Россия', 299, 0),
+            P(26, 'cos', '🫧', 'Крем для лица увлажняющий, 50мл', '—', 'Либридерм', 'Крем', '—', 'Банка', '24 месяца', 'Не выше +25С', 'Россия', 459, 529),
+            P(27, 'cos', '🧖', 'Шампунь для всех типов волос, 400мл', '—', 'Head & Shoulders', 'Шампунь', '—', 'Флакон', '24 месяца', 'Не выше +25С', 'Польша', 379, 0),
+            P(28, 'cos', '💋', 'Бальзам для губ питательный, 10мл', '—', 'Нивея', 'Бальзам', '—', 'Тюбик', '24 месяца', 'Не выше +25С', 'Германия', 199, 0),
+            P(29, 'cos', '✨', 'Сыворотка для лица с витамином C, 30мл', '—', 'CeraVe', 'Сыворотка', '—', 'Флакон с пипеткой', '18 месяцев', 'Не выше +25С', 'США', 899, 0),
+            P(30, 'hyg', '🪥', 'Зубная щётка мягкая', '—', 'Paro', 'Щётка', '—', 'Коробка', '—', '—', 'Германия', 129, 0),
+            P(31, 'hyg', '🦷', 'Зубная паста мятная, 100мл', '—', 'Colgate', 'Паста', '—', 'Туба', '—', '—', 'Польша', 159, 0),
+            P(32, 'hyg', '💦', 'Ополаскиватель для полости рта, 500мл', '—', 'Listerine', 'Ополаскиватель', '—', 'Флакон', '—', '—', 'Великобритания', 249, 0),
+            P(33, 'hyg', '🧽', 'Ватные диски, 100 шт', '—', 'Bella', 'Диски', '—', 'Упаковка', '—', '—', 'Польша', 119, 0),
+            P(34, 'hyg', '🧼', 'Жидкое мыло с алоэ, 300мл', '—', 'Dove', 'Мыло', '—', 'Флакон с дозатором', '—', '—', 'Германия', 149, 0),
+            P(35, 'mom', '🍼', 'Подгузники Premium Care 3, 60 шт', '—', 'Pampers', 'Подгузники', '—', 'Пачка', '—', '—', 'Польша', 1490, 1790),
+            P(36, 'mom', '🧸', 'Детский крем, 100мл', '—', 'Johnson\'s Baby', 'Крем', '—', 'Туба', '—', '—', 'Россия', 89, 0),
+            P(37, 'mom', '🍼', 'Бутылочка для кормления, 260мл', '—', 'Philips Avent', 'Бутылочка', '—', 'Коробка', '—', '—', 'Англия', 399, 0),
+            P(38, 'mom', '🧻', 'Влажные салфетки детские, 80 шт', '—', 'Huggies', 'Салфетки', '—', 'Упаковка', '—', '—', 'Россия', 99, 0),
+            P(39, 'mom', '🫧', 'Детское мыло, 90г', '—', 'Bubchen', 'Мыло', '—', 'Коробка', '—', '—', 'Германия', 59, 0),
+            P(40, 'dev', '🩺', 'Тонометр автоматический', '—', 'Omron', 'Прибор', '—', 'Коробка', '—', '—', 'Япония', 2890, 3390),
+            P(41, 'dev', '🌡️', 'Термометр электронный', '—', 'CS Medica', 'Прибор', '—', 'Коробка', '—', '—', 'Россия', 350, 0),
+            P(42, 'dev', '🩸', 'Глюкометр с тест-полосками', '—', 'Accu-Chek', 'Прибор', '—', 'Коробка', '—', '—', 'Германия', 1290, 0),
+            P(43, 'dev', '🎧', 'Стетоскоп', '—', 'Little Doctor', 'Прибор', '—', 'Коробка', '—', '—', 'Китай', 990, 0),
+            P(44, 'dev', '💨', 'Небулайзер компрессорный', '—', 'B.Well', 'Прибор', '—', 'Коробка', '—', '—', 'Великобритания', 3490, 0),
+            P(45, 'med', '🩹', 'Бинт эластичный 3м', '—', 'ЭЛАСМА', 'Бинт', '—', 'Упаковка', '—', '—', 'Россия', 89, 0),
+            P(46, 'med', '🩴', 'Пластырь бактерицидный, 10 шт', '—', 'Cosmopor', 'Пластырь', '—', 'Коробка', '—', '—', 'Германия', 65, 0),
+            P(47, 'med', '😷', 'Маска медицинская, 50 шт', '—', '—', 'Маска', '—', 'Коробка', '—', '—', 'Китай', 199, 0),
+            P(48, 'med', '☁️', 'Вата гигиеническая 100г', '—', '—', 'Вата', '—', 'Упаковка', '—', '—', 'Россия', 79, 0),
+            P(49, 'med', '💉', 'Шприцы 5мл, 10 шт', '—', '—', 'Шприц', '—', 'Коробка', '—', '—', 'Россия', 110, 0),
+            P(50, 'ort', '🦴', 'Корсет поясничный', '—', 'Ортекс', 'Корсет', '—', 'Коробка', '—', '—', 'Россия', 1990, 0),
+            P(51, 'ort', '🦵', 'Наколенник ортопедический', '—', 'Ортолетто', 'Наколенник', '—', 'Коробка', '—', '—', 'Россия', 890, 0),
+            P(52, 'ort', '🤰', 'Бандаж дородовой', '—', 'Фэст', 'Бандаж', '—', 'Коробка', '—', '—', 'Россия', 1290, 0),
+            P(53, 'ort', '👁️', 'Капли для глаз увлажняющие', '—', 'Систейн', 'Капли', '—', 'Флакон', '—', '—', 'США', 349, 0),
+            P(54, 'ort', '👓', 'Линзы контактные, 30 шт', '—', 'Acuvue', 'Линзы', '—', 'Коробка', '—', '—', 'США', 1150, 1390),
+            P(55, 'opt', '👓', 'Очки для чтения +1.0', '—', '—', 'Очки', '—', 'Футляр', '—', '—', 'Китай', 690, 0),
+            P(56, 'opt', '💧', 'Раствор для линз, 360мл', '—', 'ReNu', 'Раствор', '—', 'Флакон', '—', '—', 'США', 549, 0)
+        ];
+        // ---------- СКЛАД ----------
+        const INIT_STOCK = {
+            1: 30,
+            2: 40,
+            3: 25,
+            4: 28,
+            5: 50,
+            6: 45,
+            7: 60,
+            8: 35,
+            9: 22,
+            10: 18,
+            11: 0,
+            12: 15,
+            13: 30,
+            14: 20,
+            15: 35,
+            16: 40,
+            17: 18,
+            18: 25,
+            19: 12,
+            20: 80,
+            21: 6,
+            22: 14,
+            23: 26,
+            24: 0,
+            25: 30,
+            26: 12,
+            27: 20,
+            28: 44,
+            29: 0,
+            30: 50,
+            31: 38,
+            32: 24,
+            33: 60,
+            34: 33,
+            35: 3,
+            36: 41,
+            37: 16,
+            38: 55,
+            39: 47,
+            40: 5,
+            41: 29,
+            42: 10,
+            43: 9,
+            44: 4,
+            45: 52,
+            46: 70,
+            47: 31,
+            48: 44,
+            49: 36,
+            50: 8,
+            51: 13,
+            52: 7,
+            53: 19,
+            54: 2,
+            55: 11,
+            56: 23
+        };
+        function stockOf(id) {
+            if (!S.stock || typeof S.stock !== 'object')S.stock = {};
+            if (S.stock[id] == null)S.stock[id] = (INIT_STOCK[id] != null?INIT_STOCK[id]: 25);
+            return S.stock[id];
+        }
+        function adjustStock(id, d) {
+            S.stock[id] = Math.max(0, stockOf(id)+d);
+            save(); rerender();
+        }
+        // ---------- ДОСТАВКА ----------
+        const SLOTS = [
+            ['asap', '⚡ Как можно скорее', 'today', 'сегодня, 1–3 часа', 25],
+            ['s10', '☀️ Сегодня 8:00–14:00', 'today', 'сегодня', 15],
+            ['s16', '🌤 Сегодня 14:00–22:00', 'today', 'сегодня', 15],
+            ['t10', '🌅 Завтра 8:00–14:00', 'tomorrow', 'завтра', 0],
+            ['t16', '🌆 Завтра 14:00–22:00', 'tomorrow', 'завтра', 0]
+        ];
+        function slotName(id) {
+            const s = SLOTS.find(x => x[0] === id); return s?s[1]: '⚡ Как можно скорее'
+        }
+        function slotPrice(id) {
+            const s = SLOTS.find(x => x[0] === id); return s?s[4]: 0
+        }
+        function feeText(fee) {
+            return fee === 0?'бесплатно': fmt(fee)+' TJS'
+        }
+        function timeNow() {
+            return new Date().toLocaleTimeString('ru-RU', {
+                hour: '2-digit', minute: '2-digit'
+            })}
+        // ---------- ЭТАПЫ ДОСТАВКИ ----------
+        const STAGES = ['Оформлен', 'Подтверждён', 'В сборке', 'Собран', 'Курьер назначен', 'В пути', 'У вашей двери', 'Доставлен'];
+        const STAGE_DESC = [
+            'Заказ создан, ожидает подтверждения',
+            'Аптека подтвердила заказ',
+            'Товары собираются на складе аптеки',
+            'Товары собраны и упакованы',
+            'Курьер получил заказ и выехал',
+            'Курьер едет к вам',
+            'Курьер подъехал и ожидает у двери',
+            'Заказ доставлен'
+        ];
+        const STAGE_COLORS = ['#1f6fe0', '#1f6fe0', '#f57c00', '#f57c00', '#7b1fa2', '#7b1fa2', '#7b1fa2', '#2e7d32'];
+        const CANCEL_COLOR = '#e53935';
+        // ---------- ДОРАБОТКИ ДОСТАВКИ ----------
+        const FREE_DELIVERY_SUM = 200;
+        const MIN_ORDER_SUM = 50;
+        const STAGE_NOTIFS = [
+            'Заказ создан, ожидает подтверждения 📋',
+            'Заказ подтверждён — аптека уже готовит его ✅',
+            'Собираем ваш заказ на складе 📦',
+            'Заказ собран и упакован 🎁',
+            'Курьер получил заказ и выехал 🛵',
+            'Курьер едет к вам 🛵',
+            'Курьер у вашей двери 🔔',
+            'Заказ доставлен! Спасибо, что выбираете нас ✅'
+        ];
+        // ---------- РАЙОНЫ ДУШАНБЕ (для карты) ----------
+        const DUSHANBE_DISTRICTS = ['Сино', 'Фирдавси', 'Шохмансур', 'Ибни Сино'];
+        const DISTRICT_CENTERS = {
+            'Сино': [38.5840,
+                68.7820],
+            'Фирдавси': [38.5600,
+                68.7600],
+            'Шохмансур': [38.5560,
+                68.7900],
+            'Ибни Сино': [38.5920,
+                68.7960]};
+        function distCenter(d) {
+            return DISTRICT_CENTERS[d] || [38.5770,
+                68.7870]}
+        function statusInfo(o) {
+            if (!o)return ['Оформлен',
+                '#1f6fe0'];
+            if (o.cancelled)return ['Отменён',
+                CANCEL_COLOR];
+            const idx = Math.min(o.status || 0, STAGES.length-1);
+            return [STAGES[idx],
+                STAGE_COLORS[idx]];
+        }
+        function stageTime(o, i) {
+            if (o.t && o.t[i])return o.t[i];
+            if (o.cancelled && i === STAGES.length-1)return o.cancelDate || '';
+            if (i === 0)return o.time || '';
+            return '';
+        }
+        function timelineHtml(o) {
+            if (!o)return '';
+            const idx = Math.min(o.status || 0, STAGES.length-1);
+            const last = o.cancelled?idx: STAGES.length-1;
+            return '<div class="tline">'+STAGES.slice(0, last+1).map((st, i)=> {
+                const done = i < idx, cur = i === idx;
+                const color = cur?STAGE_COLORS[idx]: (done?'#2e7d32': '#b0b4bc');
+                return '<div style="display:flex;align-items:flex-start;gap:10px;padding:5px 0;font-size:13px;'+(cur?'font-weight:700;color:#1a1a1a': (done?'color:#444': 'color:#b0b4bc'))+'">'
+                +'<span style="width:22px;height:22px;border-radius:50%;background:'+(cur?color: (done?'#2e7d32': '#e6eaf1'))+';color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">'+(done?'✓': (i+1))+'</span>'
+                +'<span style="flex:1">'+st+(i <= idx && STAGE_DESC[i]?'<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">'+STAGE_DESC[i]+'</span>': '')+'</span>'
+                +(stageTime(o, i)?'<span style="font-size:11px;color:#8a8f98;flex-shrink:0">'+stageTime(o, i)+'</span>': '')
+                +'</div>'
+            }).join('')+'</div>';
+        }
+        function activeOrder() {
+            if (!S.orders||!S.orders.length)return null;
+            return S.orders.filter(Boolean).find(o=>!o.cancelled && Math.min(o.status || 0, STAGES.length-1) < STAGES.length-1) || null;
+        }
+        function orderCardHtml(o) {
+            if (!o)return '';
+            const [stName,
+                stColor] = statusInfo(o);
+            return '<div class="ordcard">'
+            +'<div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px"><span>🚚 Мой заказ от '+o.date+'</span><span>'+fmt(o.total)+' ₽</span></div>'
+            +'<div style="margin:8px 0"><span class="stbadge" style="background:'+stColor+'22;color:'+stColor+'">'+stName+'</span>'
+            +'<span style="font-size:12px;color:#8a8f98;margin-left:8px">· '+slotName(o.slot)+'</span></div>'
+            +'<button class="okbtn" onclick="show(\'tracking\')">ОТСЛЕДИТЬ ЗАКАЗ</button></div>';
+        }
+
+        // ---------- СОСТОЯНИЕ ----------
+        let S;
+        try {
+            S = JSON.parse(localStorage.getItem('vita_state')) || null
+        }catch(e) {
+            S = null
+        }
+        if (!S || typeof S !== 'object')S = null;
+        if (!S)S = {
+            cart: [],
+            fav: [],
+            orders: [],
+            notifs: [],
+            receptions: [],
+            users: [],
+            couriers: [],
+            stock: {},
+            profile: {
+                name: 'Мехроб',
+                phone: '+992 900 00-00-00',
+                city: 'Душанбе',
+                address: '',
+                entrance: '',
+                floor: ''
+            }};
+        if (!Array.isArray(S.cart))S.cart = [];
+        if (!Array.isArray(S.fav))S.fav = [];
+        if (!Array.isArray(S.orders))S.orders = [];
+        if (!Array.isArray(S.notifs))S.notifs = [];
+        if (!Array.isArray(S.receptions))S.receptions = [];
+        if (!Array.isArray(S.users))S.users = [];
+        if (!Array.isArray(S.couriers))S.couriers = [];
+        if (!S.profile || typeof S.profile !== 'object')S.profile = {
+            name: 'Мехроб',
+            phone: '+992 900 00-00-00',
+            city: 'Душанбе',
+            address: '',
+            entrance: '',
+            floor: ''
+        };
+        ['name', 'phone', 'city', 'address', 'entrance', 'floor'].forEach(k => {
+            if (typeof S.profile[k] !== 'string')S.profile[k] = ''
+        });
+        if (S.profile.name === '')S.profile.name = 'Мехроб';
+        if (!S.stock || typeof S.stock !== 'object')S.stock = {};
+        Object.keys(INIT_STOCK).forEach(k => {
+            if (S.stock[k] == null)S.stock[k] = INIT_STOCK[k]});
+        S.users = S.users.filter(Boolean).map(u => ({
+            phone: String((u && u.phone) || ''), name: String((u && u.name) || ''), age: (+((u && u.age) || 0) || 0), date: (u && u.date) || '', time: (u && u.time) || ''
+        })).filter(u => u.phone);
+        S.couriers = S.couriers.filter(Boolean).map(c => ({
+            id: c.id || Date.now(), name: String(c.name || ''), phone: String(c.phone || '')})).filter(c => c.name);
+        function normalizeOrder(o) {
+            if (!o || typeof o !== 'object')return null;
+            const items = Array.isArray(o.items)?o.items.filter(it => it && typeof it === 'object' && it.name).map(it => ({
+                id: (typeof it.id === 'number'?it.id: null), name: String(it.name || ''), qty: Math.max(1, (+it.qty || 1)), price: (+it.price || 0)})): [];
+            const n = {
+                date: (typeof o.date === 'string' && o.date)?o.date: new Date().toLocaleDateString('ru-RU'),
+                time: o.time || timeNow(),
+                client: o.client || 'Клиент',
+                phone: typeof o.phone === 'string'?o.phone: '',
+                addr: typeof o.addr === 'string'?o.addr: '',
+                district: typeof o.district === 'string'?o.district: '',
+                entrance: o.entrance || '',
+                floor: o.floor || '',
+                items: items,
+                total: (+o.total || items.reduce((s, it)=>s+it.price*it.qty, 0)),
+                fee: (+o.fee || 0),
+                slot: SLOTS.some(s => s[0] === o.slot)?o.slot: 'asap',
+                pay: o.pay === 'card'?'card': 'cash',
+                change: o.change || '',
+                comment: o.comment || '',
+                notif: o.notif !== false,
+                cancelled: !!o.cancelled,
+                cancelDate: o.cancelDate || '',
+                status: Math.max(0, Math.min((+o.status || 0), STAGES.length-1)),
+                t: (o.t && typeof o.t === 'object')?o.t: {},
+                eta: o.eta || '',
+                courierId: o.courierId || null,
+                courierName: o.courierName || '',
+                courierPhone: o.courierPhone || '',
+                rating: (+o.rating || 0),
+                ratingComment: o.ratingComment || '',
+                ratingDone: !!o.ratingDone
+            };
+            if (!n.t[0])n.t[0] = n.time;
+            return n;
+        }
+        S.orders = S.orders.filter(Boolean).map(normalizeOrder).filter(Boolean);
+        S.cart = S.cart.filter(Boolean).filter(c => typeof c.id === 'number' && DB.find(p => p.id === c.id)).map(c => ({
+            id: c.id, qty: Math.max(1, (+c.qty || 1)), on: c.on !== false
+        }));
+        S.fav = S.fav.filter(id => typeof id === 'number' && DB.find(p => p.id === id));
+        save();
+        function save() {
+            localStorage.setItem('vita_state', JSON.stringify(S))}
+        function toast(t) {
+            const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'), 2200)}
+        function pushNotif(text) {
+            if (!S.notifs||!Array.isArray(S.notifs))S.notifs = [];
+            S.notifs.unshift({
+                text: text || '', date: new Date().toLocaleDateString('ru-RU'), time: timeNow(), read: false
+            });
+            S.notifs = S.notifs.slice(0, 30);
+            save(); updateBadge();
+            if (currentView !== 'notifs')toast('🔔 '+(text || ''));
+        }
+        const byId = id=>DB.find(p => p.id === id);
+        function priceHtml(p) {
+            return p.old > 0?('<span class="price">'+p.price+' ₽</span><span class="old">'+p.old+' ₽</span>'): ('<span class="price">'+p.price+' ₽</span>')}
+        function fmt(n) {
+            return n.toLocaleString('ru-RU')}
+        function grad(cat) {
+            const g = {
+                lek: '#e8f1ff',
+                vit: '#fff6df',
+                cos: '#ffeef4',
+                hyg: '#e9f7ef',
+                mom: '#fff0e6',
+                dev: '#eef0ff',
+                med: '#e6f7fb',
+                ort: '#f1e9ff',
+                opt: '#e6f2ff'
+            };
+            return g[cat] || '#eee';
+        }
+        function payName(pay) {
+            return pay === 'card'?'💳 Картой при получении': '💵 Наличными при получении'
+        }
+        // ---------- ЭКСПОРТ В EXCEL (CSV) ----------
+        function downloadCSV(name, rows) {
+            const csv = '\uFEFF'+rows.map(r => r.map(cell => {
+                const s = String(cell == null?'': cell);
+                return /[";\n]/.test(s)?('"'+s.replace(/"/g, '""')+'"'): s;
+            }).join(';')).join('\r\n');
+            const blob = new Blob([csv], {
+                type: 'text/csv;charset=utf-8'
+            });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a); a.click();
+            setTimeout(()=> {
+                URL.revokeObjectURL(a.href); a.remove()}, 300);
+            toast('Файл сохранён: '+name);
+        }
+        function exportOrders() {
+            try {
+                const rows = [['Дата',
+                    'Время',
+                    'Клиент',
+                    'Телефон',
+                    'Адрес',
+                    'Товары',
+                    'Сумма',
+                    'Доставка',
+                    'Оплата',
+                    'Сдача',
+                    'Курьер',
+                    'Статус',
+                    'Оценка']];
+                (S.orders || []).filter(Boolean).forEach(o => {
+                    const items = (o.items || []).map(it => ((it && it.name) || '')+' × '+((it && it.qty) || 1)).join('; ');
+                    rows.push([o.date || '', o.time || '', o.client || '', o.phone || '', o.addr || '', items, o.total || 0, feeText(o.fee), payName(o.pay), o.change || '', o.courierName || '', statusInfo(o)[0], (o.rating?o.rating+'/5': '')]);
+                });
+                downloadCSV('заказы_'+new Date().toISOString().slice(0, 10)+'.csv', rows);
+            }catch(e) {
+                toast('Не удалось сформировать файл 🙈')}
+        }
+        function exportStock() {
+            try {
+                const rows = [['Товар',
+                    'Категория',
+                    'Цена',
+                    'Остаток']];
+                DB.forEach(p => rows.push([p.name, (CATS.find(c => c.id === p.cat) || {}).name || '', p.price, stockOf(p.id)]));
+                const recs = (S.receptions || []).filter(Boolean);
+                if (recs.length) {
+                    rows.push([]);
+                    rows.push(['Журнал приёмок']);
+                    rows.push(['Дата', 'Время', 'Товар', 'Количество', 'Поставщик', 'Комментарий']);
+                    recs.forEach(r => rows.push([r.date || '', r.time || '', r.name || '', r.qty || 0, r.supplier || '', r.comment || '']));
+                }
+                downloadCSV('склад_'+new Date().toISOString().slice(0, 10)+'.csv', rows);
+            }catch(e) {
+                toast('Не удалось сформировать файл 🙈')}
+        }
+        // ---------- ПОДЕЛИТЬСЯ ----------
+        function shareProduct(p) {
+            const text = p.name+' — '+fmt(p.price)+' ₽';
+            if (navigator.share) {
+                navigator.share({
+                    title: p.name, text: text
+                }).catch(()=> {})} else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(()=>toast('Информация о товаре скопирована 🔗')).catch(()=>toast(text))} else toast(text);
+        }
+        // ---------- АНАЛОГИ ----------
+        function analogsOf(p) {
+            if (p.subst && p.subst !== '—' && ['lek', 'vit'].includes(p.cat)) {
+                const a = DB.filter(x => x.id !== p.id && x.cat === p.cat && x.subst === p.subst);
+                if (a.length)return a;
+            }
+            return DB.filter(x => x.id !== p.id && x.cat === p.cat).slice(0, 4);
+        }
+        // ---------- КАРТОЧКА ----------
+        function cardHtml(p, extra) {
+            if (!p)return '';
+            const fav = S.fav.includes(p.id)?'❤️': '🤍';
+            const inCart = S.cart.some(c => c.id === p.id);
+            const st = stockOf(p.id);
+            const stk = st === 0?'<span class="stockout">Нет в наличии</span>': (st <= 5?'<span class="stkbadge">Осталось '+st+' шт</span>': '');
+            const analogs = analogsOf(p);
+            return '<div class="ptile" onclick="openProduct('+p.id+')">'
+            +'<div class="pimg" style="background:'+grad(p.cat)+'">'+p.em+stk
+            +'<button class="sharebtn" onclick="event.stopPropagation();shareProduct(byId('+p.id+'))" title="Поделиться">🔗</button>'
+            +'<button class="heartbtn" onclick="event.stopPropagation();toggleFav('+p.id+')" title="В избранное">'+fav+'</button></div>'
+            +'<div class="pname">'+p.name+'</div>'
+            +(p.subst !== '—'?'<div class="psubst">'+p.subst+'</div>': '')
+            +'<div class="prow"><div>'+priceHtml(p)+'</div>'+(st === 0?'<button class="cartbtn out" onclick="event.stopPropagation();toast(\'Товар закончился 🙈\')">🚫</button>': '<button class="cartbtn" onclick="event.stopPropagation();addToCart('+p.id+')">'+(inCart?'✓': '🛒')+'</button>')+'</div>'
+            +(analogs.length?('<button class="analogbtn" onclick="event.stopPropagation();openProduct('+p.id+')">Аналоги от '+fmt(Math.min(...analogs.map(a => a.price)))+' ₽</button>'): '')
+            +(extra || '')+'</div>';
+        }
+        // ---------- ИЗБРАННОЕ / КОРЗИНА ----------
+        function toggleFav(id) {
+            const i = S.fav.indexOf(id);
+            if (i >= 0) {
+                S.fav.splice(i, 1); toast('Убрано из избранного')} else {
+                S.fav.push(id); toast('Добавлено в избранное ❤️')}
+            save(); rerender();
+        }
+        function addToCart(id) {
+            const st = stockOf(id);
+            const c = S.cart.find(x => x.id === id);
+            if (c) {
+                if (c.qty+1 > st) {
+                    toast('На складе только '+st+' шт 📦'); return
+                }
+                c.qty++;
+            } else {
+                if (st < 1) {
+                    toast('Товар закончился 🙈'); return
+                }
+                S.cart.push({
+                    id, qty: 1, on: true
+                });
+            }
+            save(); toast('Товар добавлен в корзину 🛒'); rerender(); updateBadge();
+        }
+
+        // ---------- ЭКРАНЫ ----------
+        let currentTab = 'home', currentView = 'home', curCat = null, curProd = null;
+        function rerender() {
+            render(currentView)}
+        function show(view) {
+            currentView = view; window.scrollTo(0, 0); render(view)}
+        function render(view) {
+            const v = document.getElementById('view');
+            let html = '';
+            try {
+                if (view === 'home')html = homeHtml();
+                else if (view === 'catalog')html = catalogHtml();
+                else if (view === 'cart')html = cartHtml();
+                else if (view === 'profile')html = profileHtml();
+                else if (view === 'product')html = productHtml();
+                else if (view === 'orders')html = ordersHtml();
+                else if (view === 'fav')html = favHtml();
+                else if (view === 'edit')html = editHtml();
+                else if (view === 'tracking')html = trackingHtml();
+                else if (view === 'admin')html = isAdmin?adminHtml(): adminLoginHtml();
+                else html = homeHtml();
+            }catch(e) {
+                html = '<div class="topbar"><button class="ic" onclick="show(\'home\')">←</button><h1>Экран</h1></div>'
+                +'<div class="empty"><span class="em">⚠️</span>Экран не открылся, данные не пострадали<br><button class="okbtn" style="margin-top:14px" onclick="rerender()">Обновить</button></div>';
+            }
+            v.innerHTML = html;
+            try {
+                renderNav()}catch(e) {}
+        }
+        function renderNav() {
+            const items = [['home',
+                '🌍',
+                'Главная'],
+                ['catalog',
+                    '🔍',
+                    'Каталог'],
+                ['cart',
+                    '🛒',
+                    'Корзина'],,['profile',
+                    '👤',
+                    'Профиль']];
+            document.getElementById('nav').innerHTML = items.map(it =>
+                '<button class="'+(it[0] === currentTab?'active': '')+'" onclick="currentTab=\''+it[0]+'\';show(\''+it[0]+'\')"><span class="ni">'+it[1]+'</span>'+it[2]+(it[0] === 'cart'?'<span class="badge" id="navbadge"></span>': '')+(it[0] === 'notifs'?'<span class="badge" id="navbell"></span>': '')+'</button>').join('');
+            updateBadge();
+        }
+        function updateBadge() {
+            const n = S.cart.reduce((s, c)=>s+(+c.qty || 0), 0);
+            const el = document.getElementById('navbadge');
+            if (el) {
+                if (n > 0) {
+                    el.style.display = 'flex'; el.textContent = n > 99?'99+': n
+                } else {
+                    el.style.display = 'none'
+                }}
+            const unread = (S.notifs || []).filter(x => x&&!x.read).length;
+            const nb = document.getElementById('navbell');
+            if (nb) {
+                if (unread > 0) {
+                    nb.style.display = 'flex'; nb.textContent = unread > 99?'99+': unread
+                } else {
+                    nb.style.display = 'none'
+                }}
+        }
+        // ---------- ПОИСК ----------
+        function searchResultHtml(q) {
+            const ql = (q || '').trim().toLowerCase();
+            if (!ql)return '';
+            const res = DB.filter(p => ((p.name+' '+p.subst+' '+p.brand).toLowerCase().includes(ql)));
+            return '<h2 class="h2">Найдено: '+res.length+'</h2><div class="grid">'+(res.length?res.map(p => cardHtml(p)).join(''): '<div class="empty">Ничего не нашлось 🤷</div>')+'</div>';
+        }
+        function homeHtml() {
+            const hits = DB.filter(p => p.old > 0).slice(0, 8);
+            const nov = DB.slice().reverse().slice(0, 8);
+            const act = activeOrder();
+            return '<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="q" placeholder="Найти …" oninput="homeSearch(this.value)"><button class="clear" onclick="document.getElementById(\'q\').value=\'\';homeSearch(\'\')">✕</button></div></div>'
+            +'<div id="hresults"></div>'
+            +(act?orderCardHtml(act): '')
+            +'<h2 class="h2">Хиты продаж</h2><div class="row">'+hits.map(p => cardHtml(p)).join('')+'</div>'
+            +'<h2 class="h2">Новинки</h2><div class="row">'+nov.map(p => cardHtml(p)).join('')+'</div>';
+        }
+        function homeSearch(q) {
+            const box = document.getElementById('hresults');
+            if (!box)return;
+            box.innerHTML = searchResultHtml(q);
+        }
+        function catalogHtml() {
+            return '<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="q" placeholder="Найти" oninput="doSearch(this.value)"><button class="clear" onclick="document.getElementById(\'q\').value=\'\';doSearch(\'\')">✕</button></div><button class="icbtn" onclick="openSearch()" title="Голос и сканер">🎤</button></div>'
+            +'<div id="results"></div>'
+            +'<div class="catgrid">'+CATS.map(c => '<div class="cattile" onclick="openCat(\''+c.id+'\')"><span class="em">'+c.em+'</span>'+c.name+'</div>').join('')+'</div>'
+            +'<h2 class="h2">Популярные товары</h2><div class="grid">'+DB.filter(p => p.old > 0).slice(0, 6).map(p => cardHtml(p)).join('')+'</div>';
+        }
+        function doSearch(q) {
+            const box = document.getElementById('results');
+            if (!box)return;
+            box.innerHTML = searchResultHtml(q);
+        }
+        function openCat(id) {
+            curCat = id; show('category')}
+        function categoryHtml() {
+            if (!CATS.find(x => x.id === curCat))curCat = CATS[0].id;
+            const c = CATS.find(x => x.id === curCat);
+            const items = DB.filter(p => p.cat === curCat);
+            return '<div class="topbar"><button class="ic" onclick="show(\'catalog\')">←</button><h1>'+c.em+' '+c.name+'</h1></div>'
+            +'<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="cq" placeholder="Найти в категории" oninput="filterCat(this.value)"><button class="clear" onclick="document.getElementById(\'cq\').value=\'\';filterCat(\'\')">✕</button></div></div>'
+            +'<div class="grid" id="catgrid">'+items.map(p => cardHtml(p)).join('')+'</div>';
+        }
+        function filterCat(q) {
+            q = (q || '').trim().toLowerCase();
+            const res = DB.filter(p => p.cat === curCat && p.name.toLowerCase().includes(q));
+            const box = document.getElementById('catgrid');
+            if (box)box.innerHTML = res.length?res.map(p => cardHtml(p)).join(''): '<div class="empty">В категории ничего не нашлось 🤷</div>';
+        }
+        function openProduct(id) {
+            curProd = id; show('product')}
+        function productHtml() {
+            const p = byId(curProd);
+            if (!p)return '<div class="empty">Товар не найден</div>';
+            const fav = S.fav.includes(p.id)?'❤️': '🤍';
+            const inCart = S.cart.some(c => c.id === p.id);
+            const st = stockOf(p.id);
+            const analogs = analogsOf(p);
+            return '<div class="topbar"><button class="ic" onclick="show(currentTab)">←</button><div style="flex:1"></div>'
+            +'<button class="ic" onclick="shareProduct(byId('+p.id+'))" title="Поделиться">🔗</button>'
+            +'<button class="ic" onclick="toggleFav('+p.id+')">'+fav+'</button></div>'
+            +'<div class="pdbig" style="background:'+grad(p.cat)+'">'+p.em+(st === 0?'<span class="stockout" style="bottom:12px;left:12px">Нет в наличии</span>': '')+'</div>'
+            +'<h1 style="font-size:18px;margin:14px 0 4px;line-height:1.3">'+p.name+'</h1>'
+            +(p.subst !== '—'?'<div style="font-size:13px;color:#8a8f98;margin-bottom:4px">Активное вещество: '+p.subst+'</div>': '')
+            +'<div class="prow" style="padding:8px 0"><div>'+priceHtml(p)+'</div></div>'
+            +(st === 0?'<button class="addcart" style="background:#b0b4bc;box-shadow:none" onclick="toast(\'Товар закончился 🙈\')">НЕТ В НАЛИЧИИ</button>': '<button class="addcart" onclick="addToCart('+p.id+')">'+(inCart?'✓ В КОРЗИНЕ': 'ДОБАВИТЬ В КОРЗИНУ')+'</button>')
+            +(st > 0 && st <= 5?'<div style="text-align:center;font-size:12px;color:#f57c00;font-weight:700;margin:-8px 0 10px">Осталось '+st+' шт на складе</div>': '')
+            +'<div class="card" style="padding:14px;font-size:13px;line-height:1.7;color:#555">'
+            +'<b>Форма выпуска:</b> '+p.form+'<br><b>Дозировка:</b> '+p.dose+'<br><b>Упаковка:</b> '+p.pack+'<br>'
+            +(p.shelf !== '—'?'<b>Срок годности:</b> '+p.shelf+'<br>': '')
+            +(p.storage !== '—'?'<b>Хранение:</b> '+p.storage+'<br>': '')
+            +'<b>Страна:</b> '+p.country+'</div>'
+            +(analogs.length?'<h2 class="h2">Аналоги по действию</h2><div class="row">'+analogs.map(a => cardHtml(a)).join('')+'</div>': '')
+            +'<div style="text-align:center;padding:12px 6px"><button style="border:none;background:none;color:var(--pri);font-size:13px;font-weight:600;cursor:pointer" onclick="shareProduct(byId('+p.id+'))">🔗 Поделиться товаром</button></div>';
+        }
+
+        // ---------- КОРЗИНА ----------
+        function cartHtml() {
+            const act = activeOrder();
+            if (!S.cart.length)return (act?orderCardHtml(act): '')+'<div class="empty"><span class="em">🧰</span>Корзина пуста<br><br>Добавьте товары из каталога<button class="okbtn" style="margin-top:16px" onclick="currentTab=\'catalog\';show(\'catalog\')">ПЕРЕЙТИ В КАТАЛОГ</button></div>';
+            const cart = S.cart.filter(c => byId(c.id));
+            const subtotal = cart.filter(c => c.on !== false).reduce((s, c)=>s+byId(c.id).price*c.qty, 0);
+            const selCount = cart.filter(c => c.on !== false).length;
+            const slot = window._slot || 'asap';
+            const pay = window._pay || 'cash';
+            let fee = slotPrice(slot);
+            if (fee > 0 && subtotal >= FREE_DELIVERY_SUM)fee = 0;
+            const total = subtotal+fee;
+            const belowMin = subtotal < MIN_ORDER_SUM;
+            return '<h1 style="font-size:20px;margin:4px 0 12px">Корзина · Доставка</h1>'
+            +(act?orderCardHtml(act): '')
+            +'<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:4px 0 10px"><label><input type="checkbox" onchange="selectAll(this.checked)" '+(selCount === cart.length?'checked': '')+'> Выбрать все ('+selCount+' из '+cart.length+')</label><button style="border:none;background:none;color:#e53935;font-size:12px;cursor:pointer" onclick="removeSelected()">Удалить выбранные</button></div>'
+            +cart.map(c => {
+                const p = byId(c.id); return '<div class="cartitem"><input type="checkbox" '+(c.on !== false?'checked': '')+' onchange="checkItem('+c.id+',this.checked)">'
+                +'<div class="cimg" style="background:'+grad(p.cat)+'">'+p.em+'</div>'
+                +'<div style="flex:1"><div style="font-size:13px;font-weight:600;line-height:1.3">'+p.name+'</div>'
+                +(p.subst !== '—'?'<div style="font-size:11px;color:#888">'+p.subst+'</div>': '')
+                +'<div class="qty"><button onclick="chgQty('+c.id+',-1)">−</button><b>'+c.qty+'</b><button onclick="chgQty('+c.id+',1)">+</button><span style="margin-left:auto;font-weight:800">'+fmt(p.price*c.qty)+' ₽</span></div></div></div>'
+            }).join('')
+            +'<div class="delivcard" style="margin-top:12px"><div class="t">🕐 На какое время заказать</div>'
+            +'<div class="sgroup">СЕГОДНЯ</div>'
+            +SLOTS.filter(s => s[2] === 'today').map(sl => '<button class="slotbtn'+(slot === sl[0]?' on': '')+'" onclick="window._slot=\''+sl[0]+'\';rerender()">'+sl[1]+'<small>'+(sl[4] > 0?sl[3]+' · '+sl[4]+' TJS': sl[3]+' · бесплатно')+'</small></button>').join('')
+            +'<div class="sgroup">ЗАВТРА</div>'
+            +SLOTS.filter(s => s[2] === 'tomorrow').map(sl => '<button class="slotbtn'+(slot === sl[0]?' on': '')+'" onclick="window._slot=\''+sl[0]+'\';rerender()">'+sl[1]+'<small>'+(sl[4] > 0?sl[3]+' · '+sl[4]+' TJS': sl[3]+' · бесплатно')+'</small></button>').join('')
+            +'</div>'
+            +'<div class="delivcard"><div class="t">📍 Адрес доставки · Душанбе</div>'
+            +'<div style="display:flex;gap:8px;margin-bottom:8px"><div class="field" style="flex:1;margin:0"><input id="d_city" value="Душанбе" readonly style="background:#f2f4f8;color:#555"></div>'
+            +'<div class="field" style="flex:1;margin:0"><select id="d_dist" class="asel" style="margin-top:0" onchange="saveAddr()">'
+            +'<option value="">Район</option>'
+            +DUSHANBE_DISTRICTS.map(d => '<option value="'+d+'"'+(addrObj().district === d?' selected': '')+'>'+d+'</option>').join('')
+            +'</select></div></div>'
+            +'<div class="field" style="margin-bottom:8px"><input id="d_street" placeholder="Улица *" value="'+(addrObj().street || '')+'" oninput="saveAddr()"></div>'
+            +'<div style="display:flex;gap:8px;margin-bottom:8px"><div class="field" style="flex:1;margin:0"><input id="d_house" placeholder="Дом *" value="'+(addrObj().house || '')+'" oninput="saveAddr()"></div>'
+            +'<div class="field" style="flex:0.6;margin:0"><input id="d_ent" placeholder="Подъезд" value="'+(addrObj().entrance || '')+'" oninput="saveAddr()"></div>'
+            +'<div class="field" style="flex:0.5;margin:0"><input id="d_flr" placeholder="Этаж" value="'+(addrObj().floor || '')+'" oninput="saveAddr()"></div>'
+            +'<div class="field" style="flex:0.5;margin:0"><input id="d_apt" placeholder="Кв." value="'+(addrObj().apt || '')+'" oninput="saveAddr()"></div></div>'
+            +'<div class="ahint" style="margin:0">Адрес сохранится и подставится при следующем заказе ✓</div></div>'
+            +'<div class="delivcard"><div class="t">💬 Комментарий курьеру</div>'
+            +'<div class="field" style="margin:0"><textarea id="c_comment" rows="2" placeholder="Код домофона, «оставить у двери» и т. д." oninput="window._comment=this.value">'+(window._comment || '')+'</textarea></div></div>'
+            +'<div class="delivcard"><div class="t">💳 Способ оплаты</div>'
+            +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+            +'<label class="payopt'+(pay === 'cash'?' on': '')+'"><input type="radio" name="pay" value="cash" '+(pay === 'cash'?'checked': '')+' onchange="window._pay=\'cash\';rerender()" style="margin-right:8px;accent-color:var(--pri)">💵 Наличными при получении</label>'
+            +'<label class="payopt'+(pay === 'card'?' on': '')+'"><input type="radio" name="pay" value="card" '+(pay === 'card'?'checked': '')+' onchange="window._pay=\'card\';rerender()" style="margin-right:8px;accent-color:var(--pri)">💳 Картой при получении</label>'
+            +'</div>'
+            +(pay === 'cash'?'<div class="field" style="margin-top:12px;margin-bottom:0"><label>С какой суммы сдать? (необязательно)</label><input id="c_change" inputmode="numeric" placeholder="Например, 100 TJS" value="'+(window._change || '')+'" oninput="window._change=this.value"></div>': '')
+            +'</div>'
+            +'<div class="notifrow"><span>🔔 Уведомления о статусе заказа</span><input type="checkbox" '+(window._notif !== false?'checked': '')+' onchange="window._notif=this.checked"></div>'
+            +'<div class="sumbar">'
+            +'<div class="line"><span>Товары</span><span>'+fmt(subtotal)+' ₽</span></div>'
+            +'<div class="line"><span>Доставка ('+slotName(slot)+')</span><span>'+feeText(fee)+'</span></div>'
+            +'<div class="line"><span>Способ оплаты</span><span>'+(pay === 'card'?'Картой': 'Наличными')+'</span></div>'
+            +'<div class="total"><span>Итого</span><span>'+fmt(total)+' ₽ (вкл. доставку — '+feeText(fee)+')</span></div>'
+            +(fee > 0
+                ?(subtotal < FREE_DELIVERY_SUM
+                    ?'<div class="freebn" style="background:#fff8e1;color:#8d6e00">🚚 Добавьте товаров на '+fmt(FREE_DELIVERY_SUM-subtotal)+' TJS — и доставка сегодня станет бесплатной</div>': '<div class="freebn">🎉 Доставка сегодня — бесплатно!</div>'): (slot === 't10' || slot === 't16'
+                    ?'<div class="freebn">🎉 Завтра — бесплатная доставка</div>': '<div class="freebn">🎉 Доставка бесплатно</div>'))
+            +(belowMin
+                ?'<div style="font-size:12px;color:#e53935;font-weight:700;text-align:center;margin-top:10px">Минимальный заказ — '+fmt(MIN_ORDER_SUM)+' TJS · добавьте ещё на '+fmt(MIN_ORDER_SUM-subtotal)+' TJS</div>'
+                +'<button class="okbtn" style="margin-top:10px;background:#b0b4bc;box-shadow:none" onclick="toast(\'Минимальный заказ — '+fmt(MIN_ORDER_SUM)+' TJS 🛒\')">ОФОРМИТЬ ДОСТАВКУ</button>': '<button class="okbtn" style="margin-top:10px" onclick="checkout()">ОФОРМИТЬ ДОСТАВКУ</button>')
+            +'</div>';
+        }
+        // ---------- АДРЕС ДОСТАВКИ (Душанбе) ----------
+        function addrObj() {
+            if (!S.profile.addrObj || typeof S.profile.addrObj !== 'object')S.profile.addrObj = {
+                city: 'Душанбе',
+                district: '',
+                street: '',
+                house: '',
+                entrance: '',
+                floor: '',
+                apt: ''
+            };
+            return S.profile.addrObj;
+        }
+        function addrString(o) {
+            if (!o)return '';
+            return ['г. '+(o.city || 'Душанбе'),
+                o.district?('р-н '+o.district): '',
+                o.street || '',
+                o.house?('д. '+o.house): '',
+                o.apt?('кв. '+o.apt): ''].filter(Boolean).join(', ');
+        }
+        function saveAddr() {
+            const o = addrObj();
+            const g = id=> {
+                const el = document.getElementById(id); return el?el.value.trim(): ''
+            };
+            o.city = g('d_city') || 'Душанбе';
+            o.district = g('d_dist');
+            o.street = g('d_street');
+            o.house = g('d_house');
+            o.apt = g('d_apt');
+            o.entrance = g('d_ent');
+            o.floor = g('d_flr');
+            S.profile.address = addrString(o);
+            S.profile.entrance = o.entrance;
+            S.profile.floor = o.floor;
+            save();
+        }
+        // ---------- ОФОРМЛЕНИЕ ЗАКАЗА ----------
+        function checkItem(id, on) {
+            const c = S.cart.find(x => x.id === id); if (c) {
+                c.on = on; save(); rerender()}}
+        function selectAll(on) {
+            S.cart.forEach(c => c.on = on); save(); rerender()}
+        function chgQty(id, d) {
+            const c = S.cart.find(x => x.id === id);
+            if (!c)return;
+            c.qty += d;
+            if (c.qty > stockOf(id)) {
+                c.qty = stockOf(id); toast('На складе только '+stockOf(id)+' шт 📦')}
+            if (c.qty < 1)S.cart = S.cart.filter(x => x.id !== id);
+            save(); rerender(); updateBadge();
+        }
+        function removeSelected() {
+            S.cart = S.cart.filter(c => c.on !== false); save(); rerender(); updateBadge()}
+        // номер заказа: база сама выдаёт следующий
+async function nextOrderNum() {
+    try {
+        const res = await db.from('orders').select('num').order('num', { ascending: false }).limit(1);
+        const maxNum = (res.data && res.data[0] && res.data[0].num) || 1000;
+        return maxNum + 1;
+    } catch(e) {
+        return Date.now() % 100000;   // запасной вариант, если база недоступна
+    }
+}
+
+async function checkout() {
+    const sel = S.cart.filter(c => c.on !== false && byId(c.id));
+    if (!sel.length) { toast('Выберите товары'); return }
+    saveAddr();
+    const ao = addrObj();
+    if (!ao.street || !ao.house) {
+        toast('Укажите улицу и дом 📍'); const el = document.getElementById('d_street'); if (el) el.focus(); return
+    }
+    const addr = S.profile.address;
+    const slot = window._slot || 'asap';
+    const pay = window._pay || 'cash';
+    const subtotal = sel.reduce((s, c) => s + byId(c.id).price * c.qty, 0);
+    if (subtotal < MIN_ORDER_SUM) { toast('Минимальный заказ — ' + MIN_ORDER_SUM + ' TJS'); return }
+    let fee = slotPrice(slot);
+    if (fee > 0 && subtotal >= FREE_DELIVERY_SUM) fee = 0;
+    const total = subtotal + fee;
+    const changeEl = document.getElementById('c_change');
+    const change = changeEl ? changeEl.value.trim() : '';
+    const commentEl = document.getElementById('c_comment');
+    const comment = commentEl ? commentEl.value.trim() : '';
+
+    const num = await nextOrderNum();
+    const newOrder = {
+        num,                                              // ← НОВОЕ: номер для базы и админки
+        date: new Date().toLocaleDateString('ru-RU'), time: timeNow(),
+        client: S.profile.name || 'Клиент', phone: S.profile.phone || '',
+        items: sel.map(c => ({ id: c.id, name: byId(c.id).name, qty: c.qty, price: byId(c.id).price })),
+        total, fee, addr, district: ao.district || '', entrance: S.profile.entrance || '', floor: S.profile.floor || '',
+        slot, pay, change, comment, notif: window._notif !== false, status: 0, cancelled: false, cancelDate: '', t: { 0: timeNow() },
+        eta: slot === 'asap' ? 'сегодня, 1–3 часа' : 'по выбранному интервалу',
+        courierId: null, courierName: '', courierPhone: '',
+        rating: 0, ratingComment: '', ratingDone: false
+    };
+
+    S.orders.unshift(newOrder);          // локально: клиент сразу видит заказ
+    sel.forEach(c => { S.stock[c.id] = Math.max(0, stockOf(c.id) - c.qty) });
+    S.cart = []; save(); updateBadge();
+    pushNotif('Заказ оформлен · ' + slotName(slot));
+
+    // отправляем в облако (админка увидит сама через realtime)
+    try {
+        const res = await db.from('orders').insert({ num, status: 'new', data: newOrder });
+        if (res.error) throw res.error;
+        toast('Заказ №' + num + ' оформлен! Оплата: ' + (pay === 'card' ? 'картой' : 'наличными'));
+    } catch(e) {
+        console.error(e);
+        toast('Заказ сохранён локально — отправится, когда появится сеть');
+    }
+    currentTab = 'home'; show('tracking');
+}
+ 
+        // ---------- КУРЬЕР: ПРОГРЕСС-ПОЛОСКА  второй часть----------
+        function courierBar(o) {
+            const st = Math.min(o.status || 0, STAGES.length-1);
+            if (st >= STAGES.length-1)return '';
+            const POS = {
+                0: 6,
+                1: 10,
+                2: 14,
+                3: 22,
+                4: 45,
+                5: 70,
+                6: 92
+            };
+            const pos = POS[st] != null?POS[st]: 6;
+            return '<div style="margin:12px 0 2px">'
+            +'<div style="display:flex;justify-content:space-between;font-size:11px;color:#8a8f98;margin-bottom:6px"><span>🏥 Аптека</span><span>🏠 Твой дом</span></div>'
+            +'<div style="position:relative;height:10px;background:#e6eaf1;border-radius:6px">'
+            +'<div style="position:absolute;left:0;top:0;height:100%;width:'+pos+'%;background:linear-gradient(90deg,var(--pri2),var(--pri));border-radius:6px;transition:width .5s"></div>'
+            +'<div style="position:absolute;top:-14px;left:'+pos+'%;transform:translateX(-50%);font-size:20px;transition:left .5s">🛵</div></div></div>';
+        }
+        // ---------- ОЦЕНКА ДОСТАВКИ ----------
+        function ratingHtml(i) {
+            const o = S.orders[i];
+            if (!o)return '';
+            if (o.ratingDone)return '<div class="card" style="padding:14px;margin-bottom:12px"><div style="font-size:14px;font-weight:700">Спасибо за оценку! '+'⭐'.repeat(o.rating)+' ('+o.rating+'/5)</div>'+(o.ratingComment?'<div style="font-size:12px;color:#555;margin-top:6px">💬 '+o.ratingComment+'</div>': '')+'</div>';
+            return '<div class="card" style="padding:14px;margin-bottom:12px">'
+            +'<div style="font-weight:800;font-size:14px;margin-bottom:8px">⭐ Как прошла доставка?</div>'
+            +'<div style="display:flex;gap:8px;justify-content:center;font-size:30px;margin-bottom:10px">'
+            +[1,
+                2,
+                3,
+                4,
+                5].map(n => '<span style="cursor:pointer" onclick="setRating('+i+','+n+')">'+((o.rating || 0) >= n?'⭐': '☆')+'</span>').join('')+'</div>'
+            +'<div class="field" style="margin-bottom:8px"><textarea id="rate_comment" rows="2" placeholder="Комментарий (необязательно)">'+(o.ratingComment || '')+'</textarea></div>'
+            +'<button class="okbtn" onclick="saveRating('+i+')">Отправить оценку</button></div>';
+        }
+        function setRating(i, n) {
+            const o = S.orders[i]; if (!o)return; o.rating = n; save(); rerender(); toast('Оценка: '+n+'/5 ⭐')}
+        function saveRating(i) {
+            const o = S.orders[i];
+            if (!o)return;
+            if (!o.rating) {
+                toast('Выберите звёзды ⭐'); return
+            }
+            const el = document.getElementById('rate_comment');
+            o.ratingComment = el?el.value.trim(): '';
+            o.ratingDone = true;
+            save(); rerender(); toast('Спасибо за оценку! ⭐');
+        }
+
+        // ---------- ОТ  СЛЕЖИВАНИЕ: ТРЕКИНГ ----------
+        function trackingHtml() {
+            if (!S.orders.length)return '<div class="topbar"><button class="ic" onclick="show(\'profile\')">←</button><h1>Заказ</h1></div><div class="empty"><span class="em">📦</span>Заказов пока нет</div>';
+            const o = S.orders[0];
+            const [stName,
+                stColor] = statusInfo(o);
+            const idx = o.cancelled?Math.min(o.status || 0, STAGES.length-1): Math.min(o.status || 0, STAGES.length-1);
+            return '<div class="topbar"><button class="ic" onclick="show(\'profile\')">←</button><h1>Заказ от '+o.date+'</h1></div>'
+            +'<div class="card" style="padding:16px;margin-bottom:12px">'
+            +'<div style="font-weight:800;font-size:15px;margin-bottom:6px">🚚 Статус доставки: <span style="color:'+stColor+'">'+stName+'</span></div>'
+            +'<div style="background:#fff8e1;border-radius:12px;padding:10px 12px;font-size:13px;color:#8d6e00;font-weight:600;margin-bottom:10px">🕐 Доставка: '+slotName(o.slot)+(o.eta?' · '+o.eta: '')+'</div>'
+            +(!o.cancelled?courierBar(o): '')
+            +(o.cancelled?'<div style="font-size:13px;color:#e53935;font-weight:600;margin-bottom:8px">Заказ отменён '+(o.cancelDate?'('+o.cancelDate+')': '')+'. Отмена недоступна после доставки.</div>': '')
+            +timelineHtml(o)
+            +(idx >= 4&&!o.cancelled?courierBlockHtml(o): '')
+            +'</div>'
+            +'<div class="card" style="padding:14px;margin-bottom:12px;font-size:13px;line-height:1.7;color:#555">'
+            +'<b>Доставка:</b> '+slotName(o.slot)+'<br>'
+            +'<b>Оплата:</b> '+(o.pay === 'card'?'Картой при получении': 'Наличными при получении')+(o.pay === 'cash' && o.change?' · сдача с '+o.change: '')+'<br>'
+            +(o.notif === false?'<b>Уведомления:</b> отключены<br>': '<b>Уведомления:</b> включены 🔔<br>')
+            +'<b>Адрес:</b> '+(o.addr || 'адрес не указан')+(o.entrance?' (подъезд '+o.entrance+(o.floor?', этаж '+o.floor: '')+')': '')
+            +(o.comment?'<br><b>Комментарий:</b> '+o.comment: '')+'</div>'
+            +'<div class="card" style="padding:14px;font-size:13px;color:#555">'
+            +(o.items || []).map(i => (i.name || '')+' × '+(i.qty || 1)+' — '+fmt(i.price*i.qty)+' ₽').join('<br>')
+            +'<div style="border-top:1px solid #f2f4f8;margin-top:8px;padding-top:8px;font-weight:800;font-size:15px;color:#1a1a1a">Итого: '+fmt(o.total)+' ₽ (доставка '+feeText(o.fee)+')</div></div>'
+            +(o.cancelled?'': (idx >= STAGES.length-1?ratingHtml(0): ''))
+            +(!o.cancelled && idx < STAGES.length-1?'<button class="dangerbtn" onclick="askCancel(0)">Отменить заказ</button><div style="font-size:11px;color:#8a8f98;text-align:center;margin-top:6px">Можно отменить до момента доставки</div>': '');
+        }
+        // Курьер в трекинге: назначенный или заглушка
+        function courierBlockHtml(o) {
+            const has = o.courierName;
+            return '<div style="display:flex;align-items:center;gap:10px;background:#f4f8ff;border-radius:12px;padding:10px 12px;margin-top:10px">'
+            +'<span style="font-size:24px">🛵</span>'
+            +'<div style="flex:1"><div style="font-size:13px;font-weight:700">'+(has?('Курьер '+o.courierName): 'Курьер скоро будет назначен')+'</div>'
+            +(has?'<a href="tel:'+o.courierPhone+'" style="font-size:13px;color:var(--pri);font-weight:600">📞 '+o.courierPhone+'</a>': '')
+            +'</div>'
+            +(has?'<a href="tel:'+o.courierPhone+'" title="Позвонить" style="width:40px;height:40px;border-radius:12px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.1);text-decoration:none">📞</a>'
+                +'<a href="https://wa.me/'+String(o.courierPhone || '').replace(/\D/g, '')+'" target="_blank" title="WhatsApp" style="width:40px;height:40px;border-radius:12px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.1);text-decoration:none">💬</a>': '')
+            +'</div>';
+        }
+        // ---------- ОТМЕНА ЗАКАЗА КЛИЕНТОМ ----------
+        function askCancel(i) {
+            const o = S.orders[i];
+            if (!o)return;
+            if (o.cancelled) {
+                toast('Заказ уже отменён'); return
+            }
+            if ((o.status || 0) >= STAGES.length-1) {
+                toast('Заказ уже доставлен — отмена невозможна'); return
+            }
+            openSheet('<h3>Отменить заказ?</h3>'
+                +'<div style="font-size:13px;color:#777;margin-bottom:14px">Заказ можно отменить только до момента доставки. После доставки отмена недоступна.</div>'
+                +'<button class="dangerbtn" style="margin:0 0 8px" onclick="doCancel('+i+')">Да, отменить заказ</button>'
+                +'<button style="width:100%;padding:12px;border:none;background:#eef1f5;border-radius:12px;cursor:pointer;font-weight:600" onclick="closeSheet()">Вернуться</button>');
+        }
+        function doCancel(i) {
+            const o = S.orders[i];
+            if (!o)return;
+            if (o.cancelled || (o.status || 0) >= STAGES.length-1) {
+                closeSheet(); return
+            }
+            o.cancelled = true;
+            o.cancelDate = new Date().toLocaleDateString('ru-RU');
+            save(); closeSheet();
+            pushNotif('Ваш заказ от '+o.date+' отменён');
+            toast('Заказ отменён');
+            rerender();
+        }
+        // ---------- ПОВТОР ЗАКАЗА ----------
+        function repeatOrder(i) {
+            const o = S.orders[i];
+            if (!o)return;
+            let added = 0;
+            (o.items || []).forEach(it => {
+                if (!it)return;
+                let p = it.id?byId(it.id): null;
+                if (!p && it.name)p = DB.find(x => x.name === it.name);
+                if (!p)return;
+                const st = stockOf(p.id);
+                if (st < 1)return;
+                const q = Math.min(st, (+it.qty) || 1);
+                const c = S.cart.find(x => x.id === p.id);
+                if (c)c.qty = Math.min(st, c.qty+q);
+                else S.cart.push({
+                    id: p.id, qty: q, on: true
+                });
+                added++;
+            });
+            save(); updateBadge();
+            if (added) {
+                toast('Товары добавлены в корзину 🛒'); currentTab = 'cart'; show('cart')} else toast('Товаров из заказа нет в наличии 🙈');
+        }
+        // ---------- ИСТОРИЯ ЗАКАЗОВ ----------
+        function ordersHtml() {
+            try {
+                return ordersHtmlInner()}catch(e) {
+                return '<div class="topbar"><button class="ic" onclick="show(\'profile\')">←</button><h1>История заказов</h1></div>'
+                +'<div class="empty"><span class="em">⚠️</span>Не удалось показать историю<br><button class="okbtn" style="margin-top:14px" onclick="rerender()">Обновить</button></div>';
+            }
+        }
+        function ordersHtmlInner() {
+            let h = '<div class="topbar"><button class="ic" onclick="show(\'profile\')">←</button><h1>История заказов</h1></div>';
+            if (!S.orders||!S.orders.length) {
+                return h+'<div class="empty"><span class="em">📦</span>Заказов пока нет<br>Оформите первый заказ в каталоге<button class="okbtn" style="margin-top:16px" onclick="currentTab=\'catalog\';show(\'catalog\')">ПЕРЕЙТИ В КАТАЛОГ</button></div>';
+            }
+            return h+S.orders.map((o, i)=> {
+                if (!o)return '';
+                const [stName,
+                    stColor] = statusInfo(o);
+                const idx = o.cancelled?Math.min(o.status || 0, STAGES.length-1): Math.min(o.status || 0, STAGES.length-1);
+                const items = (o.items || []).map(it => ((it && it.name) || '')+' × '+((it && it.qty) || 1)+' — '+fmt(((it && it.price) || 0)*((it && it.qty) || 1))+' ₽').join('<br>') || 'Нет данных';
+                const addr = [o.addr,
+                    o.entrance?('подъезд '+o.entrance): '',
+                    o.floor?('этаж '+o.floor): ''].filter(Boolean).join(', ') || 'адрес не указан';
+                return '<div class="card" style="padding:14px;margin-bottom:10px">'
+                +'<div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>Заказ от '+o.date+(o.time?' '+o.time: '')+'</span><span>'+fmt(o.total || 0)+' ₽</span></div>'
+                +'<div style="margin:8px 0"><span class="stbadge" style="background:'+stColor+'22;color:'+stColor+'">'+stName+'</span>'
+                +'<span style="font-size:12px;color:#8a8f98;margin-left:8px">· '+(o.pay === 'card'?'💳 Картой': '💵 Наличными')+'</span></div>'
+                +(o.cancelled?'<div style="font-size:12px;color:#e53935;font-weight:600;margin:6px 0">Заказ отменён '+(o.cancelDate?'('+o.cancelDate+')': '')+'</div>': '')
+                +'<div style="font-size:12px;color:#777;margin:6px 0">'+items+'</div>'
+                +'<div style="font-size:12px;color:#1f6fe0;font-weight:600;margin:6px 0">🚚 Доставка: '+slotName(o.slot)+' ('+feeText(o.fee)+')<br>📍 '+addr+'</div>'
+                +(o.courierName?'<div style="font-size:12px;color:#7b1fa2;font-weight:600;margin:6px 0">🛵 Курьер: '+o.courierName+' · '+o.courierPhone+'</div>': '')
+                +timelineHtml(o)
+                +(o.cancelled?'': (idx < STAGES.length-1
+                    ?'<button class="dangerbtn" onclick="askCancel('+i+')">Отменить заказ</button><div style="font-size:11px;color:#8a8f98;text-align:center;margin-top:4px">Можно отменить до момента доставки</div>': '<div style="font-size:12px;color:#2e7d32;font-weight:700;margin-top:8px">✅ Заказ доставлен</div>'))
+                +'<button class="okbtn" style="margin-top:8px;padding:10px;font-size:13px" onclick="repeatOrder('+i+')">🔁 Повторить заказ</button>'
+                +'</div>';
+            }).join('');
+        }
+        // ---------- УВЕДОМЛЕНИЯ ----------
+        function notifsHtml() {
+            const list = (S.notifs || []).filter(Boolean);
+            let h = '<div class="topbar"><button class="ic" onclick="currentTab=\'profile\';show(\'profile\')">←</button><h1>Уведомления</h1></div>';
+            if (!list.length)return h+'<div class="empty"><span class="em">🔔</span>Уведомлений пока нет<br>Они появятся после оформления заказа</div>';
+            const html = h+'<div>'+list.map(n => '<div class="nrow'+(n.read?'': ' unread')+'">'+(n.read?'': '<span class="ndot"></span>')+'<div style="flex:1"><div style="font-weight:'+(n.read?'400': '600')+'">'+(n.text || '')+'</div><div class="ndate">'+(n.date || '')+(n.time?' · '+n.time: '')+'</div></div></div>').join('')+'</div>';
+            list.forEach(n => n.read = true);
+            save(); updateBadge();
+            return html;
+        }
+        // ---------- ПРОФИЛЬ ----------
+        function profileHtml() {
+            const p = S.profile;
+            return '<div class="profhead" onclick="adminTap()"><div class="pname2">'+p.name+'</div><div class="pmeta">'+p.phone+'<br>'+p.city+'</div></div>'
+            +'<h2 class="h2">Меню</h2><div class="menu">'
+            +'<button onclick="show(\'orders\')">История заказов <span class="arr">→</span></button>'
+            +'<button onclick="currentTab=\'notifs\';show(\'notifs\')">Уведомления <span class="arr">→</span></button>'
+            +'<button onclick="show(\'fav\')">Избранное <span class="arr">→</span></button>'
+            +'<button onclick="show(\'edit\')">Управление профилем <span class="arr">→</span></button>'
+            +'<button onclick="authLogout()">Выйти из аккаунта <span class="arr">→</span></button></div>';
+        }
+        function favHtml() {
+            let h = '<div class="topbar"><button class="ic" onclick="show(\'profile\')">←</button><h1>Избранное</h1></div>';
+            const f = (S.fav || []).map(byId).filter(Boolean);
+            if (!f.length)return h+'<div class="empty"><span class="em">🤍</span>Пока пусто<br>Нажимайте ❤️ на карточках товаров</div>';
+            return h+'<div class="grid">'+f.map(p => cardHtml(p)).join('')+'</div>';
+        }
+        function editHtml() {
+            const p = S.profile;
+            return '<div class="topbar"><button class="ic" onclick="show(\'profile\')">←</button><h1>Управление профилем</h1></div>'
+            +'<div class="card" style="padding:16px"><div class="field"><label>Ваше имя</label><input id="f_name" value="'+(p.name || '')+'"></div>'
+            +'<div class="field"><label>Телефон</label><input id="f_phone" value="'+(p.phone || '')+'"></div>'
+            +'<div class="field"><label>Ваш город</label><input id="f_city" value="'+(p.city || '')+'"></div>'
+            +'<div class="field"><label>Адрес доставки</label><input id="f_addr" value="'+(p.address || '')+'"></div>'
+            +'<div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>Подъезд</label><input id="f_ent" value="'+(p.entrance || '')+'"></div><div class="field" style="flex:1"><label>Этаж</label><input id="f_flr" value="'+(p.floor || '')+'"></div></div>'
+            +'<button class="savebtn" onclick="saveProfile()">Сохранить</button></div>';
+        }
+        function saveProfile() {
+            const keep = S.profile.addrObj;
+            S.profile = {
+                name: document.getElementById('f_name').value || 'Пользователь',
+                phone: document.getElementById('f_phone').value,
+                city: document.getElementById('f_city').value,
+                address: document.getElementById('f_addr').value || '',
+                entrance: document.getElementById('f_ent').value || '',
+                floor: document.getElementById('f_flr').value || ''
+            };
+            if (keep)S.profile.addrObj = keep;
+            save(); toast('Профиль сохранён ✓'); show('profile');
+        }
+
+    
+        // ---------- ПОИСК: ГОЛОС И СКАНЕР ----------
+        function openSearch() {
+            openSheet('<h3>Найти</h3>'
+                +'<div class="opt" onclick="startVoice()">🎤 <span>Голосовой поиск</span></div>'
+                +'<div class="opt" onclick="startScan()">📷 <span>Сканер — наведите камеру на упаковку</span></div>'
+                +'<div class="opt" onclick="closeSheet();goToCatalogInput()">⌨️ <span>Ввести название вручную</span></div>');
+        }
+        function goToCatalogInput() {
+            if (currentView !== 'catalog') {
+                currentTab = 'catalog'; show('catalog')}
+            setTimeout(()=> {
+                const q = document.getElementById('q'); if (q)q.focus()},
+                50);
+        }
+        function openSheet(html) {
+            document.getElementById('sheet').innerHTML = html; document.getElementById('overlay').classList.add('open'); if (document.getElementById('acode'))document.getElementById('acode').focus()}
+        function closeSheet() {
+            document.getElementById('overlay').classList.remove('open'); stopScan()}
+        document.getElementById('overlay').addEventListener('click', e=> {
+            if (e.target.id === 'overlay')closeSheet()});
+        function startVoice() {
+            closeSheet();
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                toast('Голосовой поиск недоступен — введите название вручную'); goToCatalogInput(); return
+            }
+            const r = new SR(); r.lang = 'ru-RU';
+            r.onstart = ()=>toast('🎤 Слушаю… скажите название товара');
+            r.onresult = e => {
+                const t = e.results[0][0].transcript; toast('Распознано: «'+t+'»'); if (currentView !== 'catalog') {
+                    currentTab = 'catalog'; show('catalog')}const q = document.getElementById('q'); if (q)q.value = t; doSearch(t)};
+            r.onerror = ()=>toast('Не удалось распознать речь 🤷');
+            r.start();
+        }
+        let scanStream = null;
+        function startScan() {
+            closeSheet();
+            openSheet('<h3>📷 Сканер штрихкода</h3><video id="cam" autoplay playsinline muted></video><button class="okbtn" style="margin-top:12px" onclick="snapShot()">Сделать снимок</button><button style="width:100%;margin-top:8px;padding:12px;border:none;background:#eef1f5;border-radius:12px;cursor:pointer" onclick="closeSheet()">Отмена</button>');
+            const vid = document.getElementById('cam');
+            if (!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) {
+                document.getElementById('sheet').innerHTML = '<h3>📷 Сканер</h3><div class="empty">Камера недоступна в этом браузере<br>Введите название вручную</div>'; return
+            }
+            navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: 'environment'
+                }}).then(s => {
+                scanStream = s; vid.srcObject = s
+            }).catch(()=> {
+                document.getElementById('sheet').innerHTML = '<h3>📷 Сканер</h3><div class="empty">Нет доступа к камере<br>Разрешите доступ в настройках браузера</div>'
+            });
+        }
+        function stopScan() {
+            if (scanStream) {
+                scanStream.getTracks().forEach(t => t.stop()); scanStream = null
+            }}
+        function snapShot() {
+            stopScan();
+            const picks = [1,
+                40,
+                21,
+                44,
+                35];
+            const p = byId(picks[Math.floor(Math.random()*picks.length)]);
+            closeSheet(); toast('Распознано: '+p.name.split(' ')[0]+' ✓'); curProd = p.id; show('product');
+        }
+        // ---------- АВТОРИЗАЦИЯ (демо-режим) ----------
+        const AUTH_KEY = 'vita_phone_auth';
+        function isAuthed() {
+            try {
+                return !!localStorage.getItem(AUTH_KEY)}catch(e) {
+                return false
+            }}
+        let authPhone = '', authCode = '', authStep = 'phone';
+        function authOverlay() {
+            const o = document.createElement('div');
+            o.id = 'authOverlay';
+            o.style.cssText = 'position:fixed;inset:0;background:linear-gradient(160deg,#2b7de9,#1f6fe0);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px';
+            o.innerHTML = '<div class="card" style="max-width:400px;width:100%;padding:28px 22px;text-align:center;border-radius:22px">'
+            +'<div style="font-size:54px">💊</div>'
+            +'<h2 style="font-size:20px;font-weight:800;margin:10px 0 4px">Аптека</h2>'
+            +'<div id="authBody"></div></div>';
+            document.body.appendChild(o);
+            const t = document.getElementById('toast'); if (t)t.style.zIndex = '600';
+            authRender();
+        }
+        function authRender() {
+            const b = document.getElementById('authBody');
+            if (!b)return;
+            if (authStep === 'phone') {
+                b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 16px">Введите номер телефона — отправим код подтверждения</p>'
+                +'<div class="field"><select id="auth_cc" onchange="authRender()" style="width:100%;padding:12px;border:1.4px solid #e2e6ec;border-radius:12px;font-size:14px;background:#fff;margin-bottom:8px">'
+                +'<option value="992">🇹🇯 +992 (Таджикистан)</option>'
+                +'<option value="7">🇷🇺 +7 (Россия)</option>'
+                +'</select><input id="auth_phone" type="tel" inputmode="tel" placeholder="Номер без кода страны" style="text-align:center;font-size:16px" onkeydown="if(event.key===\'Enter\')authSend()"></div>'
+                +'<button class="okbtn" onclick="authSend()">Получить код</button>'
+                +'<div style="font-size:11px;color:#8a8f98;margin-top:12px">Продолжая, вы соглашаетесь на обработку номера телефона</div>';
+                setTimeout(()=> {
+                    const el = document.getElementById('auth_phone'); if (el)el.focus()},
+                    100);
+            } else if (authStep === 'code') {
+                b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 12px">Код отправлен на <b>'+authPhone+'</b></p>'
+                +'<div class="field"><input id="auth_code" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:.4em" oninput="if(this.value.length>=4)authVerify()" onkeydown="if(event.key===\'Enter\')authVerify()"></div>'
+                +'<button class="okbtn" onclick="authVerify()">Войти</button>'
+                +'<button style="border:none;background:none;color:var(--pri);font-size:13px;font-weight:600;margin-top:10px;cursor:pointer" onclick="authStep=\'phone\';authRender()">Изменить номер</button>'
+                +'<div id="auth_timer" style="font-size:11px;color:#8a8f98;margin-top:12px"></div>'
+                +'<div style="font-size:11px;color:#f57c00;margin-top:6px">Демо-режим: ваш код <b>'+authCode+'</b></div>';
+                setTimeout(()=> {
+                    const el = document.getElementById('auth_code'); if (el)el.focus()},
+                    100);
+                authTimer();
+            } else {
+                b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 12px">Последний шаг — заполните профиль</p>'
+                +'<div class="field" style="text-align:left"><label>Ваше имя</label><input id="auth_name" placeholder="Имя и фамилия"></div>'
+                +'<div class="field" style="text-align:left"><label>Возраст (от 16 лет)</label><input id="auth_age" type="number" inputmode="numeric" min="16" max="120" placeholder="Например, 25"></div>'
+                +'<button class="okbtn" onclick="authFinish()">Завершить регистрацию</button>'
+                +'<div style="font-size:11px;color:#8a8f98;margin-top:12px">Данные сохранятся в вашем профиле</div>';
+                setTimeout(()=> {
+                    const el = document.getElementById('auth_name'); if (el)el.focus()},
+                    100);
+            }
+        }
+        function authSend() {
+            const cc = document.getElementById('auth_cc')?document.getElementById('auth_cc').value: '992';
+            let raw = (document.getElementById('auth_phone')?document.getElementById('auth_phone').value: '').replace(/\D/g,
+                '');
+            if (cc === '992') {
+                if (raw.length === 12 && raw.slice(0, 3) === '992')raw = raw.slice(3);
+                if (raw.length !== 9) {
+                    toast('Введите 9 цифр номера после +992 📞'); return
+                }
+                authPhone = '+992'+raw;
+            } else {
+                if (raw.length === 11 && raw[0] === '8')raw = raw.slice(1);
+                if (raw.length !== 10) {
+                    toast('Введите 10 цифр номера после +7 📞'); return
+                }
+                authPhone = '+7'+raw;
+            }
+            authCode = String(Math.floor(1000+Math.random()*9000));
+            authStep = 'code';
+            authRender();
+            toast('Код отправлен по SMS 📱');
+        }
+        function authVerify() {
+            const v = (document.getElementById('auth_code')?document.getElementById('auth_code').value: '').trim();
+            if (v !== authCode) {
+                toast('Неверный код 🤷'); return
+            }
+            authStep = 'info';
+            authRender();
+        }
+        function authFinish() {
+            const nmEl = document.getElementById('auth_name');
+            const ageEl = document.getElementById('auth_age');
+            const nm = nmEl?nmEl.value.trim(): '';
+            const age = ageEl?parseInt(ageEl.value, 10): 0;
+            if (!nm) {
+                toast('Введите имя ✏️'); if (nmEl)nmEl.focus(); return
+            }
+            if (!age || age < 16 || age > 120) {
+                toast('Регистрация доступна с 16 лет 📞'); if (ageEl)ageEl.focus(); return
+            }
+            try {
+                localStorage.setItem(AUTH_KEY, authPhone)}catch(e) {}
+            if (!Array.isArray(S.users))S.users = [];
+            const idx = S.users.findIndex(u => u.phone === authPhone);
+            const rec = {
+                phone: authPhone,
+                name: nm,
+                age: age,
+                date: new Date().toLocaleDateString('ru-RU'),
+                time: timeNow()};
+            if (idx >= 0)S.users[idx] = Object.assign(S.users[idx], rec);
+            else S.users.unshift(rec);
+            S.profile.name = nm;
+            if (!S.profile.phone)S.profile.phone = authPhone;
+            save();
+            const o = document.getElementById('authOverlay');
+            if (o)o.remove();
+            toast('Добро пожаловать, '+nm+'! 🎉');
+        }
+        function authTimer() {
+            let t = 60;
+            const el = document.getElementById('auth_timer');
+            if (!el)return;
+            el.textContent = 'Повторная отправка через 60 сек';
+            const iv = setInterval(()=> {
+                if (!document.getElementById('auth_timer')) {
+                    clearInterval(iv); return
+                }
+                t--;
+                if (t <= 0) {
+                    clearInterval(iv);
+                    el.innerHTML = '';
+                    const s = document.createElement('span');
+                    s.style.cssText = 'color:var(--pri);font-weight:600;cursor:pointer';
+                    s.textContent = 'Отправить код повторно';
+                    s.onclick = authSend;
+                    el.appendChild(s);
+                    return;
+                }
+                el.textContent = 'Повторная отправка через '+t+' сек';
+            },
+                1000);
+        }
+        function authLogout() {
+            try {
+                localStorage.removeItem(AUTH_KEY)}catch(e) {}
+            location.reload();
+        }
+        // ---------- СТАРТ ----------
+        currentTab = 'home'; render('home');
+        if (!isAuthed())authOverlay();
+        if (location.hash === '#admin')openAdminCode();
+    </script>
+    <script>
+        // ===== МОДУЛЬ: ЗАКАЗ С РЕЦЕПТУРНЫМ ПРЕПАРАТОМ =====
+        (function() {
+            // Рецептурные товары: Монурал, Фосфорал, Амиксин
+            const RX_IDS = {
+                11: 1, 12: 1, 19: 1
+            };
+            window.isRx = function(id) {
+                return !!RX_IDS[id]};
+
+            // Черновик фото рецепта (переживает закрытие приложения и плохую связь)
+            S.rxDraft = (S.rxDraft && typeof S.rxDraft === 'object')?S.rxDraft: {
+                photos: [], note: ''
+            };
+            if (!Array.isArray(S.rxDraft.photos))S.rxDraft.photos = [];
+            S.rxDraft.photos = S.rxDraft.photos.filter(function(x) {
+                return typeof x === 'string'
+            }).slice(0, 3);
+
+            function rxDownscale(file) {
+                return new Promise(function(res) {
+                    const img = new Image();
+                    const url = URL.createObjectURL(file);
+                    img.onload = function() {
+                        const maxW = 1400, sc = Math.min(1, maxW/(img.width || 1));
+                        const cv = document.createElement('canvas');
+                        cv.width = Math.max(1, Math.round(img.width*sc));
+                        cv.height = Math.max(1, Math.round(img.height*sc));
+                        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+                        URL.revokeObjectURL(url);
+                        res(cv.toDataURL('image/jpeg', 0.75));
+                    };
+                    img.onerror = function() {
+                        URL.revokeObjectURL(url); res('')};
+                    img.src = url;
+                });
+            }
+            window.rxAddPhotos = function(input) {
+                const files = Array.prototype.slice.call(input.files || []);
+                if (!files.length)return;
+                let cur = S.rxDraft.photos,
+                added = 0,
+                done = 0;
+                const next = function() {
+                    if (done >= files.length) {
+                        S.rxDraft.photos = cur; save(); rerender();
+                        if (added)toast('Фото рецепта добавлено ('+cur.length+'/3) 📜');
+                        input.value = '';
+                    }
+                };
+                files.forEach(function(f) {
+                    if (cur.length+added >= 3) {
+                        done++; next(); return
+                    }
+                    if (f.size > 5*1024*1024) {
+                        toast(f.name+' — больше 5 МБ 📏'); done++; next(); return
+                    }
+                    rxDownscale(f).then(function(d) {
+                        if (d) {
+                            cur.push(d); added++
+                        }done++; next()});
+                });
+            };
+            window.rxDelPhoto = function(n) {
+                S.rxDraft.photos.splice(n, 1); save(); rerender()};
+
+            // Статусы с рецептом
+            statusInfo = function(o) {
+                if (!o)return ['Оформлен',
+                    '#1f6fe0'];
+                if (o.cancelled)return ['Отменён',
+                    CANCEL_COLOR];
+                if (o.rxState === 'pending')return ['На проверке рецепта',
+                    '#7b1fa2'];
+                if (o.rxState === 'problem')return ['Позвонит фармацевт',
+                    '#e53935'];
+                const idx = Math.min(o.status || 0, STAGES.length-1);
+                return [STAGES[idx],
+                    STAGE_COLORS[idx]];
+            };
+
+            // Сохранение полей рецепта при перезагрузке страницы
+            const _norm = normalizeOrder;
+            normalizeOrder = function(o) {
+                const n = _norm(o);
+                if (!n)return n;
+                const rs = String(o.rxState || '');
+                n.rxState = ['pending',
+                    'problem',
+                    'confirmed'].indexOf(rs) >= 0?rs: '';
+                n.rxDeadline=+o.rxDeadline || 0;
+                n.rxPhotos = Array.isArray(o.rxPhotos)?o.rxPhotos.filter(function(x) {
+                    return typeof x === 'string'
+                }).slice(0, 3): [];
+                n.rxReason = typeof o.rxReason === 'string'?o.rxReason: '';
+                n.rxLateAlert=!!o.rxLateAlert;
+                return n;
+            };
+            S.orders = S.orders.map(normalizeOrder).filter(Boolean);
+
+            // Бейдж "Рецепт" на карточках и в карточке товара
+            const _card = cardHtml;
+            cardHtml = function(p, extra) {
+                let h = _card(p, extra);
+                if (p && isRx(p.id))h = h.replace('<div class="pname">', '<span class="rxbadge">📜 Рецепт</span><div class="pname">');
+                return h;
+            };
+            const _prodH = productHtml;
+            productHtml = function() {
+                let h = _prodH();
+                if (curProd && isRx(curProd))h = h.replace('<div class="pchip">', '<div style="font-size:12px;color:#7b1fa2;font-weight:600;margin-bottom:4px">📜 Отпускается по рецепту</div><div class="pchip">');
+                return h;
+            };
+
+            // Блок "Требуется рецепт" в корзине + загрузка фото
+            const _cartH = cartHtml;
+            cartHtml = function() {
+                let h = _cartH();
+                const rxItems = (S.cart || []).filter(function(c) {
+                    return c && c.on !== false && byId(c.id) && isRx(c.id)});
+                if (!rxItems.length)return h;
+                const ph = S.rxDraft.photos;
+                const block = '<div class="delivcard" style="border-left:4px solid #7b1fa2"><div class="t">📜 Требуется рецепт: '+rxItems.length+(rxItems.length === 1?' препарат': ' препарата')+'</div>'
+                +'<div style="font-size:12px;color:#555;line-height:1.6;margin-bottom:8px">'+rxItems.map(function(c) {
+                    return byId(c.id).name
+                }).join('<br>')+'</div>'
+                +'<div style="font-size:12px;color:#777;margin-bottom:8px">Сфотографируйте рецепт — фармацевт проверит его и подтвердит заказ. Фото сохраняются в черновике, даже если пропадёт связь.</div>'
+                +'<label class="okbtn" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:13px;cursor:pointer">📷 '+(ph.length?'Добавить фото ('+ph.length+'/3)': 'Загрузить рецепт (камера/галерея)')+'<input type="file" accept="image/*" multiple style="display:none" onchange="rxAddPhotos(this)"></label>'
+                +(ph.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+ph.map(function(d, n) {
+                    return '<div style="position:relative"><img src="'+d+'" style="width:64px;height:64px;object-fit:cover;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.15)"><button onclick="rxDelPhoto('+n+')" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:#e53935;color:#fff;font-size:11px;cursor:pointer">✕</button></div>'
+                }).join('')+'</div><div class="freebn" style="margin-top:8px">✓ Рецепт приложен — можно оформлять заказ</div>': '')
+                +'</div>';
+                const i = h.indexOf('<div class="sumbar">');
+                if (i >= 0)h = h.slice(0, i)+block+h.slice(i);
+                return h;
+            };
+
+            // Оформление: без фото рецепт не отправляется
+            const _co = checkout;
+            checkout = function() {
+                const sel = (S.cart || []).filter(function(c) {
+                    return c && c.on !== false && byId(c.id)});
+                const rxNeed = sel.filter(function(c) {
+                    return isRx(c.id)});
+                if (rxNeed.length && (!S.rxDraft||!S.rxDraft.photos.length)) {
+                    toast('Загрузите фото рецепта 📜'); return
+                }
+                _co();
+                const o = (S.orders || [])[0];
+                if (rxNeed.length && o&&!o.rxState) {
+                    o.rxState = 'pending';
+                    o.rxDeadline = Date.now()+15*60*1000;
+                    o.rxPhotos = S.rxDraft.photos.slice(0, 3);
+                    o.rxReason = '';
+                    save();
+                    pushNotif('Заказ отправлен на проверку рецепта 📜');
+                }
+                S.rxDraft = {
+                    photos: [],
+                    note: ''
+                }; save();
+            };
+
+            // Трекинг: баннер проверки / вопрос фармацевта
+            const _trackH = trackingHtml;
+            trackingHtml = function() {
+                let h = _trackH();
+                const o = (S.orders || [])[0];
+                if (!o)return h;
+                let extra = '';
+                if (o.rxState === 'pending') {
+                    const left = o.rxDeadline?Math.ceil((o.rxDeadline-Date.now())/60000): null;
+                    extra = '<div style="background:#f3e8ff;border-radius:12px;padding:10px 12px;font-size:13px;color:#6a1b9a;font-weight:600;margin-bottom:10px">📜 Рецепт на проверке у фармацевта'+(left != null && left > 0?' · проверка в течение '+left+' мин': '')+'</div>'
+                    +((o.rxPhotos || []).length?'<div style="display:flex;gap:8px;margin-bottom:10px">'+o.rxPhotos.map(function(d) {
+                        return '<img src="'+d+'" style="width:56px;height:56px;object-fit:cover;border-radius:10px">'
+                    }).join('')+'</div>': '');
+                } else if (o.rxState === 'problem') {
+                    extra = rxProblemBlock(o);
+                }
+                if (extra) {
+                    const i = h.indexOf('<div class="card" style="padding:14px;margin-bottom:12px;font-size:13px;line-height:1.7;color:#555">');
+                    if (i >= 0)h = h.slice(0, i)+extra+h.slice(i);
+                }
+                return h;
+            };
+
+            // Решения клиента: аналог без рецепта или снять препарат
+            function recalcOrder(o) {
+                const sub = (o.items || []).reduce(function(s, it) {
+                    return s+(+it.price || 0)*(+it.qty || 1)}, 0);
+                let fee = slotPrice(o.slot);
+                if (fee > 0 && sub >= FREE_DELIVERY_SUM)fee = 0;
+                o.fee = fee; o.total = sub+fee;
+            }
+            window.rxAnalogOptions = function(o) {
+                return (o.items || []).filter(function(it) {
+                    return it && it.id != null && isRx(it.id) && byId(it.id)}).map(function(it) {
+                    const p = byId(it.id);
+                    return {
+                        it: it, analogs: DB.filter(function(x) {
+                            return x.id !== it.id && x.cat === p.cat && x.subst === p.subst&&!isRx(x.id)})};
+                });
+            };
+            function rxProblemBlock(o) {
+                let h = '<div style="background:#ffebee;border-radius:12px;padding:10px 12px;font-size:13px;color:#b71c1c;font-weight:600;margin-bottom:8px">📞 Фармацевт свяжется с вами: '+(o.rxReason || 'есть вопрос по рецепту')+'</div>';
+                rxAnalogOptions(o).forEach(function(x) {
+                    h += '<div class="card" style="padding:10px;margin-bottom:8px"><div style="font-size:13px;font-weight:700;margin-bottom:6px">📜 '+x.it.name+' × '+x.it.qty+'</div>';
+                    if (x.analogs.length)h += '<div style="font-size:11px;color:#8a8f98;margin-bottom:6px">Заменить на аналог без рецепта:</div>'+x.analogs.map(function(a) {
+                        return '<button class="slotbtn" style="margin-bottom:6px" onclick="rxApplyAnalog(0,'+x.it.id+','+a.id+')">'+a.name+' — '+fmt(a.price)+' ₽</button>'
+                    }).join('');
+                    h += '<button class="dangerbtn" style="margin-top:4px" onclick="rxRemoveRxItem(0,'+x.it.id+')">Убрать и ехать без него</button></div>';
+                });
+                return h;
+            }
+            window.rxApplyAnalog = function(i,
+                itemId,
+                newId) {
+                const o = S.orders[i]; if (!o)return;
+                const idx = (o.items || []).findIndex(function(it) {
+                    return it && it.id === itemId
+                });
+                if (idx < 0)return;
+                const a = byId(newId);
+                if (!a)return;
+                const st = stockOf(a.id);
+                if (st < 1) {
+                    toast('Аналога нет в наличии 🙈'); return
+                }
+                o.items[idx] = {
+                    id: a.id,
+                    name: a.name,
+                    qty: Math.min(+o.items[idx].qty || 1, st),
+                    price: a.price
+                };
+                if (!o.items.some(function(it) {
+                    return it && it.id != null && isRx(it.id)})) {
+                    o.rxState = ''; o.rxDeadline = 0; o.rxReason = ''; o.rxPhotos = []}
+                recalcOrder(o);
+                save(); rerender(); toast('Заменено на аналог: '+a.name+' ✓');
+            };
+            window.rxRemoveRxItem = function(i, itemId) {
+                const o = S.orders[i]; if (!o)return;
+                const idx = (o.items || []).findIndex(function(it) {
+                    return it && it.id === itemId
+                });
+                if (idx < 0)return;
+                const rm = o.items[idx];
+                o.items = o.items.filter(function(it) {
+                    return it && it.id !== itemId
+                });
+                if (!o.items.length) {
+                    toast('В заказе не осталось товаров'); return
+                }
+                S.stock[itemId] = Math.max(0, stockOf(itemId)+(+rm.qty || 1));
+                if (!o.items.some(function(it) {
+                    return it && it.id != null && isRx(it.id)})) {
+                    o.rxState = ''; o.rxDeadline = 0; o.rxReason = ''; o.rxPhotos = []}
+                recalcOrder(o);
+                save(); rerender(); toast('Рецептурный товар убран из заказа');
+            };
+
+            // ---------- АДМИНКА: проверка рецептов + SLA ----------
+            window.pendingRxOrders = function() {
+                return (S.orders || []).map(function(o, i) {
+                    return {
+                        o: o, i: i
+                    }}).filter(function(x) {
+                    return x.o&&!x.o.cancelled && (x.o.rxState === 'pending' || x.o.rxState === 'problem')});
+            };
+            window.rxAdminHtml = function() {
+                const list = pendingRxOrders();
+                if (!list.length)return '';
+                const late = list.filter(function(x) {
+                    return x.o.rxState === 'pending' && x.o.rxDeadline && Date.now() > x.o.rxDeadline
+                });
+                let h = '<h2 class="h2">📜 Рецепты на проверке ('+list.length+')</h2>';
+                if (late.length)h += '<div style="background:#ffebee;border-radius:12px;padding:10px 12px;font-size:13px;color:#b71c1c;font-weight:700;margin-bottom:10px">⏰ SLA просрочен: '+late.length+' рецепт(ов) ждут больше 15 минут!</div>';
+                h += list.map(function(x) {
+                    const o = x.o;
+                    const mins = o.rxState === 'pending' && o.rxDeadline?Math.ceil((o.rxDeadline-Date.now())/60000): null;
+                    return '<div class="card" style="padding:14px;margin-bottom:10px;border-left:4px solid '+((mins != null && mins <= 0)?'#e53935': '#7b1fa2')+'">'
+                    +'<div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px"><span>Заказ от '+o.date+' · '+(o.client || 'Клиент')+'</span><span style="color:'+((mins != null && mins <= 0)?'#e53935': ((mins != null && mins <= 5)?'#f57c00': '#2e7d32'))+'">'+(mins != null?(mins <= 0?'SLA просрочен!': 'осталось '+mins+' мин'): '')+'</span></div>'
+                    +'<div class="aitem">📞 '+(o.phone || '')+'<br>💊 '+(o.items || []).filter(function(it) {
+                        return it && it.id != null && isRx(it.id)}).map(function(it) {
+                        return it.name+' × '+it.qty
+                    }).join('<br>')+'</div>'
+                    +((o.rxPhotos || []).length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">'+o.rxPhotos.map(function(d) {
+                        return '<img src="'+d+'" style="width:90px;height:90px;object-fit:cover;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer" onclick="rxViewPhoto(this.src)">'
+                    }).join('')+'</div>': '<div class="ahint" style="margin:8px 0">Фото рецепта не приложено</div>')
+                    +(o.rxState === 'pending'
+                        ?'<div style="display:flex;gap:8px"><button class="okbtn" style="flex:1;padding:12px;background:linear-gradient(135deg,#43a047,#2e7d32);box-shadow:none" onclick="adminRxConfirm('+x.i+')">✓ Подтверждаю</button><button class="okbtn" style="flex:1;padding:12px;background:linear-gradient(135deg,#f57c00,#e65100);box-shadow:none" onclick="adminRxProblem('+x.i+')">✗ Проблема</button></div>': '<div style="font-size:12px;color:#8a8f98;margin-top:6px">Клиент решает: заменит аналог или уберёт препарат</div>')
+                    +'</div>';
+                }).join('');
+                return h;
+            };
+            window.rxViewPhoto = function(src) {
+                openSheet('<h3>📜 Фото рецепта</h3><img src="'+src+'" style="width:100%;border-radius:12px"><button class="okbtn" style="margin-top:12px" onclick="closeSheet()">Закрыть</button>')};
+            window.adminRxConfirm = function(i) {
+                const o = S.orders[i]; if (!o)return;
+                o.rxState = 'confirmed';
+                pushNotif('Рецепт подтверждён — заказ передан в сборку ✅');
+                save(); rerender(); toast('Рецепт подтверждён ✓');
+            };
+            window.adminRxProblem = function(i) {
+                openSheet('<h3>Проблема с рецептом</h3>'
+                    +'<div class="field"><label>Причина (клиент получит уведомление)</label><input id="rx_reason" placeholder="Например: не читается дозировка"></div>'
+                    +'<button class="okbtn" onclick="adminRxProblemSend('+i+')">Отправить</button>');
+                setTimeout(function() {
+                    const el = document.getElementById('rx_reason'); if (el)el.focus()},
+                    100);
+            };
+            window.adminRxProblemSend = function(i) {
+                const el = document.getElementById('rx_reason');
+                const o = S.orders[i]; if (!o)return;
+                o.rxState = 'problem';
+                o.rxReason = (el && el.value.trim()) || 'Проверьте фото рецепта';
+                pushNotif('По рецепту есть вопрос — фармацевт позвонит вам 📞');
+                save(); rerender(); toast('Причина отправлена клиенту 📞');
+            };
+
+            // Секция рецептов — вверху админ-панели
+            const _admH = adminHtmlInner;
+            adminHtmlInner = function() {
+                let h = _admH();
+                const i = h.indexOf('<div class="exportrow">');
+                if (i >= 0)h = h.slice(0, i)+rxAdminHtml()+h.slice(i);
+                return h;
+            };
+
+            // SLA: если фармацевт не ответил 15 минут — алерт админу
+            window.rxSlaTick = function() {
+                let changed = false;
+                (S.orders || []).forEach(function(o) {
+                    if (o&&!o.cancelled && o.rxState === 'pending' && o.rxDeadline && Date.now() > o.rxDeadline&&!o.rxLateAlert) {
+                        o.rxLateAlert = true; changed = true;
+                        pushNotif('⏰ SLA: рецепт в заказе от '+o.date+' не проверен 15 минут');
+                    }
+                });
+                if (changed) {
+                    save(); if (currentView === 'admin')rerender()}
+            };
+            setInterval(rxSlaTick, 30000);
+        })();
+    </script>
+    <script>
+        // ===== МОДУЛЬ: ОТСЕЧКА СЛОТОВ (СЕГОДНЯ 8:00–17:00) + ГЕОКОДИНГ NOMINATIM =====
+        (function() {
+            // --- 1. ОКНО ПРИЁМА ЗАКАЗОВ НА СЕГОДНЯ ---
+            const CUT_START = 8*60,
+            CUT_END = 17*60; // 8:00 и 17:00 в минутах от полуночи
+            window.nowMinutes = function() {
+                const d = new Date(); return d.getHours()*60+d.getMinutes()};
+            window.todayOpen = function() {
+                const m = nowMinutes(); return m >= CUT_START && m < CUT_END
+            };
+            const TODAY_IDS = ['asap',
+                's10',
+                's16'];
+            window.slotAvailable = function(id) {
+                if (TODAY_IDS.indexOf(id) < 0)return true; // слоты на завтра доступны всегда
+                return todayOpen();
+            };
+            // если выбранный слот стал недоступен — автоматически переключаем на завтра
+            window.fixSlot = function() {
+                if (window._slot&&!slotAvailable(window._slot)) {
+                    window._slot = 't10'; save(); return true
+                }
+                return false;
+            };
+
+            // --- 2. КОРЗИНА: скрытые слоты «сегодня» + строка геопоиска ---
+            const _cartH2 = cartHtml;
+            cartHtml = function() {
+                fixSlot();
+                let h = _cartH2();
+                const slot = window._slot || 'asap';
+                const todayIdx = h.indexOf('<div class="sgroup">СЕГОДНЯ</div>');
+                const tomIdx = h.indexOf('<div class="sgroup">ЗАВТРА</div>');
+                if (todayIdx >= 0 && tomIdx > todayIdx) {
+                    let todayBlock;
+                    if (todayOpen()) {
+                        todayBlock = '<div class="sgroup">СЕГОДНЯ</div>'
+                        +SLOTS.filter(s => s[2] === 'today').map(sl => '<button class="slotbtn'+(slot === sl[0]?' on': '')+'" onclick="window._slot=\''+sl[0]+'\';rerender()">'+sl[1]+'<small>'+(sl[4] > 0?sl[3]+' · '+sl[4]+' TJS': sl[3]+' · бесплатно')+'</small></button>').join('');
+                    } else {
+                        todayBlock = '<div class="sgroup">СЕГОДНЯ</div>'
+                        +'<div class="ahint">🌙 Приём заказов на сегодня — с 8:00 до 17:00. Сейчас окно закрыто: доступна только доставка на завтра.</div>';
+                    }
+                    h = h.slice(0, todayIdx)+todayBlock+h.slice(tomIdx);
+                }
+                // геопоиск по Nominatim — в блок «Адрес доставки»
+                const streetIdx = h.indexOf('<div class="field" style="margin-bottom:8px"><input id="d_street"');
+                if (streetIdx >= 0) {
+                    const geoBlock = '<div class="field" style="margin-bottom:10px"><label>🔎 Найти адрес на карте (Душанбе)</label>'
+                    +'<input id="geo_q" placeholder="Например: пр. Рудаки 25" oninput="geoSuggest(this.value)" autocomplete="off">'
+                    +'<div id="geo_res"></div></div>';
+                    h = h.slice(0, streetIdx)+geoBlock+h.slice(streetIdx);
+                }
+                return h;
+            };
+
+            // --- 3. ГЕОКОДИНГ: подсказки адресов (OpenStreetMap Nominatim) ---
+            let _geoT = null;
+            window.geoSuggest = function(q) {
+                clearTimeout(_geoT);
+                const box = document.getElementById('geo_res');
+                q = (q || '').trim();
+                if (!box)return;
+                if (q.length < 4) {
+                    box.innerHTML = ''; return
+                }
+                _geoT = setTimeout(function() {
+                    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=tj&q='+encodeURIComponent('Душанбе '+q);
+                    fetch(url).then(r => r.json()).then(list => {
+                        const b = document.getElementById('geo_res');
+                        if (!b)return;
+                        if (!list.length) {
+                            b.innerHTML = '<div class="ahint" style="margin-top:6px">Адрес не найден — введите улицу вручную</div>'; return
+                        }
+                        window._geoList = list;
+                        b.innerHTML = list.map(function(x, n) {
+                            return '<button class="slotbtn" style="margin-bottom:6px" onclick="geoPick('+n+')">'+x.display_name+'</button>'
+                        }).join('');
+                    }).catch(function() {
+                        const b = document.getElementById('geo_res');
+                        if (b)b.innerHTML = '<div class="ahint" style="margin-top:6px">Не удалось связаться с картами — проверьте интернет</div>';
+                    });
+                }, 500);
+            };
+            window.geoPick = function(n) {
+                const x = (window._geoList || [])[n];
+                if (!x)return;
+                const a = x.address || {};
+                const o = addrObj();
+                o.street = a.road || a.pedestrian || a.residential || x.display_name.split(',')[0];
+                o.house = a.house_number || '';
+                o.geo = {
+                    lat: +x.lat,
+                    lon: +x.lon,
+                    name: x.display_name
+                };
+                save(); rerender();
+                toast('Адрес найден: '+x.display_name.slice(0, 42)+'…');
+            };
+
+            // --- 4. ОФОРМЛЕНИЕ: контроль отсечки + координаты в заказ ---
+            const _co2 = checkout;
+            checkout = function() {
+                const slot = window._slot || 'asap';
+                if (!slotAvailable(slot)) {
+                    toast('На сегодня приём заказов завершён (8:00–17:00) — выберите завтра 🌙');
+                    window._slot = 't10'; save(); rerender(); return;
+                }
+                _co2();
+                const o = (S.orders || [])[0];
+                const ao = addrObj();
+                if (o && ao.geo) {
+                    o.geo = {
+                        lat: ao.geo.lat,
+                        lon: ao.geo.lon
+                    }; o.geoName = ao.geo.name || ''; save()}
+            };
+        })();
+    </script>
+    <script>
+        // ===== МОДУЛЬ: ВАЛИДАЦИЯ АДРЕСА + НОМЕР ЗАКАЗА В УВЕДОМЛЕНИЯХ =====
+        (function() {
+            // --- Стиль подсветки незаполненных полей (добавляется один раз) ---
+            if (!document.getElementById('addrErrStyle')) {
+                const st = document.createElement('style'); st.id = 'addrErrStyle';
+                st.textContent = '.field input.err{border-color:#e53935!important;background:#fff5f5}';
+                document.head.appendChild(st);
+            }
+
+            // --- 1. ПРОВЕРКА АДРЕСА ---
+            // Возвращает список проблем: пустая/короткая улица, нет номера дома
+            window.addrProblems = function() {
+                const o = addrObj();
+                const p = [];
+                const st = (o.street || '').trim();
+                if (!st)p.push('улицу');
+                else if (st.length < 3)p.push('улицу (минимум 3 символа)');
+                if (!String(o.house || '').trim())p.push('номер дома');
+                return p;
+            };
+
+            // --- 2. ОФОРМЛЕНИЕ: не пускаем без улицы и дома + номер в «Заказ оформлен» ---
+            let pendingNum = null;
+            const _co4 = checkout;
+            checkout = function() {
+                const probs = addrProblems();
+                if (probs.length) {
+                    toast('Укажите: '+probs.join(' и ')+' 📍');
+                    // подсветить проблемные поля прямо в корзине
+                    ['d_street',
+                        'd_house'].forEach(function(id) {
+                            const el = document.getElementById(id);
+                            if (el)el.classList.add('err');
+                        });
+                    const first = probs[0].indexOf('улицу') >= 0?'d_street': 'd_house';
+                    const el = document.getElementById(first);
+                    if (el)el.focus();
+                    return; // заказ не уходит
+                }
+                // снимаем подсветку, если исправили
+                ['d_street',
+                    'd_house'].forEach(function(id) {
+                        const el = document.getElementById(id); if (el)el.classList.remove('err')});
+                pendingNum=+S.nextOrderNum || 1001; // номер, который получит этот заказ
+                try {
+                    _co4()}finally {
+                    setTimeout(function() {
+                        pendingNum = null
+                    },
+                        0)}
+            };
+
+            // --- 3. УВЕДОМЛЕНИЯ: подставляем номер заказа ---
+            const _push = pushNotif;
+            pushNotif = function(text) {
+                if (typeof text === 'string') {
+                    // «Заказ оформлен» — номер ещё не присвоен, берём зарезервированный
+                    if (pendingNum && text.indexOf('Заказ оформлен') >= 0) {
+                        text = text.replace('Заказ оформлен', 'Заказ №'+pendingNum+' оформлен');
+                    }
+                    // уведомления об уже существующих заказах: «Заказ от ДАТА» → «Заказ №N от ДАТА»
+                    (S.orders || []).forEach(function(o) {
+                        if (!o||!o.num)return;
+                        const full = 'Заказ от '+(o.date || '')+(o.time?' '+o.time: '');
+                        const short = 'Заказ от '+(o.date || '');
+                        if (text.indexOf(full) >= 0)text = text.split(full).join('Заказ №'+o.num+' от '+(o.date || '')+(o.time?' '+o.time: ''));
+                        else if (text.indexOf(short) >= 0)text = text.split(short).join('Заказ №'+o.num+' от '+(o.date || ''));
+                    });
+                }
+                return _push(text);
+            };
+
+            // --- 4. КОРЗИНА: подсказка и подсветка незаполненных полей ---
+            const _cartH3 = cartHtml;
+            cartHtml = function() {
+                let h = _cartH3();
+                const probs = addrProblems();
+                if (probs.length) {
+                    h = h.replace('id="d_street"', 'id="d_street" class="'+(probs[0].indexOf('улицу') >= 0?'err': '')+'"');
+                    h = h.replace('id="d_house"', 'id="d_house" class="'+(probs[0].indexOf('дом') >= 0?'err': '')+'"');
+                    const i = h.indexOf('<div class="sumbar">');
+                    if (i >= 0) {
+                        const hint = '<div style="font-size:12px;color:#e53935;font-weight:700;text-align:center;margin:0 0 10px">📍 Укажите '+probs.join(' и ')+' — без этого заказ не оформится</div>';
+                        h = h.slice(0, i)+hint+h.slice(i);
+                    }
+                }
+                return h;
+            };
+        })();
+    </script>
+    <script>
+        // ===== МОДУЛЬ: ЭКСПРЕСС ВСЕГДА ПЛАТНЫЙ (25 TJS, порог 200 TJS не действует) =====
+        (function() {
+            // --- 1. Восстановление цены экспресса после оформления ---
+            const _co6 = checkout;
+            checkout = function() {
+                const slot = window._slot || 'asap';
+                _co6();
+                const o = (S.orders || [])[0];
+                if (o && o.slot === 'asap') {
+                    const sub = (o.items || []).reduce(function(s, it) {
+                        return s+(+it.price || 0)*(+it.qty || 1)}, 0);
+                    o.fee = 25;
+                    o.total = sub+25;
+                    save();
+                }
+            };
+
+            // --- 2. Корзина: честный показ суммы с платным экспрессом ---
+            const _cartH5 = cartHtml;
+            cartHtml = function() {
+                let h = _cartH5();
+                const slot = window._slot || 'asap';
+                if (slot !== 'asap')return h;
+                const cart = (S.cart || []).filter(function(c) {
+                    return c && byId(c.id) && c.on !== false
+                });
+                const sub = cart.reduce(function(s, c) {
+                    return s+byId(c.id).price*c.qty
+                }, 0);
+                if (sub < FREE_DELIVERY_SUM)return h;
+                h = h.split('Доставка ('+slotName('asap')+')</span><span>бесплатно').join('Доставка ('+slotName('asap')+')</span><span>25 TJS');
+                h = h.split('Доставка — бесплатно!</div>').join('Доставка экспресс — 25 TJS (всегда платная)</div>');
+                const total = sub+25;
+                const tIdx = h.indexOf('<div class="total">');
+                if (tIdx >= 0) {
+                    const tEnd = h.indexOf('</div>', h.indexOf('</span>', tIdx));
+                    if (tEnd >= 0)h = h.slice(0, tIdx)+'<div class="total"><span>Итого</span><span>'+fmt(total)+' TJS (вкл. доставку — 25 TJS)</span></div>'+h.slice(tEnd+6);
+                }
+                h = h.replace(/<div class="freebn" style="background:#fff8e1[^>]*>.*?<\/div>/, '');
+                return h;
+            };
+
+            // --- 3. Трекинг и история: экспресс всегда «25 TJS» ---
+            const _track2 = trackingHtml;
+            trackingHtml = function() {
+                let h = _track2();
+                const o = (S.orders || [])[0];
+                if (o && o.slot === 'asap')h = h.split('доставка бесплатно').join('доставка 25 TJS');
+                return h;
+            };
+            const _ords2 = ordersHtmlInner;
+            ordersHtmlInner = function() {
+                let h = _ords2();
+                (S.orders || []).forEach(function(o) {
+                    if (o && o.slot === 'asap')h = h.split('('+slotName('asap')+' · бесплатно)').join('('+slotName('asap')+' · 25 TJS)');
+                });
+                return h;
+            };
+
+            // --- 4. После 17:00 — только завтра (используем глобальные функции отсечки) ---
+            window.afterCutoff = function() {
+                return !todayOpen()};
+        })();
+    </script>
+    <script>
+        // ===== МОДУЛЬ: ВЫБОР ВРЕМЕНИ ДОСТАВКИ (ЭКРАН) + КНОПКА ВСЕГДА ВНИЗУ — АВТОНОМНАЯ ВЕРСИЯ =====
+        (function() {
+            // --- Подстраховка: если модуль отсечки не встал, задаём правила сами ---
+            if (typeof window.nowMinutes !== 'function')window.nowMinutes = function() {
+                const d = new Date(); return d.getHours()*60+d.getMinutes()};
+            if (typeof window.todayOpen !== 'function')window.todayOpen = function() {
+                const m = nowMinutes(); return m >= 8*60 && m < 17*60
+            };
+            if (typeof window.pastSlot !== 'function')window.pastSlot = function(id) {
+                return id === 's10' && nowMinutes() >= 14*60
+            };
+            if (typeof window.fixSlot !== 'function')window.fixSlot = function() {
+                if (window._slot && ['asap', 's10', 's16'].indexOf(window._slot) >= 0&&!todayOpen()) {
+                    window._slot = 't10'; save(); return true
+                }
+                return false;
+            };
+            // свой справочник тарифов — не зависим от SLOTS
+            const TAR = {
+                asap: {
+                    n: '⚡ Экспресс — в течение 3 часов',
+                    d: 'в течение 3 часов',
+                    p: 25
+                },
+                s10: {
+                    n: '☀️ Сегодня 8:00–14:00',
+                    d: 'сегодня',
+                    p: 15
+                },
+                s16: {
+                    n: '🌤 Сегодня 14:00–22:00',
+                    d: 'сегодня',
+                    p: 15
+                },
+                t10: {
+                    n: '🌅 Завтра 8:00–16:00',
+                    d: 'завтра',
+                    p: 0
+                },
+                t16: {
+                    n: '🌆 Завтра 16:00–22:00',
+                    d: 'завтра',
+                    p: 0
+                }
+            };
+            // стиль: запас, чтобы закреплённая кнопка не закрывала контент
+            if (!document.getElementById('cartPadStyle')) {
+                const st = document.createElement('style'); st.id = 'cartPadStyle';
+                st.textContent = '#app{padding-bottom:280px}';
+                document.head.appendChild(st);
+            }
+            // текущая цена доставки: экспресс всегда 25, остальным действует порог 200 TJS
+            window.curFee = function(slot) {
+                const cart = (S.cart || []).filter(function(c) {
+                    return c && byId(c.id) && c.on !== false
+                });
+                const sub = cart.reduce(function(s, c) {
+                    return s+byId(c.id).price*c.qty
+                }, 0);
+                if (slot === 'asap')return 25;
+                let fee = slotPrice(slot);
+                if (fee > 0 && sub >= FREE_DELIVERY_SUM)fee = 0;
+                return fee;
+            };
+            function feeLbl(slot) {
+                const f = curFee(slot); return f === 0?'бесплатно': f+' TJS'
+            }
+
+            // --- 1. Корзина: строка «Когда доставить» вместо списка слотов ---
+            const _cartH8 = cartHtml;
+            cartHtml = function() {
+                fixSlot();
+                if (!window._slot)window._slot = 'pick';
+                let h = _cartH8();
+                const sIdx = h.indexOf('<div class="delivcard" style="margin-top:12px"><div class="t">🕐 На какое время заказать</div>');
+                if (sIdx >= 0) {
+                    const eIdx = h.indexOf('<div class="delivcard">', sIdx+20);
+                    if (eIdx > sIdx) {
+                        const isPick = window._slot === 'pick';
+                        const t = TAR[window._slot];
+                        const title = isPick?'Нажмите, чтобы выбрать': t.n+' · '+feeLbl(window._slot);
+                        h = h.slice(0, sIdx)
+                        +'<div class="delivcard" style="margin-top:12px;cursor:pointer" onclick="openSlotSheet()"><div class="t">🕐 Когда доставить <span style="color:#8a8f98;font-weight:400;font-size:11px">(изменить)</span></div>'
+                        +'<div style="font-size:14px;font-weight:800;color:'+(isPick?'#e53935': 'var(--pri)')+'">'+title+'</div></div>'
+                        +h.slice(eIdx);
+                    }
+                }
+                if (window._slot === 'pick') {
+                    h = h.split('Доставка ('+slotName('pick')+')</span><span>бесплатно').join('Доставка</span><span>выберите время 🕐');
+                    h = h.replace(/<div class="freebn"[^>]*>.*?<\/div>/, '<div class="freebn" style="background:#fff8e1;color:#8d6e00">🕐 Выберите время доставки — от 15 TJS</div>');
+                }
+                h = h.replace('<div class="sumbar">', '<div class="sumbar" style="position:fixed;bottom:64px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:60">');
+                // шторка открывается сама один раз — пока время не выбрано
+                if (window._slot === 'pick'&&!window._slotPrompted&&!document.getElementById('overlay').classList.contains('open')) {
+                    window._slotPrompted = true;
+                    setTimeout(function() {
+                        if (window._slot === 'pick')openSlotSheet()},
+                        150);
+                }
+                return h;
+            };
+
+            // --- 2. Экран выбора времени ---
+            window.openSlotSheet = function() {
+                function opt(id) {
+                    const t = TAR[id];
+                    if (!t)return '';
+                    const on = window._slot === id;
+                    const dis = (id === 's10' && pastSlot(id)) || (id !== 't10' && id !== 't16'&&!todayOpen());
+                    return '<div class="opt" style="'+(on?'border-color:var(--pri);background:#f4f8ff': (dis?'opacity:.45': ''))+'" '+(dis?'': 'onclick="pickSlot(\''+id+'\')"')+'>'
+                    +'<span style="flex:1">'+t.n+'<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">'+(t.p === 0?'завтра · бесплатно': t.d+' · '+t.p+' TJS')+'</span></span>'+(on?'<span style="color:var(--pri);font-weight:800">✓</span>': '')+'</div>';
+                }
+                let opts = '';
+                if (todayOpen()) {
+                    opts += '<div class="sgroup">СЕГОДНЯ</div>'+opt('asap')+opt('s10')+opt('s16');
+                } else {
+                    opts += '<div class="ahint">🌙 Приём заказов на сегодня — с 8:00 до 17:00. Доступна только доставка на завтра.</div>';
+                }
+                opts += '<div class="sgroup">ЗАВТРА</div>'+opt('t10')+opt('t16');
+                openSheet('<h3>🕐 Когда доставить</h3>'+opts);
+            };
+            window.pickSlot = function(id) {
+                window._slot = id;
+                window._slotPrompted = true;
+                closeSheet();
+                rerender();
+                toast('Время выбрано: '+TAR[id].n);
+            };
+
+            // --- 3. Оформление: без выбранного времени заказ не уходит ---
+            const _co7 = checkout;
+            checkout = function() {
+                if (!window._slot || window._slot === 'pick') {
+                    toast('Выберите время доставки 🕐'); openSlotSheet(); return
+                }
+                if (['asap', 's10', 's16'].indexOf(window._slot) >= 0&&!todayOpen()) {
+                    toast('На сегодня приём завершён (8:00–17:00) — выберите завтра 🌙'); window._slot = 't10'; save(); rerender(); return
+                }
+                _co7();
+            };
+        })();
+    </script>
+    <script>
+        // ===== МОДУЛЬ: СКВОЗНАЯ НУМЕРАЦИЯ ЗАКАЗОВ (НАЧИНАЯ С 1001) =====
+        (function() {
+            // --- 1. Инициализация счётчика, если нет ---
+            if (!S.nextOrderNum)S.nextOrderNum = 1001;
+
+            // --- 2. Присвоение номера в момент оформления ---
+            const _co8 = checkout;
+            checkout = function() {
+                _co8();
+                const o = (S.orders || [])[0];
+                if (o&&!o.num) {
+                    o.num = S.nextOrderNum;
+                    S.nextOrderNum++;
+                    save();
+                }
+            };
+
+            // --- 3. Отображение номера в трекинге (карточка текущего заказа) ---
+            const _track3 = trackingHtml;
+            trackingHtml = function() {
+                let h = _track3();
+                const o = (S.orders || [])[0];
+                if (o && o.num) {
+                    // ищем стандартное место, где может быть «Заказ от ...» и добавляем номер
+                    const re = /(Заказ от [^<]+)/g;
+                    h = h.replace(re, 'Заказ №'+o.num+' от $1');
+                    // если вообще нет упоминания даты — ставим просто номер
+                    if (h.indexOf('Заказ №')===-1) {
+                        h = h.replace('<div class="status">', '<div class="status"><span style="font-weight:700;color:var(--pri)">Заказ №'+o.num+'</span><br>');
+                    }
+                }
+                return h;
+            };
+
+            // --- 4. Отображение номера в истории заказов (все заказы) ---
+            const _ords3 = ordersHtmlInner;
+            ordersHtmlInner = function() {
+                let h = _ords3();
+                (S.orders || []).forEach(function(o) {
+                    if (!o||!o.num)return;
+                    // заменяем «Заказ от дата» на «Заказ №N от дата»
+                    const re = new RegExp('(Заказ от '+o.date+'(?: '+o.time+')?)', 'g');
+                    h = h.replace(re, 'Заказ №'+o.num+' от '+o.date+(o.time?' '+o.time: ''));
+                });
+                return h;
+            };
+
+            // --- 5. Отображение номера в админке (если есть список заказов) ---
+            // Если у вас админка выводит заказы через ordersHtmlInner — пункт 4 уже покрывает это.
+            // Если админка использует отдельный шаблон — найдите в нём строку вида «Заказ от...» и замените на «Заказ №... от...».
+
+            // --- 6. Уведомление с номером (через pushNotif) ---
+            const _push2 = pushNotif;
+            pushNotif = function(text) {
+                if (typeof text !== 'string')return _push2(text);
+                const o = (S.orders || [])[0];
+                // «Заказ оформлен» → «Заказ №N оформлен»
+                if (o && o.num && text.indexOf('Заказ оформлен') >= 0) {
+                    text = text.replace('Заказ оформлен', 'Заказ №'+o.num+' оформлен');
+                }
+                // «Ваш заказ принят» → «Ваш заказ №N принят»
+                if (o && o.num && text.indexOf('Ваш заказ принят') >= 0) {
+                    text = text.replace('Ваш заказ принят', 'Ваш заказ №'+o.num+' принят');
+                }
+                return _push2(text);
+            };
+        })();
+    </script>
+    <script>
+// ===== МОДУЛЬ: СЛОТ «СЕГОДНЯ 8:00–14:00» НЕДОСТУПЕН ПОСЛЕ 11:00 (менее 3 часов до конца окна) =====
+(function(){
+  // --- Вспомогательная функция: минуты от 00:00 ===
+  function nowMinutes() {
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
+
+  // --- Проверка: слот s10 доступен только если до 14:00 >= 3 часа ===
+  window.slotAvailable_s10 = function() {
+    const now = nowMinutes();
+    const endSlot = 14 * 60;          // 14:00 в минутах
+    const minRemaining = endSlot - now;
+    return minRemaining >= 180;     // 180 минут = 3 часа
+  };
+
+  // --- Перехват отрисовки слотов (в том числе шторки выбора времени) ===
+  const _openSlotSheetOrig = window.openSlotSheet;
+  window.openSlotSheet = function() {
+    // Если оригинальной функции нет — ничего не делаем
+    if (!_openSlotSheetOrig) return;
+
+    _openSlotSheetOrig();
+
+    // После открытия шторки принудительно проверяем доступность s10
+    const isAvailable = slotAvailable_s10();
+    const el = document.querySelector('.opt[onclick*="s10"]');
+    if (el) {
+      if (!isAvailable) {
+        el.style.opacity = '0.45';
+        el.style.cursor = 'not-allowed';
+        // Убираем возможность клика
+        el.onclick = null;
+        el.removeAttribute('onclick');
+      } else {
+        // Возвращаем стиль, если вдруг был изменён
+        el.style.opacity = '';
+        el.style.cursor = '';
+      }
+    }
+  };
+
+  // --- Если используется старая отрисовка слотов в корзине (не шторка) ===
+  if (typeof window.cartHtml === 'function') {
+    const _cartH = window.cartHtml;
+    window.cartHtml = function() {
+      let h = _cartH();
+      // Ищем кнопку/строку со слотом s10 и блокируем, если менее 3 часов
+      const isAvailable = slotAvailable_s10();
+      if (!isAvailable) {
+        h = h.replace(
+          /🌤 Сегодня 14:00–22:00/g, // это просто заглушка, чтобы не ломать другие замены
+          '🌤 Сегодня 14:00–22:00'
+        );
+        // Конкретная замена для s10: если в вашем коде слот s10 выводится как «☀️ Сегодня 8:00–14:00»
+        h = h.replace(
+          /☀️ Сегодня 8:00–14:00[^<]*бесплатно/g,
+          '☀️ Сегодня 8:00–14:00 — недоступно (менее 3 ч до 14:00)'
+        );
+        h = h.replace(
+          /☀️ Сегодня 8:00–14:00[^<]*15 TJS/g,
+          '☀️ Сегодня 8:00–14:00 — недоступно (менее 3 ч до 14:00)'
+        );
+      }
+      return h;
+    };
+  }
+
+  // --- Защита оформления: если клиент всё-таки попытается выбрать s10 после 11:00 ===
+  const _checkoutOrig = window.checkout;
+  window.checkout = function() {
+    if (window._slot === 's10' && !slotAvailable_s10()) {
+      toast('Слот «Сегодня 8:00–14:00» закрыт: до 14:00 менее 3 часов. Выберите другой вариант.');
+      window._slot = 'pick'; // сброс к выбору
+      if (typeof openSlotSheet === 'function') openSlotSheet();
+      return;
+    }
+    if (_checkoutOrig) _checkoutOrig();
+  };
+})();
+</script>
+<script>
+// ===== МОДУЛЬ: СЛОТЫ «СЕГОДНЯ» НЕДОСТУПНЫ ЗА 3 ЧАСА ДО КОНЦА ОКНА =====
+// s10 (8:00–14:00) — недоступен после 11:00
+// s16 (14:00–22:00) — недоступен после 14:00 (3 часа до отсечки 17:00)
+(function(){
+  function nowMinutes(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+
+  // --- Единая проверка доступности «сегодняшних» слотов ---
+  window.slotAvailable=function(id){
+    if(id==='s10')return nowMinutes()<11*60; // до 14:00 >= 3 часов
+    if(id==='s16')return nowMinutes()<14*60; // до 17:00 >= 3 часов
+    return true; // завтрашние и экспресс не трогаем
+  };
+
+  // --- Шторка выбора времени: блокируем недоступные слоты ---
+  const _sheetOrig=window.openSlotSheet;
+  window.openSlotSheet=function(){
+    if(_sheetOrig)_sheetOrig();
+    document.querySelectorAll('.opt[onclick*="s10"],.opt[onclick*="s16"]').forEach(function(el){
+      if(el.onclick===null)return; // уже заблокирован
+      const m=el.getAttribute('onclick')||'';
+      const id=m.indexOf('s10')>=0?'s10':'s16';
+      if(!slotAvailable(id)){
+        el.style.opacity='0.45';
+        el.style.cursor='not-allowed';
+        el.setAttribute('data-oldclick',m);
+        el.removeAttribute('onclick');
+        const lbl=el.querySelector('span span')||el.querySelector('span');
+        if(lbl&&!el.getAttribute('data-marked')){
+          lbl.innerHTML+=' · <b style="color:#e53935">недоступно</b>';
+          el.setAttribute('data-marked','1');
+        }
+      }
+    });
+    // если выбранный слот закрылся — сбрасываем на выбор
+    if((window._slot==='s10'||window._slot==='s16')&&!slotAvailable(window._slot)){
+      window._slot='pick';
+      if(typeof save==='function')save();
+    }
+  };
+
+  // --- Корзина: помечаем недоступные слоты в старом списке (если он ещё выводится) ---
+  if(typeof window.cartHtml==='function'){
+    const _cartH=window.cartHtml;
+    window.cartHtml=function(){
+      let h=_cartH();
+      if(!slotAvailable('s10')){
+        h=h.replace(/☀️ Сегодня 8:00–14:00([^<]*)/g,'☀️ Сегодня 8:00–14:00 — недоступно$1');
+      }
+      if(!slotAvailable('s16')){
+        h=h.replace(/🌤 Сегодня 14:00–22:00([^<]*)/g,'🌤 Сегодня 14:00–22:00 — недоступно$1');
+      }
+      return h;
+    };
+  }
+
+  // --- Оформление: не пускаем с закрытым слотом ---
+  const _checkoutOrig=window.checkout;
+  window.checkout=function(){
+    if((window._slot==='s10'||window._slot==='s16')&&!slotAvailable(window._slot)){
+      toast('Это окно уже закрыто — приём на сегодня до 17:00, выберите другое время 🕐');
+      window._slot='pick';
+      if(typeof save==='function')save();
+      if(typeof openSlotSheet==='function')openSlotSheet();
+      return;
+    }
+    if(_checkoutOrig)_checkoutOrig();
+  };
+})();
+</script>
+<script>
+// ===== МОДУЛЬ: КОЛЛ-ЦЕНТР + ФАРМАЦЕВТ-КОНСУЛЬТАНТ =====
+(function(){
+const PHARM_PHONE='+992000000000'; // ← ЗАМЕНИТЕ на номер колл-центра аптеки
+const WA_PHONE='992000000000';     // ← ЗАМЕНИТЕ на WhatsApp аптеки (без +)
+const CONS_KEY='apteka_consults';
+const HOURS='8:00–20:00';
+function onDuty(){const d=new Date();return d.getHours()>=8&&d.getHours()<20}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function loadC(){try{return JSON.parse(localStorage.getItem(CONS_KEY))||[]}catch(e){return[]}}
+function saveC(a){localStorage.setItem(CONS_KEY,JSON.stringify(a))}
+
+// --- Плавающая кнопка ---
+if(!document.getElementById('consFAB')){
+ const b=document.createElement('button');
+ b.id='consFAB';
+ b.innerHTML='☎️<span id="consBadge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;line-height:18px;font-weight:700"></span>';
+ b.style.cssText='position:fixed;bottom:76px;right:12px;z-index:70;width:48px;height:48px;border-radius:24px;border:none;background:#7b3fe4;color:#fff;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer';
+ b.onclick=openHelp;
+ document.body.appendChild(b);
+}
+
+// --- Главное меню справки ---
+window.openHelp=function(){
+ let h='<h3>☎️ Справка и консультации</h3>';
+ h+=onDuty()?'':'<div class="ahint">🌙 Фармацевт на связи '+HOURS+'. Вопрос можно оставить сейчас — ответим с открытием.</div>';
+ h+='<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="tel:'+PHARM_PHONE+'">'
+ +'<span style="flex:1">📞 Позвонить в аптеку<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">'+PHARM_PHONE+' · '+HOURS+'</span></span></a>';
+ h+='<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="https://wa.me/'+WA_PHONE+'" target="_blank">'
+ +'<span style="flex:1">💬 WhatsApp аптеки<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">отвечаем в течение 15 минут</span></span></a>';
+ h+='<div class="opt" onclick="askForm()"><span style="flex:1">💊 Спросить фармацевта<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">дозировка, совместимость, замена</span></span></div>';
+ h+='<div class="opt" onclick="myConsults()"><span style="flex:1">📋 Мои вопросы<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">история и ответы</span></span></div>';
+ openSheet(h);
+};
+
+// --- Форма вопроса ---
+window.askForm=function(){
+ openSheet('<h3>💊 Вопрос фармацевту</h3>'
+ +'<div class="ahint">Опишите, что подсказать: препарат, дозировку, совместимость или замену. Ответ придёт в приложение, а при необходимости фармацевт позвонит.</div>'
+ +'<input id="q_phone" placeholder="Ваш телефон (необязательно)" inputmode="tel" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit">'
+ +'<textarea id="q_text" placeholder="Ваш вопрос…" style="width:100%;box-sizing:border-box;min-height:90px;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit;resize:vertical"></textarea>'
+ +'<div class="ahint" style="font-size:11px">Консультация не заменяет назначение врача.</div>'
+ +'<button class="btn" style="width:100%;margin-top:8px" onclick="sendQ()">Отправить вопрос</button>');
+};
+window.sendQ=function(){
+ const t=(document.getElementById('q_text').value||'').trim();
+ if(t.length<5){toast('Опишите вопрос подробнее');return}
+ const a=loadC();
+ const seq=+(localStorage.getItem('apteka_consults_seq')||0)+1;
+ localStorage.setItem('apteka_consults_seq',seq);
+ a.push({id:seq,phone:(document.getElementById('q_phone').value||'').trim(),text:t,ts:Date.now(),status:'new',reply:''});
+ saveC(a);
+ closeSheet();
+ pushNotif('Вопрос №'+seq+' принят. Фармацевт ответит в приложении ('+HOURS+')');
+};
+
+// --- Мои вопросы (с ответами) ---
+window.myConsults=function(){
+ const a=loadC();
+ if(!a.length){openSheet('<h3>📋 Мои вопросы</h3><div class="ahint">Пока вопросов нет — задайте первый 💊</div>');return}
+ let h='<h3>📋 Мои вопросы</h3>';
+ a.slice().reverse().forEach(function(c){
+  const d=new Date(c.ts);
+  h+='<div class="opt" style="display:block">'
+  +'<div style="font-weight:700">Вопрос №'+c.id+' <span style="font-weight:400;color:#8a8f98;font-size:11px">'+d.toLocaleDateString('ru')+' '+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'</span></div>'
+  +'<div style="font-size:13px;margin-top:4px">'+esc(c.text)+'</div>';
+  if(c.reply)h+='<div style="margin-top:6px;background:#f4f8ff;border-radius:8px;padding:8px;font-size:13px"><b>Фармацевт:</b> '+esc(c.reply)+'</div>';
+  else h+='<div style="margin-top:6px;color:#8a8f98;font-size:12px">⏳ Ждём ответа фармацевта</div>';
+  h+='</div>';
+ });
+ openSheet(h);
+ // помечаем ответы прочитанными — фармацевт это увидит
+ let changed=false;
+ a.forEach(function(c){if(c.status==='answered'){c.status='read';changed=true}});
+ if(changed)saveC(a);
+};
+
+// --- Уведомление об ответе + красная точка на кнопке ---
+setInterval(function(){
+ const a=loadC();
+ let changed=false;
+ a.forEach(function(c){
+  if(c.status==='answered'&&!c.notified){
+   c.notified=true;changed=true;
+   pushNotif('💊 Ответ фармацевта на вопрос №'+c.id+': '+c.reply);
+  }
+ });
+ if(changed)saveC(a);
+ const unread=a.filter(function(c){return c.status==='answered'}).length;
+ const b=document.getElementById('consBadge');
+ if(b){b.style.display=unread?'block':'none';b.textContent=unread}
+},8000);
+})();
+</script>
+<script>
+// ===== МОДУЛЬ: СВЯЗЬ С SUPABASE (отправка заказов + живой трекинг) =====
+(function() {
+
+    // ---------- 1. ОТПРАВКА ЗАКАЗА В БАЗУ ----------
+    const _coSync = checkout;
+    checkout = async function() {
+        // если заказ заведомо не пройдёт внутренние проверки — не тратим запрос к базе,
+        // просто отдаём управление цепочке (она сама покажет, что исправить)
+        const probs = window.addrProblems ? addrProblems() : [];
+        if (probs.length) return _coSync();
+        if (!window._slot || window._slot === 'pick') return _coSync();
+
+        // рецепт: без фото внутренняя проверка тоже не пропустит
+        const sel = (S.cart || []).filter(c => c && c.on !== false && byId(c.id));
+        const rxNeed = sel.filter(c => isRx(c.id));
+        if (rxNeed.length && (!S.rxDraft || !S.rxDraft.photos.length)) return _coSync();
+
+        // берём номер из базы, чтобы у админки и клиента номера совпадали
+        try {
+            const r = await db.from('orders').select('num').order('num', { ascending: false }).limit(1);
+            const mx = (r.data && r.data[0] && r.data[0].num) || 1000;
+            S.nextOrderNum = mx + 1;
+            save();
+        } catch(e) {
+            // база недоступна — номер возьмётся локальный, заказ всё равно создастся
+        }
+
+        _coSync();
+
+        const o = (S.orders || [])[0];
+        if (!o || !o.num) return;
+        try {
+            const res = await db.from('orders').insert({ num: o.num, status: String(o.status), data: o });
+            if (res.error) throw res.error;
+        } catch(e) {
+            console.error(e);
+            toast('Заказ сохранён локально — уйдёт в аптеку, когда появится сеть');
+        }
+    };
+
+    // ---------- 2. ЖИВОЙ ТРЕКИНГ: статусы от админки ----------
+    async function syncFromCloud() {
+        const phone = S.profile.phone || '';
+        if (!phone) return;
+        try {
+            const res = await db.from('orders').select('*').order('id', { ascending: false });
+            if (res.error) return;
+            let changed = false;
+            (res.data || []).forEach(function(r) {
+                const o = r.data || {};
+                if (!o.num || o.phone !== phone) return;   // только свои заказы
+                const idx = S.orders.findIndex(x => x && String(x.num) === String(o.num));
+                if (idx >= 0) {
+                    const mine = S.orders[idx];
+                    const prev = +mine.status || 0;
+                    const next = +o.status || 0;
+                    if (next !== prev) {
+                        mine.status = next;
+                        if (STAGE_NOTIFS[next]) pushNotif(STAGE_NOTIFS[next]);
+                        changed = true;
+                    }
+                    // отмена и курьер от админа
+                    if (o.cancelled && !mine.cancelled) {
+                        mine.cancelled = true;
+                        mine.cancelDate = o.cancelDate || new Date().toLocaleDateString('ru-RU');
+                        pushNotif('Ваш заказ №' + o.num + ' отменён');
+                        changed = true;
+                    }
+                    if (o.courierName && o.courierName !== mine.courierName) {
+                        mine.courierName = o.courierName;
+                        mine.courierPhone = o.courierPhone || '';
+                        pushNotif('Курьер ' + o.courierName + ' получил ваш заказ 🛵');
+                        changed = true;
+                    }
+                    // оценка, данная клиентом, не затирается (не переписываем эти поля)
+                } else {
+                    // заказ с этого же телефона с другого устройства
+                    S.orders.unshift(normalizeOrder(o));
+                    changed = true;
+                }
+            });
+            if (changed) {
+                save();
+                if (currentView === 'tracking' || currentView === 'orders') rerender();
+            }
+        } catch(e) {
+            // тихо: нет сети — работаем на локальных данных
+        }
+    }
+
+    // подписка: база сама сообщает об изменениях
+    db.channel('client-orders')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, function() {
+          syncFromCloud();
+      })
+      .subscribe();
+
+    // страховка: тихий опрос раз в минуту (если realtime оборвался)
+    setInterval(syncFromCloud, 60000);
+
+    // первичная загрузка истории со старта
+    setTimeout(syncFromCloud, 1500);
+})();
+</script>
+<script>
+// ===== ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ: профиль, заказы, избранное, уведомления =====
+(function(){
+  var PUSH_DELAY = 3000, pushT = null, syncing = false, uid = null;
+
+  function schedulePush(){ clearTimeout(pushT); pushT = setTimeout(pushAll, PUSH_DELAY); }
+
+  function orderKey(o){ return (o.date||'')+'|'+(o.time||'')+'|'+(o.total||0)+'|'+(o.phone||''); }
+  function notifKey(n){ return (n.date||'')+'|'+(n.time||'')+'|'+(n.text||''); }
+
+  function snapshot(){
+    return { profile: S.profile, fav: S.fav, orders: S.orders, notifs: S.notifs, savedAt: Date.now() };
+  }
+
+  function apply(cloud){
+    if(!cloud)return;
+    var seen = {}; (S.orders||[]).forEach(function(o){ seen[orderKey(o)] = 1; });
+    (cloud.orders||[]).forEach(function(o){ if(o && !seen[orderKey(o)])S.orders.push(o); });
+    (cloud.fav||[]).forEach(function(f){ if(S.fav.indexOf(f) < 0)S.fav.push(f); });
+    var nseen = {}; S.notifs.forEach(function(n){ nseen[notifKey(n)] = 1; });
+    (cloud.notifs||[]).forEach(function(n){ if(n && !nseen[notifKey(n)])S.notifs.push(n); });
+    if(cloud.profile && (cloud.profile.name || cloud.profile.phone)){
+      S.profile = Object.assign(S.profile, cloud.profile);
+    }
+    save();
+  }
+
+  async function pull(){
+    if(!uid)return;
+    try{
+      var r = await db.from('cloud_state').select('data').eq('user_id', uid).maybeSingle();
+      if(r.error)throw r.error;
+      if(r.data && r.data.data)apply(r.data.data);
+    }catch(e){ console.warn('cloud pull:', e.message); }
+  }
+
+  async function pushAll(){
+    if(!uid || syncing)return;
+    syncing = true;
+    try{
+      var r = await db.from('cloud_state').upsert(
+        { user_id: uid, data: snapshot(), updated_at: new Date().toISOString() },
+        { onConflict: 'user_id' });
+      if(r.error)throw r.error;
+    }catch(e){ console.warn('cloud push:', e.message); }
+    syncing = false;
+  }
+
+  // каждое локальное сохранение ставит в очередь отправку в облако
+  const _save = save;
+  save = function(){ _save(); schedulePush(); };
+
+  // при входе в аккаунт — подтянуть облако, при выходе — забыть сессию
+  db.auth.onAuthStateChange(function(ev, session){
+    var id = session && session.user ? session.user.id : null;
+    if(id && id !== uid){ uid = id; pull().then(pushAll); }
+    else if(!id){ uid = null; }
+  });
+  db.auth.getSession().then(function(res){
+    var u = res.data && res.data.session && res.data.session.user;
+    if(u){ uid = u.id; pull().then(pushAll); }
+  });
+})();
+</script>
+<script>
+// ===== ПРОФИЛЬ В ОБЛАКО: сохранение и подхват при входе =====
+(function(){
+  var uid = null;
+
+  function upsertProfile(){
+    if(!uid)return;
+    db.from('profiles').upsert({
+      id: uid,
+      name: S.profile.name || 'Пользователь',
+      phone: S.profile.phone || '',
+      city: S.profile.city || '',
+      address: S.profile.address || '',
+      entrance: S.profile.entrance || '',
+      floor: S.profile.floor || ''
+    }, { onConflict: 'id' }).then(function(r){
+      if(r.error)console.warn('profile upsert:', r.error.message);
+    });
+  }
+
+  // после каждого сохранения профиля — в облако
+  db.auth.getSession().then(function(res){
+    var u = res.data && res.data.session && res.data.session.user;
+    if(u){ uid = u.id;
+      db.from('profiles').select('*').eq('id', uid).maybeSingle()
+        .then(function(r){
+          if(r.data){
+            S.profile = Object.assign(S.profile, {
+              name: r.data.name || '', phone: r.data.phone || '',
+              city: r.data.city || '', address: r.data.address || '',
+              entrance: r.data.entrance || '', floor: r.data.floor || ''
+            });
+            save();
+          } else { upsertProfile(); }
+        });
+    }
+  });
+
+  db.auth.onAuthStateChange(function(ev, session){
+    uid = session && session.user ? session.user.id : null;
+  });
+
+  const _save2 = save;
+  save = function(){ _save2(); upsertProfile(); };
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Ateka · Админ-панель</title>
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        :root {
+            --pri: #0a7d43;
+            --bg: #f4f6f8;
+            --card: #fff;
+            --line: #e3e8ee;
+            --txt: #1c2733;
+            --mut: #8a8f98
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0 }
+        body {
+            font-family: -apple-system, Roboto, Arial, sans-serif;
+            background: var(--bg); color: var(--txt); padding-bottom: 60px
+        }
+        header {
+            position: sticky; top: 0; background: var(--pri); color: #fff;
+            padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+            z-index: 50; flex-wrap: wrap
+        }
+        header b { font-size: 16px }
+        header .sp { flex: 1 }
+        header .who { font-size: 11px; opacity: .85; max-width: 160px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap }
+        .hbtn {
+            background: rgba(255,255,255,.15); color: #fff; border: 0;
+            border-radius: 8px; padding: 7px 12px; font-size: 12px; cursor: pointer
+        }
+        .hbtn:hover { background: rgba(255,255,255,.28) }
+        .sums { display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto }
+        .sum {
+            background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 8px 12px; min-width: 110px; flex-shrink: 0
+        }
+        .sum .v { font-size: 17px; font-weight: 800 }
+        .sum .l { font-size: 10px; color: var(--mut); margin-top: 2px }
+        .sum.alert { border-color: #e53935; background: #fff5f5 }
+        .tabs { display: flex; gap: 6px; padding: 0 12px 8px; overflow-x: auto }
+        .tab {
+            background: #fff; border: 1px solid var(--line); border-radius: 20px;
+            padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap
+        }
+        .tab.on { background: var(--pri); color: #fff; border-color: var(--pri) }
+        .search { margin: 0 12px 10px }
+        .search input {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+            border-radius: 10px; font-size: 14px
+        }
+        .wrap { max-width: 760px; margin: 0 auto; padding: 0 12px }
+        .card {
+            background: var(--card); border: 1px solid var(--line);
+            border-radius: 12px; padding: 12px; margin-bottom: 10px
+        }
+        .card.rxp { border-color: #f6a723; background: #fffdf4 }
+        .card.ttl { background: #eef7f1; border-color: var(--pri) }
+        .oh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px }
+        .num { font-weight: 800; font-size: 15px }
+        .badge {
+            font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 10px; color: #fff
+        }
+        .b-new { background: #1e88e5 }
+        .b-ok { background: #8e24aa }
+        .b-assembled { background: #f6a723 }
+        .b-way { background: #00897b }
+        .b-done { background: var(--pri) }
+        .b-cancel { background: #e53935 }
+        .meta { font-size: 12px; color: var(--mut); line-height: 1.5 }
+        .items { margin: 8px 0; font-size: 13px }
+        .items .it {
+            display: flex; justify-content: space-between; padding: 3px 0;
+            border-bottom: 1px dashed var(--line)
+        }
+        .rxline { font-size: 12px; font-weight: 700; color: #f6a723; margin-top: 4px }
+        .total {
+            display: flex; justify-content: space-between; font-weight: 800; font-size: 15px;
+            margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line)
+        }
+        .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center }
+        .btn {
+            border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px;
+            font-weight: 700; cursor: pointer
+        }
+        .btn-p { background: var(--pri); color: #fff }
+        .btn-s { background: #eef1f4; color: var(--txt) }
+        .btn-w { background: #00897b; color: #fff }
+        .btn-d { background: #e53935; color: #fff }
+        select.sel {
+            padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px;
+            font-size: 12px; background: #fff
+        }
+        .empty { text-align: center; color: var(--mut); padding: 30px 0; font-size: 13px }
+        .alog { font-size: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line) }
+        .alog .t { color: var(--mut); font-size: 10px }
+        .embtn {
+            background: #eef1f4; border: 1px solid var(--line); border-radius: 8px;
+            padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer
+        }
+        .cform { display: flex; gap: 6px; margin-top: 8px }
+        .cform input {
+            flex: 1; padding: 8px 10px; border: 1px solid var(--line);
+            border-radius: 8px; font-size: 13px; min-width: 60px
+        }
+        .netwarn {
+            margin: 0 12px 10px; padding: 10px 12px; border-radius: 10px;
+            background: #fff8e1; border: 1px solid #f6a723; font-size: 12px; display: none
+        }
+        .tbl { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff;
+            border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+        .tbl th { background: #eef1f4; padding: 8px 6px; text-align: left; font-size: 11px; white-space: nowrap }
+        .tbl td { padding: 7px 6px; border-top: 1px solid var(--line); vertical-align: middle }
+        .tblwrap { overflow-x: auto; margin-bottom: 10px }
+        .pform { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px }
+        .pform input { flex: 1; min-width: 70px; padding: 8px 10px; border: 1px solid var(--line);
+            border-radius: 8px; font-size: 13px }
+        #authOverlay {
+            position: fixed; inset: 0; background: var(--pri); display: none;
+            align-items: center; justify-content: center; z-index: 300; padding: 16px
+        }
+        #authOverlay .abx {
+            background: #fff; border-radius: 16px; padding: 24px; max-width: 380px;
+            width: 100%; box-sizing: border-box
+        }
+        #authOverlay h2 { margin-bottom: 4px; font-size: 20px }
+        #authOverlay .sub { font-size: 12px; color: var(--mut); margin-bottom: 14px }
+        #authOverlay input {
+            width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid var(--line);
+            border-radius: 10px; font-size: 14px; margin-bottom: 10px
+        }
+        #li_err { color: #e53935; font-size: 12px; margin-bottom: 8px; display: none }
+        #authOverlay .hint { font-size: 11px; color: var(--mut); margin-top: 12px; line-height: 1.5 }
+        #modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none;
+            align-items: center; justify-content: center; z-index: 100; padding: 16px
+        }
+        #modal.open { display: flex }
+        #modal .box {
+            background: #fff; border-radius: 14px; max-width: 520px; width: 100%;
+            max-height: 86vh; overflow: auto; padding: 16px
+        }
+        #modal img { width: 100%; border-radius: 8px; margin: 6px 0; border: 1px solid var(--line) }
+        #modal h3 { margin-bottom: 8px; font-size: 16px }
+        .mrow { display: flex; gap: 8px; margin-top: 12px }
+        .phth {
+            width: 64px; height: 64px; object-fit: cover; border-radius: 8px;
+            border: 1px solid var(--line); cursor: pointer
+        }
+        footer {
+            position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+            border-top: 1px solid var(--line); padding: 8px 12px; text-align: center;
+            font-size: 11px; color: var(--mut)
+        }
+    </style>
+
+    <!-- ===== SUPABASE: подключаем РАНЬШЕ всего кода ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        var db = supabase.createClient(
+            'https://ulmcahkwgftaoszyeubx.supabase.co',
+            'sb_publishable_o4ZnXdnm4t-Q8umi3WlAsQ_ZZ53AndX'
+        );
+    </script>
+</head>
+<body>
+    <header>
+        <b>💊 Аптека · Админ</b><span class="sp"></span>
+        <span class="who" id="whoBox" style="display:none"></span>
+        <button class="hbtn" onclick="render()">↻ Обновить</button>
+        <button class="hbtn" onclick="exportCsv()">⬇ CSV</button>
+        <button class="hbtn" id="logoutBtn" onclick="doLogout()" style="display:none">Выйти</button>
+    </header>
+    <div class="netwarn" id="netwarn">⚠ Нет связи с базой — показаны последние сохранённые заказы</div>
+    <div class="sums" id="sums"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="search">
+        <input id="q" placeholder="Поиск: номер, адрес, телефон…" oninput="renderList()">
+    </div>
+    <div class="wrap">
+        <div id="list"></div>
+    </div>
+    <div id="modal" onclick="if(event.target===this)closeModal()">
+        <div class="box" id="mbox"></div>
+    </div>
+
+    <!-- ===== ЭКРАН ВХОДА ===== -->
+    <div id="authOverlay">
+        <div class="abx">
+            <h2>💊 Вход в админ-панель</h2>
+            <div class="sub">Доступ только для администраторов</div>
+            <input id="li_email" type="email" placeholder="Email" autocomplete="username">
+            <input id="li_pass" type="password" placeholder="Пароль" autocomplete="current-password">
+            <div id="li_err"></div>
+            <button class="btn btn-p" style="width:100%;padding:11px;font-size:14px" onclick="doLogin()">Войти</button>
+            <div class="hint">Логин и пароль .</div>
+        </div>
+    </div>
+
+    <footer>
+        Ateka · данные из Supabase · живое обновление
+    </footer>
+
+<script>
+// ==================== АВТОРИЗАЦИЯ ====================
+var SESSION = null;
+
+function showLogin() { document.getElementById('authOverlay').style.display = 'flex'; }
+function hideLogin() { document.getElementById('authOverlay').style.display = 'none'; }
+
+async function doLogin() {
+    var e = (document.getElementById('li_email').value || '').trim();
+    var p = document.getElementById('li_pass').value || '';
+    var err = document.getElementById('li_err');
+    err.style.display = 'none';
+    if (!e || !p) { err.textContent = 'Введите email и пароль'; err.style.display = 'block'; return; }
+    var res = await db.auth.signInWithPassword({ email: e, password: p });
+    if (res.error) {
+        err.textContent = 'Ошибка входа: ' + res.error.message;
+        err.style.display = 'block';
+        return;
+    }
+    SESSION = res.data.session;
+    hideLogin();
+    boot();
+}
+function doLogout() {
+    db.auth.signOut();
+    SESSION = null;
+    showLogin();
+}
+async function checkAuth() {
+    var res = await db.auth.getSession();
+    if (res.data && res.data.session) {
+        SESSION = res.data.session;
+        hideLogin();
+        boot();
+    } else {
+        showLogin();
+    }
+}
+db.auth.onAuthStateChange(function(ev, session) {
+    if (ev === 'SIGNED_IN' && session) { SESSION = session; hideLogin(); boot(); }
+    if (ev === 'SIGNED_OUT') { SESSION = null; showLogin(); }
+});
+
+// ==================== ХРАНИЛИЩЕ (Supabase + локальный кэш) ====================
+var ORDERS = [];            // заказы из облака
+var ORDERS_READY = false;   // удалось ли получить данные из базы
+var PRODUCTS = [], PRODUCTS_TABLE = null, PRODUCTS_COLS = { name: 'name', price: 'price', stock: 'stock' };
+var USERS = [], USERS_TABLE = null;
+var PROD_TABLES = ['products', 'product', 'items', 'drugs', 'medicines', 'goods'];
+var USER_TABLES = ['profiles', 'users', 'clients', 'accounts', 'user_profiles'];
+
+// из числа клиента (0..7) или строки → имя статуса админки
+function statusToAdmin(n) {
+    if (n === 'cancel') return 'cancel';
+    var stages = ['new', 'ok', 'ok', 'assembled', 'way', 'way', 'way', 'done'];
+    return stages[Math.min(+n || 0, 7)];
+}
+
+async function loadAll() {
+    try {
+        var res = await db.from('orders').select('*').order('id', { ascending: false });
+        if (res.error) throw res.error;
+        ORDERS = (res.data || []).map(function(r) {
+            var o = r.data || {};
+            o.status = statusToAdmin(o.status);   // число из клиента → имя статуса
+            if (o.cancelled) o.status = 'cancel';
+            o._dbId = r.id;                       // служебное поле: id строки в базе
+            return o;
+        });
+        // в кэш кладём копии без служебного _dbId
+        try {
+            localStorage.setItem('apteka_orders_cache', JSON.stringify(
+                ORDERS.map(function(o) { var c = Object.assign({}, o); delete c._dbId; return c; })
+            ));
+        } catch(e) {}
+        ORDERS_READY = true;
+        document.getElementById('netwarn').style.display = 'none';
+    } catch(e) {
+        console.error('База недоступна:', e);
+        try { ORDERS = JSON.parse(localStorage.getItem('apteka_orders_cache')) || []; } catch(e2) { ORDERS = []; }
+        document.getElementById('netwarn').style.display = 'block';
+    }
+    await loadProducts();
+    await loadUsers();
+}
+
+// ---------- Товары: автопоиск таблицы и колонок ----------
+async function loadProducts() {
+    PRODUCTS = []; PRODUCTS_TABLE = null;
+    for (var i = 0; i < PROD_TABLES.length; i++) {
+        var t = PROD_TABLES[i];
+        var probe = await db.from(t).select('*').limit(1);
+        if (!probe.error) { PRODUCTS_TABLE = t; break; }
+        if (probe.error && probe.error.code === '42P01') continue; // таблицы нет — ищем дальше
+        PRODUCTS_TABLE = t; // таблица есть, но не читается (RLS) — запомним и покажем предупреждение
+        break;
+    }
+    if (!PRODUCTS_TABLE) return;
+    var res = await db.from(PRODUCTS_TABLE).select('*').order('id', { ascending: false }).limit(1000);
+    if (res.error) { console.error('Товары не читаются:', res.error); return; }
+    PRODUCTS = res.data || [];
+    if (PRODUCTS.length) {
+        var s = PRODUCTS[0], cols = { name: 'name', price: 'price', stock: 'stock' };
+        ['name', 'title', 'name_ru', 'drug'].some(function(k) { if (k in s) { cols.name = k; return true; } });
+        ['price', 'price_tjs', 'cost'].some(function(k) { if (k in s) { cols.price = k; return true; } });
+        ['stock', 'qty', 'quantity', 'count', 'ostatok'].some(function(k) { if (k in s) { cols.stock = k; return true; } });
+        PRODUCTS_COLS = cols;
+    }
+}
+
+// ---------- Пользователи: автопоиск таблицы, только просмотр ----------
+async function loadUsers() {
+    USERS = []; USERS_TABLE = null;
+    for (var i = 0; i < USER_TABLES.length; i++) {
+        var t = USER_TABLES[i];
+        var probe = await db.from(t).select('*').limit(1);
+        if (!probe.error) { USERS_TABLE = t; break; }
+        if (probe.error && probe.error.code === '42P01') continue;
+        USERS_TABLE = t;
+        break;
+    }
+    if (!USERS_TABLE) return;
+    var res = await db.from(USERS_TABLE).select('*').order('id', { ascending: false }).limit(1000);
+    if (res.error) { console.error('Пользователи не читаются:', res.error); return; }
+    USERS = res.data || [];
+}
+
+function findOrder(num) {
+    return ORDERS.find(function(o) { return String(o.num) === String(num); });
+}
+
+async function saveOrder(o) {
+    // обратная конвертация: строка админки → число клиента
+    var numMap = { new: 0, ok: 1, assembled: 3, way: 4, done: 7 };
+    var copy = Object.assign({}, o);
+    if (o.status === 'cancel') {
+        copy.status = 'cancel';                     // отмена — строкой, клиент поймёт
+        copy.cancelled = true;                      // клиент проверяет именно этот флаг
+        if (!copy.cancelDate) copy.cancelDate = fmtDT(new Date());
+    } else {
+        copy.status = (numMap[o.status] === undefined) ? 0 : numMap[o.status];
+        copy.cancelled = false;                     // если отменили по ошибке и вернули
+    }
+    // курьер: клиент ждёт courierName / courierPhone / courierId
+    if (o.courier) {
+        copy.courierName = o.courier.name || '';
+        copy.courierPhone = o.courier.phone || '';
+        copy.courierId = o.courier.id || null;
+    } else {
+        copy.courierName = '';
+        copy.courierPhone = '';
+        copy.courierId = null;
+    }
+    delete copy._dbId;
+    var res = await db.from('orders')
+        .update({ status: String(copy.status), data: copy })
+        .eq('id', o._dbId);
+    if (res.error) {
+        console.error('Ошибка сохранения:', res.error);
+        toast('Ошибка сети — изменения не сохранены');
+        return false;
+    }
+    return true;
+}
+
+async function delOrder(num) {
+    if (!confirm('Удалить заказ №' + num + ' безвозвратно?')) return;
+    var o = findOrder(num);
+    if (!o) return;
+    var res = await db.from('orders').delete().eq('id', o._dbId);
+    if (res.error) { toast('Не удалось удалить'); return; }
+    addLog('Заказ №' + num + ' удалён');
+    toast('Заказ удалён 🗑');
+    render();
+}
+
+// ==================== КУРЬЕРЫ, ЖУРНАЛ (пока localStorage) ====================
+var COURIER_KEY = 'apteka_admin_couriers';
+var LOG_KEY = 'apteka_admin_log';
+
+function couriers() {
+    try { return JSON.parse(localStorage.getItem(COURIER_KEY)) || []; } catch(e) { return []; }
+}
+function saveCouriers(c) { localStorage.setItem(COURIER_KEY, JSON.stringify(c)); }
+function log() {
+    try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch(e) { return []; }
+}
+function addLog(text) {
+    var l = log(); l.unshift({ t: fmtDT(new Date()), text: text });
+    localStorage.setItem(LOG_KEY, JSON.stringify(l.slice(0, 200)));
+}
+
+var ST_NAME = { new: 'Новый', ok: 'Подтверждён', assembled: 'Собран',
+                way: 'У курьера', done: 'Доставлен', cancel: 'Отменён' };
+var ST_FLOW = { new: 'ok', ok: 'assembled', assembled: 'way', way: 'done' };
+var CUR_TAB = 'review';
+
+function fmtDT(d) {
+    function p(n) { return (n < 10 ? '0' : '') + n }
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear()
+         + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function todayStr() {
+    var d = new Date(); function p(n) { return (n < 10 ? '0' : '') + n }
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
+}
+function toast(msg) {
+    var t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);'
+        + 'background:#1c2733;color:#fff;padding:10px 18px;border-radius:20px;'
+        + 'font-size:13px;z-index:200;box-shadow:0 4px 12px rgba(0,0,0,.3)';
+    document.body.appendChild(t);
+    setTimeout(function() { t.remove(); }, 2600);
+}
+
+// ==================== ИЗВЛЕЧЕНИЕ ДАННЫХ ЗАКАЗА ====================
+function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function g(o, keys, def) {
+    for (var i = 0; i < keys.length; i++) {
+        var k = keys[i].split('.'); var v = o; var ok = true;
+        for (var j = 0; j < k.length; j++) {
+            if (v && typeof v === 'object' && k[j] in v) v = v[k[j]];
+            else { ok = false; break }
+        }
+        if (ok && v !== undefined && v !== null && v !== '') return v;
+    }
+    return def;
+}
+function addrOf(o) {
+    var a = g(o, ['addr', 'address', 'delivery'], null);
+    var parts = [];
+    if (a && typeof a === 'object') {
+        ['street', 'house', 'district', 'entrance', 'floor', 'apt', 'flat'].forEach(function(k) {
+            if (a[k]) parts.push(a[k]);
+        });
+        if (o.geoName) parts.push('(карта: ' + o.geoName + ')');
+    } else if (typeof a === 'string' && a) parts.push(a);
+    if (o.district && !parts.length) parts.push(o.district);
+    return parts.join(', ') || 'адрес не указан';
+}
+function phoneOf(o) { return g(o, ['phone', 'tel', 'clientPhone', 'contact'], null) || '' }
+function rxPhotos(o) {
+    var out = [];
+    if (Array.isArray(o.photos)) out = out.concat(o.photos);
+    if (Array.isArray(o.rxPhotos)) out = out.concat(o.rxPhotos);
+    if (o.rx && typeof o.rx === 'object' && Array.isArray(o.rx.photos)) out = out.concat(o.rx.photos);
+    return out.filter(function(x) { return typeof x === 'string' && x.length > 10 });
+}
+function isRx(o) {
+    var its = o.items || o.cart || [];
+    return its.some(function(it) { return it && (it.rx || it.rxRequired || it.needsRx); });
+}
+function rxState(o) { return g(o, ['rxStatus', 'rx_status', 'rx.state'], '') }
+function itemsOf(o) { return o.items || o.cart || [] }
+function sumOf(o) {
+    if (o.total !== undefined && o.total !== null) return +o.total || 0;
+    return itemsOf(o).reduce(function(s, it) {
+        return s + (+it.price || 0) * (+it.qty || 1);
+    }, 0) + (o.fee ? +o.fee : 0);
+}
+
+// ==================== ОБЗОР ====================
+function renderReview() {
+    var t = todayStr();
+    var today = ORDERS.filter(function(o) { return (o.date || '').indexOf(t) >= 0; });
+    var sum = today.reduce(function(x, o) { return x + sumOf(o); }, 0);
+    var active = ORDERS.filter(function(o) {
+        return ['new', 'ok', 'assembled', 'way'].indexOf(o.status || 'new') >= 0;
+    }).length;
+    var rxPend = ORDERS.filter(function(o) {
+        return isRx(o) && rxState(o) !== 'ok' && o.status !== 'cancel' && o.status !== 'done';
+    }).length;
+    var html = ''
+    +'<div class="sums" style="padding:0 0 10px">'
+    +'<div class="sum"><div class="v">'+ORDERS.length+'</div><div class="l">Заказов всего</div></div>'
+    +'<div class="sum"><div class="v">'+active+'</div><div class="l">Активных</div></div>'
+    +'<div class="sum"><div class="v">'+sum+' TJS</div><div class="l">Сумма за сегодня</div></div>'
+    +'<div class="sum'+(rxPend?' alert':'')+'"><div class="v">'+rxPend+'</div><div class="l">Рецепты на проверке</div></div>'
+    +'<div class="sum"><div class="v">'+PRODUCTS.length+'</div><div class="l">Товаров</div></div>'
+    +'<div class="sum"><div class="v">'+(USERS_TABLE ? USERS.length : '—')+'</div><div class="l">Пользователей</div></div>'
+    +'</div>'
+    +'<div class="card"><b>Последние 5 заказов</b><div class="tblwrap" style="margin:8px 0 0">'
+    +'<table class="tbl"><tr><th>№</th><th>Дата</th><th>Статус</th><th>Адрес</th><th>Сумма</th></tr>';
+    var last = ORDERS.slice(0, 5);
+    if (!last.length) html += '<tr><td colspan="5" class="empty">Заказов пока нет</td></tr>';
+    last.forEach(function(o) {
+        html += '<tr><td><b>'+esc(o.num||'—')+'</b></td>'
+            +'<td>'+esc(o.date||'')+' '+esc(o.time||'')+'</td>'
+            +'<td><span class="badge b-'+esc(o.status||'new')+'">'+esc(ST_NAME[o.status]||o.status||'')+'</span></td>'
+            +'<td>'+esc(addrOf(o))+'</td>'
+            +'<td><b>'+sumOf(o)+' TJS</b></td></tr>';
+    });
+    html += '</table></div>'
+    +'<button class="btn btn-p" style="margin-top:8px" onclick="CUR_TAB=\'all\';render()">Открыть все заказы →</button></div>'
+    +(PRODUCTS_TABLE ? '' : '<div class="card"><div class="meta">ℹ Таблица товаров не найдена — раздел «Товары» пуст. Проверьте название таблицы в базе.</div></div>')
+    +(USERS_TABLE ? '' : '<div class="card"><div class="meta">ℹ Таблица пользователей не найдена (profiles/users/clients). Раздел «Пользователи» пуст.</div></div>');
+    document.getElementById('list').innerHTML = html;
+}
+
+// ==================== СВОДКА (полоска сверху) ====================
+function renderSums() {
+    var t = todayStr();
+    var today = ORDERS.filter(function(o) { return (o.date || '').indexOf(t) >= 0; });
+    var sum = today.reduce(function(x, o) { return x + sumOf(o); }, 0);
+    var rxPend = ORDERS.filter(function(o) {
+        return isRx(o) && rxState(o) !== 'ok' && o.status !== 'cancel' && o.status !== 'done';
+    });
+    var exp = today.filter(function(o) { return o.slot === 'asap'; }).length;
+    var done = today.filter(function(o) { return o.status === 'done'; }).length;
+    var html = ''
+    +'<div class="sum"><div class="v">'+today.length+'</div><div class="l">Заказов сегодня</div></div>'
+    +'<div class="sum"><div class="v">'+sum+' TJS</div><div class="l">Сумма за день</div></div>'
+    +'<div class="sum'+(rxPend.length?' alert': '')+'"><div class="v">'+rxPend.length+'</div><div class="l">Рецепты на проверке</div></div>'
+    +'<div class="sum"><div class="v">'+exp+'</div><div class="l">Экспрессов сегодня</div></div>'
+    +'<div class="sum"><div class="v">'+done+'</div><div class="l">Доставлено сегодня</div></div>';
+    document.getElementById('sums').innerHTML = html;
+}
+
+// ==================== ТАБЫ ====================
+function renderTabs() {
+    var tabs = [['review', '📊 Обзор'], ['all', 'Все заказы'], ['active', 'Активные'],
+                ['today', 'На сегодня'], ['rx', '💊 Рецепты'],
+                ['products', '📦 Товары'], ['users', '👥 Пользователи'],
+                ['couriers', '🛵 Курьеры'], ['log', 'Журнал']];
+    var html = tabs.map(function(t) {
+        var c = CUR_TAB === t[0] ? ' on' : ''; var n = t[1];
+        if (t[0] === 'rx') {
+            var p = ORDERS.filter(function(o) {
+                return isRx(o) && rxState(o) !== 'ok' && o.status !== 'cancel' && o.status !== 'done';
+            }).length;
+            if (p) n += ' (' + p + ')';
+        }
+        return '<div class="tab'+c+'" onclick="CUR_TAB=\''+t[0]+'\';render()">'+n+'</div>';
+    }).join('');
+    document.getElementById('tabs').innerHTML = html;
+}
+
+// ==================== КАРТОЧКА ЗАКАЗА (по номеру!) ====================
+function orderCard(o) {
+    var num = String(o.num || '');
+    var st = o.status || 'new';
+    var badge = ST_NAME[st] ? ('<span class="badge b-'+st+'">'+ST_NAME[st]+'</span>')
+                            : ('<span class="badge b-new">'+esc(st)+'</span>');
+    var its = itemsOf(o).map(function(it) {
+        var hasRx = it && (it.rx || it.rxRequired);
+        return '<div class="it"><span>'+esc(g(it, ['name', 'title'], 'Товар'))
+            +(hasRx ? ' <span style="color:#f6a723;font-weight:700">💊 Rx</span>' : '')
+            +' × '+(+it.qty || 1)+'</span><span>'
+            +((+it.price || 0) * (+it.qty || 1))+' TJS</span></div>';
+    }).join('');
+    var feeTxt = o.fee === 0 ? 'бесплатно' : (o.fee ? o.fee+' TJS' : '—');
+    var slotTxt = g(o, ['slotName', 'slot'], '');
+    var rx = rxState(o);
+    var rxLine = '';
+    if (isRx(o)) {
+        var rn = rx === 'ok' ? '<span style="color:var(--pri)">✔ рецепт подтверждён</span>'
+               : rx === 'no' ? '<span style="color:#e53935">✘ рецепт отклонён</span>'
+               : '⏳ рецепт на проверке';
+        rxLine = '<div class="rxline">Рецепт: '+rn
+            +' <button class="embtn" style="padding:3px 8px;margin-left:6px" onclick="openRx(\''+num+'\')">Фото рецепта</button></div>';
+    }
+    var cs = couriers();
+    var sel = '<select class="sel" onchange="assignCourier(\''+num+'\',this.value)"><option value="">— курьер —</option>'
+    + cs.map(function(c) {
+        return '<option value="'+esc(c.name)+'" '
+            +(o.courier && o.courier.name === c.name ? 'selected' : '')+'>'+esc(c.name)+'</option>';
+    }).join('') + '</select>';
+    // статус меняется прямо в выпадающем списке
+    var selSt = '<select class="sel" onchange="setStatus(\''+num+'\',this.value)" title="Сменить статус">'
+        + Object.keys(ST_NAME).map(function(k) {
+            return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST_NAME[k]+'</option>';
+        }).join('') + '</select>';
+    var btns = '';
+    if (st === 'way' && o.courier && o.courier.phone)
+        btns += '<a class="btn btn-w" style="text-decoration:none" href="tel:'+esc(o.courier.phone)+'">📞 '+esc(o.courier.name)+'</a>';
+    btns += '<button class="btn btn-d" onclick="delOrder(\''+num+'\')">🗑</button>';
+    var courierTxt = o.courier
+        ? (' · 🛵 '+esc(o.courier.name)+(o.courier.phone ? ' '+esc(o.courier.phone) : ''))
+        : '';
+    return '<div class="card'
+        +(isRx(o) && rx !== 'ok' && rx !== 'no' && st !== 'cancel' && st !== 'done' ? ' rxp' : '')+'">'
+    +'<div class="oh"><span class="num">Заказ №'+esc(o.num || '—')+'</span>'+badge
+        +'<span style="flex:1"></span><span class="meta">'+esc(o.date || '')+' '+esc(o.time || '')+'</span></div>'
+    +'<div class="meta">📍 '+esc(addrOf(o))
+        +(phoneOf(o) ? ' · 📞 '+esc(phoneOf(o)) : '')+courierTxt+'</div>'
+    +'<div class="meta">🚚 '+esc(slotTxt || 'слот не указан')+' · доставка: '+feeTxt
+        +(o.eta ? ' · ETA: '+esc(o.eta) : '')+'</div>'
+    +'<div class="items">'+(its || '<div class="meta">товары не распознаны</div>')+'</div>'
+    +rxLine
+    +'<div class="total"><span>Итого</span><span>'+sumOf(o)+' TJS</span></div>'
+    +'<div class="row">'+selSt+sel+btns+'</div>'
+    +'</div>';
+}
+
+// ==================== ФИЛЬТРЫ И СПИСОК ====================
+function filtered() {
+    var os = ORDERS.slice();
+    var q = (document.getElementById('q').value || '').toLowerCase().trim();
+    if (q) os = os.filter(function(o) {
+        var hay = [o.num, addrOf(o), phoneOf(o), (o.date || '')].join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+    });
+    if (CUR_TAB === 'active') os = os.filter(function(o) {
+        return ['new', 'ok', 'assembled', 'way'].indexOf(o.status || 'new') >= 0;
+    });
+    if (CUR_TAB === 'today') os = os.filter(function(o) {
+        return (o.date || '').indexOf(todayStr()) >= 0;
+    });
+    if (CUR_TAB === 'rx') os = os.filter(function(o) {
+        return isRx(o) && rxState(o) !== 'ok' && o.status !== 'cancel' && o.status !== 'done';
+    });
+    return os;
+}
+
+function renderList() {
+    var os = filtered();
+    if (!os.length) {
+        document.getElementById('list').innerHTML =
+            '<div class="empty">Заказов нет'
+            + (CUR_TAB === 'rx' ? ' — все рецепты обработаны ✓' : '') + '</div>';
+        return;
+    }
+    document.getElementById('list').innerHTML = os.map(orderCard).join('');
+}
+
+// ==================== ДЕЙСТВИЯ (по номеру заказа) ====================
+async function setStatus(num, st) {
+    var o = findOrder(num); if (!o) return;
+    o.status = st;
+    if (st === 'done') o.doneAt = fmtDT(new Date());
+    if (st === 'cancel') o.cancelAt = fmtDT(new Date());
+    var ok = await saveOrder(o);
+    if (!ok) return;
+    addLog('Заказ №' + (o.num || '—') + ' → «' + (ST_NAME[st] || st) + '»');
+    render();
+}
+
+async function assignCourier(num, name) {
+    var o = findOrder(num); if (!o) return;
+    var c = couriers().filter(function(x) { return x.name === name; })[0];
+    if (!name) {
+        o.courier = null;
+    } else {
+        o.courier = c || { name: name };
+        if (['new', 'ok', 'assembled'].indexOf(o.status || 'new') >= 0) o.status = 'way';
+    }
+    var ok = await saveOrder(o);
+    if (!ok) return;
+    if (name) addLog('Заказ №' + (o.num || '—') + ' назначен курьеру: ' + name);
+    render();
+}
+
+// ==================== РЕЦЕПТЫ ====================
+function openRx(num) {
+    var o = findOrder(num); if (!o) return;
+    var ph = rxPhotos(o);
+    var html = '<h3>💊 Рецепт · Заказ №'+esc(o.num || '—')+'</h3>'
+    + (ph.length
+        ? ('<div style="display:flex;gap:6px;flex-wrap:wrap">' + ph.map(function(p, i) {
+              return '<img class="phth" src="'+esc(p)+'" onclick="showPhoto('+i+',\''+num+'\')">';
+          }).join('') + '</div><div id="bigph"></div>')
+        : '<div class="meta">Фото рецепта не загружено клиентом</div>');
+    html += '<div class="mrow">'
+        +'<button class="btn btn-p" style="flex:1" onclick="rxDecide(\''+num+'\',\'ok\')">✔ Подтвердить</button>'
+        +'<button class="btn btn-d" style="flex:1" onclick="rxDecide(\''+num+'\',\'no\')">✘ Отклонить</button></div>';
+    document.getElementById('mbox').innerHTML = html;
+    document.getElementById('modal').classList.add('open');
+}
+
+function showPhoto(i, num) {
+    var o = findOrder(num); if (!o) return;
+    var ph = rxPhotos(o);
+    document.getElementById('bigph').innerHTML = '<img src="'+esc(ph[i])+'" style="width:100%">';
+}
+
+async function rxDecide(num, dec) {
+    var o = findOrder(num); if (!o) return;
+    o.rxStatus = dec;
+    if (dec === 'no' && o.status !== 'cancel') o.status = 'cancel';
+    var ok = await saveOrder(o);
+    if (!ok) return;
+    addLog('Заказ №' + (o.num || '—') + ' · рецепт ' + (dec === 'ok' ? 'подтверждён' : 'отклонён'));
+    closeModal(); render();
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open') }
+
+// ==================== ТОВАРЫ ====================
+function renderProducts() {
+    var C = PRODUCTS_COLS;
+    var html = '<div class="card"><b>📦 Товары</b>'
+        +(PRODUCTS_TABLE ? '<span class="meta"> · таблица: '+esc(PRODUCTS_TABLE)+'</span>' : '')
+        +'<div class="pform">'
+        +'<input id="pn" placeholder="Название">'
+        +'<input id="pp" placeholder="Цена TJS" type="number" style="max-width:100px">'
+        +'<input id="ps" placeholder="Остаток" type="number" style="max-width:90px">'
+        +'<button class="btn btn-p" onclick="addProduct()">+ Добавить</button></div>';
+    if (!PRODUCTS_TABLE) {
+        html += '<div class="meta">Таблица товаров не найдена. Проверьте название в Supabase (products / items / drugs…).</div></div>';
+        document.getElementById('list').innerHTML = html;
+        return;
+    }
+    if (!PRODUCTS.length) {
+        html += '<div class="meta">Товаров пока нет — добавьте первый через форму выше.</div></div>';
+        document.getElementById('list').innerHTML = html;
+        return;
+    }
+    html += '<div class="tblwrap"><table class="tbl">'
+        +'<tr><th>Название</th><th>Цена TJS</th><th>Остаток</th><th></th></tr>';
+    PRODUCTS.forEach(function(p) {
+        html += '<tr><td>'+esc(g(p, [C.name], '—'))+'</td>'
+            +'<td>'+esc(g(p, [C.price], '—'))+'</td>'
+            +'<td>'+esc(g(p, [C.stock], '—'))+'</td>'
+            +'<td style="white-space:nowrap">'
+            +'<button class="embtn" onclick="editProduct(\''+esc(p.id)+'\')">✎</button> '
+            +'<button class="embtn" onclick="delProduct(\''+esc(p.id)+'\')">🗑</button></td></tr>';
+    });
+    html += '</table></div></div>';
+    document.getElementById('list').innerHTML = html;
+}
+
+async function addProduct() {
+    if (!SESSION) return;
+    if (!PRODUCTS_TABLE) { toast('Таблица товаров не найдена'); return; }
+    var C = PRODUCTS_COLS;
+    var name = (document.getElementById('pn').value || '').trim();
+    var price = +document.getElementById('pp').value || 0;
+    var stock = +document.getElementById('ps').value || 0;
+    if (!name) { toast('Введите название товара'); return; }
+    var row = {}; row[C.name] = name;
+    if (C.price in (PRODUCTS[0] || {})) row[C.price] = price;
+    if (C.stock in (PRODUCTS[0] || {})) row[C.stock] = stock;
+    var res = await db.from(PRODUCTS_TABLE).insert(row);
+    if (res.error) { toast('Не удалось добавить: ' + res.error.message); return; }
+    addLog('Добавлен товар: ' + name);
+    toast('Товар добавлен 📦');
+    render();
+}
+
+async function editProduct(id) {
+    if (!SESSION) return;
+    var p = PRODUCTS.find(function(x) { return String(x.id) === String(id); });
+    if (!p) return;
+    var C = PRODUCTS_COLS;
+    var name = prompt('Название товара:', g(p, [C.name], ''));
+    if (name === null) return;
+    var price = prompt('Цена (TJS):', g(p, [C.price], ''));
+    if (price === null) return;
+    var stock = prompt('Остаток:', g(p, [C.stock], ''));
+    if (stock === null) return;
+    var row = {}; row[C.name] = name.trim();
+    row[C.price] = +price || 0;
+    row[C.stock] = +stock || 0;
+    var res = await db.from(PRODUCTS_TABLE).update(row).eq('id', id);
+    if (res.error) { toast('Не удалось сохранить: ' + res.error.message); return; }
+    addLog('Товар изменён: ' + name.trim());
+    toast('Сохранено ✔');
+    render();
+}
+
+async function delProduct(id) {
+    if (!SESSION) return;
+    var p = PRODUCTS.find(function(x) { return String(x.id) === String(id); });
+    if (!p) return;
+    if (!confirm('Удалить товар «' + g(p, [PRODUCTS_COLS.name], '') + '» безвозвратно?')) return;
+    var res = await db.from(PRODUCTS_TABLE).delete().eq('id', id);
+    if (res.error) { toast('Не удалось удалить: ' + res.error.message); return; }
+    addLog('Удалён товар: ' + g(p, [PRODUCTS_COLS.name], ''));
+    toast('Товар удалён 🗑');
+    render();
+}
+
+// ==================== ПОЛЬЗОВАТЕЛИ (только просмотр) ====================
+function renderUsers() {
+    var html = '<div class="card"><b>👥 Пользователи</b>'
+        +(USERS_TABLE ? '<span class="meta"> · таблица: '+esc(USERS_TABLE)+' · только просмотр</span>' : '');
+    if (!USERS_TABLE) {
+        html += '<div class="meta" style="margin-top:8px">Таблица пользователей не найдена. '
+            +'Ожидаемые названия: profiles, users, clients. Заведите её в Supabase — и она появится здесь.</div></div>';
+        document.getElementById('list').innerHTML = html;
+        return;
+    }
+    if (!USERS.length) {
+        html += '<div class="meta" style="margin-top:8px">Список пуст. Если пользователей в базе есть — '
+            +'проверьте RLS-политику чтения (SELECT) для этой таблицы.</div></div>';
+        document.getElementById('list').innerHTML = html;
+        return;
+    }
+    html += '<div class="tblwrap"><table class="tbl">'
+        +'<tr><th>Имя</th><th>Телефон</th><th>Email</th><th>Регистрация</th></tr>';
+    USERS.forEach(function(u) {
+        var created = g(u, ['created_at', 'ts', 'registered_at', 'date'], '');
+        var cd = created ? String(created).slice(0, 10) : '—';
+        html += '<tr><td>'+esc(g(u, ['name', 'full_name', 'fio', 'username'], '—'))+'</td>'
+            +'<td>'+esc(g(u, ['phone', 'tel'], '—'))+'</td>'
+            +'<td>'+esc(g(u, ['email', 'mail'], '—'))+'</td>'
+            +'<td>'+esc(cd)+'</td></tr>';
+    });
+    html += '</table></div><div class="meta" style="margin-top:6px">Раздел только для просмотра: '
+        +'личные данные клиентов изменять через панель не нужно — так безопаснее.</div></div>';
+    document.getElementById('list').innerHTML = html;
+}
+
+// ==================== КУРЬЕРЫ (вкладка) ====================
+function renderCouriers() {
+    var cs = couriers();
+    var html = '<div class="card"><b>🛵 Курьеры</b>'
+    + (cs.length ? cs.map(function(c, i) {
+        return '<div class="it" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)">'
+            +'<span>'+esc(c.name)+' <span class="meta">'+esc(c.phone || '')+'</span></span>'
+            +'<button class="embtn" onclick="delCourier('+i+')">✕</button></div>';
+    }).join('') : '<div class="meta" style="margin-top:6px">Курьеров пока нет — добавьте первого</div>')
+    +'<div class="cform"><input id="cn" placeholder="Имя курьера">'
+    +'<input id="cp" placeholder="Телефон">'
+    +'<button class="btn btn-p" onclick="addCourier()">+ Добавить</button></div></div>'
+    +'<div class="card"><div class="meta">Курьер назначается на карточке заказа (список «— курьер —»). '
+    +'При назначении заказ автоматически переходит в статус «У курьера».</div></div>';
+    document.getElementById('list').innerHTML = html;
+}
+
+function addCourier() {
+    var n = (document.getElementById('cn').value || '').trim();
+    var p = (document.getElementById('cp').value || '').trim();
+    if (!n) { toast('Введите имя курьера'); return }
+    var cs = couriers(); cs.push({ name: n, phone: p });
+    saveCouriers(cs);
+    addLog('Добавлен курьер: ' + n);
+    toast('Курьер добавлен 🛵');
+    render();
+}
+
+function delCourier(i) {
+    var cs = couriers();
+    addLog('Удалён курьер: ' + cs[i].name);
+    cs.splice(i, 1); saveCouriers(cs); render();
+}
+
+// ==================== ЖУРНАЛ ====================
+function renderLog() {
+    var l = log();
+    document.getElementById('list').innerHTML = l.length
+        ? l.map(function(e) {
+              return '<div class="alog"><span class="t">'+esc(e.t)+'</span><br>'+esc(e.text)+'</div>';
+          }).join('')
+        : '<div class="empty">Журнал пуст</div>';
+}
+
+// ==================== ЭКСПОРТ CSV ====================
+function exportCsv() {
+    var rows = [['Номер', 'Дата', 'Время', 'Статус', 'Слот', 'Доставка TJS',
+                 'Итого TJS', 'Адрес', 'Телефон', 'Курьер', 'Рецепт']];
+    ORDERS.forEach(function(o) {
+        rows.push([o.num || '', o.date || '', o.time || '',
+            ST_NAME[o.status] || o.status || '', o.slot || '',
+            o.fee === 0 ? 'бесплатно' : (o.fee || ''), sumOf(o),
+            addrOf(o), phoneOf(o), o.courier ? o.courier.name : '',
+            isRx(o) ? rxState(o) : '']);
+    });
+    var csv = '\ufeff' + rows.map(function(r) {
+        return r.map(function(c) {
+            return '"' + String(c).replace(/"/g, '""') + '"';
+        }).join(';');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'orders_' + todayStr().replace(/\./g, '-') + '.csv';
+    a.click();
+}
+
+// ==================== ОБЩИЙ РЕНДЕР И СТАРТ ====================
+var RENDER_QUEUED = false;
+async function render() {
+    if (!SESSION) return;               // без входа данных не грузим
+    if (RENDER_QUEUED) return;          // защита от дребезга: не рендерим параллельно
+    RENDER_QUEUED = true;
+    try {
+        await loadAll();
+        await loadCons();
+        renderSums(); renderTabs();
+        if (CUR_TAB === 'review') return renderReview();
+        if (CUR_TAB === 'products') return renderProducts();
+        if (CUR_TAB === 'users') return renderUsers();
+        if (CUR_TAB === 'couriers') return renderCouriers();
+        if (CUR_TAB === 'log') return renderLog();
+        renderList();
+    } finally {
+        RENDER_QUEUED = false;
+    }
+}
+function boot() {
+    var w = document.getElementById('whoBox');
+    if (SESSION && SESSION.user) {
+        w.textContent = SESSION.user.email;
+        w.style.display = '';
+        document.getElementById('logoutBtn').style.display = '';
+    }
+    render();
+}
+
+// живое обновление: база сама сообщает об изменениях
+db.channel('orders-room')
+  .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, function(payload) {
+      render();
+      var o = (payload.new && payload.new.data) || {};
+      toast('🛎 Новый заказ №' + (o.num || '?') + (o.phone ? ' от ' + o.phone : ''));
+  })
+  .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, function() { render(); })
+  .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'orders' }, function() { render(); })
+  .subscribe();
+
+// страховка, если realtime оборвался: тихий опрос раз в минуту
+setInterval(render, 60000);
+
+// синхронизация журнала и курьеров между окнами
+window.addEventListener('storage', function(e) {
+    if (e.key === COURIER_KEY || e.key === LOG_KEY) render();
+});
+
+// Enter в форме входа
+document.getElementById('li_pass').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+document.getElementById('li_email').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+
+checkAuth();
+</script>
+
+<script>
+// ===== МОДУЛЬ: РАЗДЕЛ «КОНСУЛЬТАЦИИ» (чтение и запись в Supabase) =====
+var CONS = [], CONS_TABLE = null, CONS_BLOCKED = false;
+var CONS_TABLES = ['consults', 'consultations', 'questions', 'pharm_questions', 'asks', 'messages'];
+
+async function loadCons() {
+    CONS = [];
+    if (!CONS_TABLE) {
+        for (var i = 0; i < CONS_TABLES.length; i++) {
+            var t = CONS_TABLES[i];
+            var probe = await db.from(t).select('*').limit(1);
+            if (!probe.error) { CONS_TABLE = t; CONS_BLOCKED = false; break; }
+            if (probe.error && probe.error.code === '42P01') continue;
+            CONS_TABLE = t; CONS_BLOCKED = true; break;
+        }
+    }
+    if (!CONS_TABLE) return;
+    var res = await db.from(CONS_TABLE).select('*').order('id', { ascending: false }).limit(300);
+    if (res.error) { CONS_BLOCKED = true; return; }
+    CONS_BLOCKED = false;
+    CONS = (res.data || []).map(function(r) {
+        var c = Object.assign({}, r);
+        c._text = c.text || c.message || c.question || c.content || '';
+        c._phone = c.phone || c.tel || '';
+        c._reply = c.reply || c.answer || '';
+        c._status = c.status || c.state || 'new';
+        c._ts = c.created_at || c.ts || c.date || '';
+        return c;
+    });
+}
+
+(function(){
+function esc2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// --- Полноэкранный раздел консультаций ---
+window.openCons=function(){
+ if(document.getElementById('consView'))return;
+ const v=document.createElement('div');
+ v.id='consView';
+ v.style.cssText='position:fixed;inset:0;z-index:100;background:#fff;overflow-y:auto;padding:16px;box-sizing:border-box;font-family:inherit';
+ document.body.appendChild(v);
+ renderCons();
+};
+
+window.closeCons=function(){
+ const v=document.getElementById('consView');
+ if(v)v.remove();
+};
+
+function renderCons(){
+ const v=document.getElementById('consView');
+ if(!v)return;
+ const all=CONS;
+ const news=all.filter(function(c){return c._status==='new'});
+ const ans=all.filter(function(c){return c._status==='answered'||c._status==='read'});
+
+ let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
+ +'<h2 style="margin:0">💊 Вопросы фармацевту</h2>'
+ +'<button onclick="closeCons()" style="padding:8px 14px;border:none;border-radius:8px;background:#eee;cursor:pointer">✕ Закрыть</button></div>'
+ +'<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">'
+ +'<div style="background:#f5f7fa;padding:10px 14px;border-radius:10px">Новых: <b>'+news.length+'</b></div>'
+ +'<div style="background:#f5f7fa;padding:10px 14px;border-radius:10px">Отвечено: <b>'+ans.length+'</b></div>'
+ +'<div style="background:#f5f7fa;padding:10px 14px;border-radius:10px">Таблица: <b>'+esc2(CONS_TABLE||'не найдена')+'</b></div></div>';
+
+ if(CONS_TABLE && CONS_BLOCKED){
+  h+='<div style="background:#fff8e1;border:1px solid #f6a723;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px">'
+  +'⚠ Таблица «'+esc2(CONS_TABLE)+'» есть, но не читается — скорее всего, RLS-политики запрещают SELECT. Настройте политики в Supabase.</div>';
+ }
+ if(!CONS_TABLE){
+  h+='<div style="background:#fff8e1;border:1px solid #f6a723;border-radius:10px;padding:10px;font-size:13px;margin-bottom:12px">'
+  +'⚠ Таблица вопросов не найдена среди: '+CONS_TABLES.map(esc2).join(', ')+'. Скажите название — впишу точно.</div>';
+ }
+ if(!all.length && CONS_TABLE && !CONS_BLOCKED){
+  h+='<div style="color:#888">Вопросов пока нет. Они появятся, когда клиент отправит их из приложения.</div>';
+ }
+
+ news.slice().reverse().forEach(function(c){
+  const id=String(c.id);
+  const d=new Date(c._ts||Date.now());
+  h+='<div style="border:1px solid #e0e2e6;border-left:4px solid #7b3fe4;border-radius:10px;padding:12px;margin-bottom:10px">'
+  +'<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><b>Вопрос №'+esc2(id)+'</b>'
+  +'<span style="color:#888">'+d.toLocaleDateString('ru')+' '+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'</span></div>'
+  +'<div style="font-size:14px;margin-bottom:8px">'+esc2(c._text)+'</div>'
+  +(c._phone?'<div style="margin-bottom:8px"><a href="tel:'+esc2(c._phone)+'" style="color:#7b3fe4;font-weight:600;text-decoration:none">📞 '+esc2(c._phone)+'</a> — позвонить клиенту</div>':'')
+  +'<textarea id="cr_'+esc2(id)+'" placeholder="Ответ клиенту…" style="width:100%;box-sizing:border-box;min-height:70px;padding:8px;border:1px solid #e0e2e6;border-radius:8px;font:inherit"></textarea>'
+  +'<div style="margin-top:8px;display:flex;gap:8px">'
+  +'<button onclick="answerCons(\''+esc2(id)+'\')" style="padding:8px 14px;border:none;border-radius:8px;background:#e8f5e9;color:#1b5e20;font-weight:700;cursor:pointer">✔ Отправить ответ</button>'
+  +'<button onclick="declineCons(\''+esc2(id)+'\')" style="padding:8px 14px;border:none;border-radius:8px;background:#ffebee;color:#c62828;cursor:pointer">✘ Не отвечать</button></div></div>';
+ });
+
+ if(ans.length){
+  h+='<div style="font-weight:700;margin:16px 0 8px">Отвеченные</div>';
+  ans.slice().reverse().forEach(function(c){
+   const id=String(c.id);
+   const d=new Date(c._ts||Date.now());
+   h+='<div style="border:1px solid #e0e2e6;border-radius:10px;padding:12px;margin-bottom:8px;opacity:.85">'
+   +'<div style="font-size:13px;margin-bottom:4px"><b>№'+esc2(id)+'</b> · '+d.toLocaleDateString('ru')+' '+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'</div>'
+   +'<div style="font-size:13px;color:#555">'+esc2(c._text)+'</div>'
+   +'<div style="background:#f4f8ff;border-radius:8px;padding:8px;margin-top:6px;font-size:13px"><b>Ответ:</b> '+esc2(c._reply||'—')+'</div>'
+   +'<div style="margin-top:6px"><button onclick="reopenCons(\''+esc2(id)+'\')" style="padding:5px 10px;border:none;border-radius:6px;background:#eef1f4;font-size:11px;cursor:pointer">↩ Вернуть в новые</button></div></div>';
+  });
+ }
+ v.innerHTML=h;
+ updBadge();
+}
+window.renderCons=renderCons;
+
+window.answerCons=async function(id){
+ const c=CONS.find(function(x){return String(x.id)===String(id)});
+ if(!c)return;
+ const el=document.getElementById('cr_'+id);
+ const t=(el&&el.value||'').trim();
+ if(!t){alert('Сначала напишите ответ');return}
+ // пишем ответ в базу: и в русскую, и в английскую колонку, какая есть
+ var upd={};
+ (['reply','answer'].forEach(function(k){upd[k]=t}));
+ upd.status='answered';
+ var res=await db.from(CONS_TABLE).update(upd).eq('id', c.id);
+ if(res.error){alert('Ошибка сохранения: '+res.error.message);return}
+ c._reply=t; c._status='answered';
+ updBadge(); renderCons();
+ alert('Ответ отправлен');
+};
+
+window.declineCons=async function(id){
+ if(!confirm('Точно не отвечать на этот вопрос?'))return;
+ var res=await db.from(CONS_TABLE).update({status:'read'}).eq('id', id);
+ if(res.error){alert('Ошибка: '+res.error.message);return}
+ const c=CONS.find(function(x){return String(x.id)===String(id)});
+ if(c)c._status='read';
+ updBadge(); renderCons();
+};
+
+window.reopenCons=async function(id){
+ var res=await db.from(CONS_TABLE).update({status:'new'}).eq('id', id);
+ if(res.error){alert('Ошибка: '+res.error.message);return}
+ const c=CONS.find(function(x){return String(x.id)===String(id)});
+ if(c)c._status='new';
+ renderCons();
+};
+
+function updBadge(){
+ const n=CONS.filter(function(c){return c._status==='new'}).length;
+ const el=document.getElementById('consAdminBadge');
+ if(el){el.style.display=n?'inline-block':'none';el.textContent=n}
+}
+window.updBadge=updBadge;
+
+// --- Плавающая кнопка «Вопросы» с красным счётчиком ---
+if(!document.getElementById('consAdminBtn')){
+ const b=document.createElement('button');
+ b.id='consAdminBtn';
+ b.innerHTML='💊 Вопросы <span id="consAdminBadge" style="display:none;background:#e53935;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;line-height:18px;font-weight:700;margin-left:4px"></span>';
+ b.style.cssText='position:fixed;bottom:60px;right:16px;z-index:90;padding:10px 16px;border:none;border-radius:24px;background:#7b3fe4;color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer';
+ b.onclick=function(){openCons()};
+ document.body.appendChild(b);
+}
+})();
+</script>
+</body>
+</html>
