@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /admin-panel.html
+Sitemap: https://mehrob090994-rgb.github.io/apteka-app/sitemap.xml
