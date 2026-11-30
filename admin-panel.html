@@ -293,8 +293,16 @@ async function loadAll() {
     }
     await loadProducts();
     await loadUsers();
+    if (window.isAuthed && isAuthed()) S.orders = myOrders();
 }
-
+// заказы только текущего клиента (по подтверждённому номеру)
+function myOrders() {
+    var me = S.profile && S.profile.phone;
+    if (!me) return [];                      // не вошёл — истории нет
+    return ORDERS.filter(function(o) {
+        return o && o.phone === me;
+    });
+}
 // ---------- Товары: автопоиск таблицы и колонок ----------
 async function loadProducts() {
     PRODUCTS = []; PRODUCTS_TABLE = null;
