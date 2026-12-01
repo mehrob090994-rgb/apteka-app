@@ -1230,7 +1230,7 @@
             return S.orders.filter(Boolean).find(o=>!o.cancelled && Math.min(o.status || 0, STAGES.length-1) < STAGES.length-1) || null;
         }
         function orderCardHtml(o) {
-            if (!o)return '';₽
+            if (!o)return '';
             const [stName,
                 stColor] = statusInfo(o);
             return '<div class="ordcard">'
@@ -1527,7 +1527,7 @@
                     'Каталог'],
                 ['cart',
                     '🛒',
-                    'Корзина'],,['profile',
+                    'Корзина'],['profile',
                     '👤',
                     'Профиль']];
             document.getElementById('nav').innerHTML = items.map(it =>
@@ -1649,7 +1649,7 @@
                 +'<div class="cimg" style="background:'+grad(p.cat)+'">'+p.em+'</div>'
                 +'<div style="flex:1"><div style="font-size:13px;font-weight:600;line-height:1.3">'+p.name+'</div>'
                 +(p.subst !== '—'?'<div style="font-size:11px;color:#888">'+p.subst+'</div>': '')
-                +'<div class="qty"><button onclick="chgQty('+c.id+',-1)">−</button><b>'+c.qty+'</b><button onclick="chgQty('+c.id+',1)">+</button><span style="margin-left:auto;font-weight:800">'+fmt(p.price*c.qty)+' ₽</span></div></div></div>'
+                +'<div class="qty"><button onclick="chgQty('+c.id+',-1)">−</button><b>'+c.qty+'</b><button onclick="chgQty('+c.id+',1)">+</button><span style="margin-left:auto;font-weight:800">'+fmt(p.price*c.qty)+' TJS</span></div></div></div>'
             }).join('')
             +'<div class="delivcard" style="margin-top:12px"><div class="t">🕐 На какое время заказать</div>'
             +'<div class="sgroup">СЕГОДНЯ</div>'
@@ -1680,10 +1680,10 @@
             +'</div>'
             +'<div class="notifrow"><span>🔔 Уведомления о статусе заказа</span><input type="checkbox" '+(window._notif !== false?'checked': '')+' onchange="window._notif=this.checked"></div>'
             +'<div class="sumbar">'
-            +'<div class="line"><span>Товары</span><span>'+fmt(subtotal)+' ₽</span></div>'
+            +'<div class="line"><span>Товары</span><span>'+fmt(subtotal)+' TJS</span></div>'
             +'<div class="line"><span>Доставка ('+slotName(slot)+')</span><span>'+feeText(fee)+'</span></div>'
             +'<div class="line"><span>Способ оплаты</span><span>'+(pay === 'card'?'Картой': 'Наличными')+'</span></div>'
-            +'<div class="total"><span>Итого</span><span>'+fmt(total)+' ₽ (вкл. доставку — '+feeText(fee)+')</span></div>'
+            +'<div class="total"><span>Итого</span><span>'+fmt(total)+' TJS (вкл. доставку — '+feeText(fee)+')</span></div>'
             +(fee > 0
                 ?(subtotal < FREE_DELIVERY_SUM
                     ?'<div class="freebn" style="background:#fff8e1;color:#8d6e00">🚚 Добавьте товаров на '+fmt(FREE_DELIVERY_SUM-subtotal)+' TJS — и доставка сегодня станет бесплатной</div>': '<div class="freebn">🎉 Доставка сегодня — бесплатно!</div>'): (slot === 't10' || slot === 't16'
@@ -1783,6 +1783,7 @@ async function checkout() {
     const comment = commentEl ? commentEl.value.trim() : '';
 
     const num = await nextOrderNum();
+    window._lastOrderNum = num;
     const newOrder = {
         num,                                              // ← НОВОЕ: номер для базы и админки
         date: new Date().toLocaleDateString('ru-RU'), time: timeNow(),
@@ -1885,8 +1886,8 @@ async function checkout() {
             +'<b>Адрес:</b> '+(o.addr || 'адрес не указан')+(o.entrance?' (подъезд '+o.entrance+(o.floor?', этаж '+o.floor: '')+')': '')
             +(o.comment?'<br><b>Комментарий:</b> '+o.comment: '')+'</div>'
             +'<div class="card" style="padding:14px;font-size:13px;color:#555">'
-            +(o.items || []).map(i => (i.name || '')+' × '+(i.qty || 1)+' — '+fmt(i.price*i.qty)+' ₽').join('<br>')
-            +'<div style="border-top:1px solid #f2f4f8;margin-top:8px;padding-top:8px;font-weight:800;font-size:15px;color:#1a1a1a">Итого: '+fmt(o.total)+' ₽ (доставка '+feeText(o.fee)+')</div></div>'
+            +(o.items || []).map(i => (i.name || '')+' × '+(i.qty || 1)+' — '+fmt(i.price*i.qty)+' TJS').join('<br>')
+            +'<div style="border-top:1px solid #f2f4f8;margin-top:8px;padding-top:8px;font-weight:800;font-size:15px;color:#1a1a1a">Итого: '+fmt(o.total)+' TJS (доставка '+feeText(o.fee)+')</div></div>'
             +(o.cancelled?'': (idx >= STAGES.length-1?ratingHtml(0): ''))
             +(!o.cancelled && idx < STAGES.length-1?'<button class="dangerbtn" onclick="askCancel(0)">Отменить заказ</button><div style="font-size:11px;color:#8a8f98;text-align:center;margin-top:6px">Можно отменить до момента доставки</div>': '');
         }
@@ -1972,12 +1973,12 @@ async function checkout() {
                 const [stName,
                     stColor] = statusInfo(o);
                 const idx = o.cancelled?Math.min(o.status || 0, STAGES.length-1): Math.min(o.status || 0, STAGES.length-1);
-                const items = (o.items || []).map(it => ((it && it.name) || '')+' × '+((it && it.qty) || 1)+' — '+fmt(((it && it.price) || 0)*((it && it.qty) || 1))+' ₽').join('<br>') || 'Нет данных';
+                const items = (o.items || []).map(it => ((it && it.name) || '')+' × '+((it && it.qty) || 1)+' — '+fmt(((it && it.price) || 0)*((it && it.qty) || 1))+' TJS').join('<br>') || 'Нет данных';
                 const addr = [o.addr,
                     o.entrance?('подъезд '+o.entrance): '',
                     o.floor?('этаж '+o.floor): ''].filter(Boolean).join(', ') || 'адрес не указан';
                 return '<div class="card" style="padding:14px;margin-bottom:10px">'
-                +'<div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>Заказ от '+o.date+(o.time?' '+o.time: '')+'</span><span>'+fmt(o.total || 0)+' ₽</span></div>'
+                +'<div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>Заказ от '+o.date+(o.time?' '+o.time: '')+'</span><span>'+fmt(o.total || 0)+' TJS</span></div>'
                 +'<div style="margin:8px 0"><span class="stbadge" style="background:'+stColor+'22;color:'+stColor+'">'+stName+'</span>'
                 +'<span style="font-size:12px;color:#8a8f98;margin-left:8px">· '+(o.pay === 'card'?'💳 Картой': '💵 Наличными')+'</span></div>'
                 +(o.cancelled?'<div style="font-size:12px;color:#e53935;font-weight:600;margin:6px 0">Заказ отменён '+(o.cancelDate?'('+o.cancelDate+')': '')+'</div>': '')
@@ -2108,34 +2109,39 @@ async function checkout() {
             const p = byId(picks[Math.floor(Math.random()*picks.length)]);
             closeSheet(); toast('Распознано: '+p.name.split(' ')[0]+' ✓'); curProd = p.id; show('product');
         }
-        <!-- ===== АВТОРИЗАЦИЯ (настоящая SMS через Firebase) ===== -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    </script>
+
+<!-- ===== АВТОРИЗАЦИЯ (SMS через Supabase Edge Functions) ===== -->
 <script>
-// ==== ВПИШИТЕ СВОИ 6 ЗНАЧЕНИЙ (консоль Firebase → Project settings → Your apps) ====
-const firebaseConfig = {
-  apiKey: "ВСТАВЬТЕ_API_KEY",
-  authDomain: "ВСТАВЬТЕ_имя.firebaseapp.com",
-  projectId: "ВСТАВЬТЕ_имя",
-  storageBucket: "ВСТАВЬТЕ_имя.appspot.com",
-  messagingSenderId: "ВСТАВЬТЕ_ID",
-  appId: "ВСТАВЬТЕ_APP_ID"
-};
-firebase.initializeApp(firebaseConfig);
-const fbAuth = firebase.auth();
+// ==== АВТОРИЗАЦИЯ ПО SMS ЧЕРЕЗ SUPABASE EDGE FUNCTIONS (TextBee) ====
+const SB_URL = 'https://ulmcahkwgftaoszyeubx.supabase.co';
+const SB_KEY = 'sb_publishable_o4ZnXdnm4t-Q8umi3WlAsQ_ZZ53AndX';
 const AUTH_KEY = 'vita_phone_auth';
-let fbConfirm = null, authPhone = '', authStep = 'phone';
+let authPhone = '', authStep = 'phone';
+
+// Вызов облачной функции
+async function sbFn(name, body) {
+    try {
+        const r = await fetch(SB_URL + '/functions/v1/' + name, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + SB_KEY,
+                'apikey': SB_KEY
+            },
+            body: JSON.stringify(body)
+        });
+        let data = {};
+        try { data = await r.json(); } catch (e) {}
+        return { ok: r.ok, data: data };
+    } catch (e) {
+        return { ok: false, data: { error: 'Нет связи с сервером' } };
+    }
+}
 
 function isAuthed() {
     try { return !!localStorage.getItem(AUTH_KEY); } catch (e) { return false; }
 }
-
-// Контейнер для невидимой капчи Firebase
-(function() {
-    const d = document.createElement('div');
-    d.id = 'recaptcha-container';
-    document.body.appendChild(d);
-})();
 
 // Защита от старых демо-данных: общий номер и имя по умолчанию стираем
 (function() {
@@ -2152,7 +2158,7 @@ function isAuthed() {
 function authOverlay() {
     const o = document.createElement('div');
     o.id = 'authOverlay';
-    o.style.cssText = 'position:fixed;inset:0;background:linear-gradient(160deg,#2b7de9,#1f6fe0);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px';
+    o.style.cssText = 'position:fixed;inset:0;background:linear-gradient(160deg,#2b7de9,#1f6fe0);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
     o.innerHTML = '<div class="card" style="max-width:400px;width:100%;padding:28px 22px;text-align:center;border-radius:22px">'
         + '<div style="font-size:54px">💊</div>'
         + '<h2 style="font-size:20px;font-weight:800;margin:10px 0 4px">Аптека</h2>'
@@ -2167,7 +2173,7 @@ function authRender() {
     if (!b) return;
     if (authStep === 'phone') {
         b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 16px">Введите номер телефона — отправим код подтверждения по SMS</p>'
-            + '<div class="field"><select id="auth_cc" onchange="authRender()" style="width:100%;padding:12px;border:1.4px solid #e2e6ec;border-radius:12px;font-size:14px;background:#fff;margin-bottom:8px">'
+            + '<div class="field"><select id="auth_cc" onchange="authRender()" style="width:100%;padding:12px;border:1.4px solid #e2e6ec;border-radius:12px;font-size:14px">'
             + '<option value="992">🇹🇯 +992 (Таджикистан)</option>'
             + '<option value="7">🇷🇺 +7 (Россия)</option>'
             + '</select><input id="auth_phone" type="tel" inputmode="tel" placeholder="Номер без кода страны" style="text-align:center;font-size:16px" onkeydown="if(event.key===\'Enter\')authSend()"></div>'
@@ -2176,24 +2182,24 @@ function authRender() {
         setTimeout(() => { const el = document.getElementById('auth_phone'); if (el) el.focus(); }, 100);
     } else if (authStep === 'code') {
         b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 12px">Код отправлен на <b>' + authPhone + '</b></p>'
-            + '<div class="field"><input id="auth_code" inputmode="numeric" maxlength="6" placeholder="••••••" style="text-align:center;font-size:22px;letter-spacing:.4em" oninput="if(this.value.length>=6)authVerify()" onkeydown="if(event.key===\'Enter\')authVerify()"></div>'
+            + '<div class="field"><input id="auth_code" inputmode="numeric" maxlength="6" placeholder="••••••" style="text-align:center;font-size:22px;letter-spacing:8px" onkeydown="if(event.key===\'Enter\')authVerify()"></div>'
             + '<button class="okbtn" onclick="authVerify()">Войти</button>'
-            + '<button style="border:none;background:none;color:var(--pri);font-size:13px;font-weight:600;margin-top:10px;cursor:pointer" onclick="authStep=\'phone\';authRender()">Изменить номер</button>'
+            + '<button style="border:none;background:none;color:var(--pri);font-size:13px;font-weight:600;margin-top:10px;cursor:pointer" onclick="authStep=\'phone\';authRender()">← Изменить номер</button>'
             + '<div id="auth_timer" style="font-size:11px;color:#8a8f98;margin-top:12px"></div>';
         setTimeout(() => { const el = document.getElementById('auth_code'); if (el) el.focus(); }, 100);
         authTimer();
     } else {
         b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 12px">Номер подтверждён по SMS — заполните профиль</p>'
             + '<div class="field" style="text-align:left"><label>Ваше имя</label><input id="auth_name" placeholder="Имя и фамилия"></div>'
-            + '<div class="field" style="text-align:left"><label>Возраст (от 16 лет)</label><input id="auth_age" type="number" inputmode="numeric" min="16" max="120" placeholder="Например, 25"></div>'
+            + '<div class="field" style="text-align:left"><label>Возраст (от 16 лет)</label><input id="auth_age" type="number" inputmode="numeric" min="16" max="120" placeholder="Возраст"></div>'
             + '<button class="okbtn" onclick="authFinish()">Завершить регистрацию</button>'
             + '<div style="font-size:11px;color:#8a8f98;margin-top:12px">Данные сохранятся в вашем профиле</div>';
         setTimeout(() => { const el = document.getElementById('auth_name'); if (el) el.focus(); }, 100);
     }
 }
 
-// Реальная отправка SMS
-function authSend() {
+// Отправка кода по SMS через send-sms-code
+async function authSend() {
     const cc = document.getElementById('auth_cc') ? document.getElementById('auth_cc').value : '992';
     let raw = (document.getElementById('auth_phone') ? document.getElementById('auth_phone').value : '').replace(/\D/g, '');
     if (cc === '992') {
@@ -2205,35 +2211,26 @@ function authSend() {
         if (raw.length !== 10) { toast('Введите 10 цифр номера после +7 📞'); return; }
         authPhone = '+7' + raw;
     }
-    try {
-        if (!window.recaptchaVerifier) {
-            window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
-        }
-    } catch (e) { toast('Ошибка проверки: обновите страницу'); return; }
-    fbAuth.signInWithPhoneNumber(authPhone, window.recaptchaVerifier)
-        .then(r => {
-            fbConfirm = r;
-            authStep = 'code';
-            authRender();
-            toast('Код отправлен по SMS 📱');
-        })
-        .catch(e => {
-            toast('SMS не отправлен: ' + (e.code || e.message));
-            try { window.recaptchaVerifier.clear(); } catch (x) {}
-            window.recaptchaVerifier = null;
-        });
+    toast('Отправляем код...');
+    const res = await sbFn('send-sms-code', { phone: authPhone });
+    if (res.ok) {
+        authStep = 'code';
+        authRender();
+        toast('Код отправлен по SMS 📱');
+    } else {
+        toast('SMS не отправлен: ' + (res.data.error || 'ошибка сервера'));
+    }
 }
 
-// Проверка настоящего кода. Реальный номер ВСЕГДА перезаписывает профиль —
+// Проверка кода через verify-sms-code. Реальный номер ВСЕГДА перезаписывает профиль —
 // это убирает общий демо-номер, из-за которого все видели чужие заказы
-function authVerify() {
+async function authVerify() {
     const v = (document.getElementById('auth_code') ? document.getElementById('auth_code').value : '').trim();
-    if (!fbConfirm) { toast('Сначала запросите код'); return; }
     if (v.length < 6) { toast('Введите код из SMS'); return; }
-    fbConfirm.confirm(v).then(res => {
-        const u = res.user;
-        try { localStorage.setItem(AUTH_KEY, u.phoneNumber); } catch (e) {}
-        S.profile.phone = u.phoneNumber;
+    const res = await sbFn('verify-sms-code', { phone: authPhone, code: v });
+    if (res.ok) {
+        try { localStorage.setItem(AUTH_KEY, authPhone); } catch (e) {}
+        S.profile.phone = authPhone;
         save();
         if (S.profile.name) {
             const o = document.getElementById('authOverlay'); if (o) o.remove();
@@ -2243,7 +2240,9 @@ function authVerify() {
             authStep = 'info';
             authRender();
         }
-    }).catch(() => toast('Неверный код 🤷'));
+    } else {
+        toast(res.data.error || 'Неверный код 🤷');
+    }
 }
 
 // Завершение регистрации
@@ -2254,11 +2253,10 @@ function authFinish() {
     const age = ageEl ? parseInt(ageEl.value, 10) : 0;
     if (!nm) { toast('Введите имя ✏️'); if (nmEl) nmEl.focus(); return; }
     if (!age || age < 16 || age > 120) { toast('Регистрация доступна с 16 лет 📞'); if (ageEl) ageEl.focus(); return; }
-    const u = fbAuth.currentUser;
-    if (!u) { toast('Ошибка входа, начните заново'); return; }
+    if (!authPhone) { toast('Ошибка входа, начните заново'); return; }
     S.profile.name = nm;
-    S.profile.phone = u.phoneNumber;
-    try { localStorage.setItem(AUTH_KEY, u.phoneNumber); } catch (e) {}
+    S.profile.phone = authPhone;
+    try { localStorage.setItem(AUTH_KEY, authPhone); } catch (e) {}
     save();
     const o = document.getElementById('authOverlay');
     if (o) o.remove();
@@ -2290,29 +2288,13 @@ function authTimer() {
 }
 
 function authLogout() {
-    try { fbAuth.signOut(); } catch (e) {}
     try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
     location.reload();
 }
-
-// Автовход, если этот браузер уже подтверждал номер по SMS
-fbAuth.onAuthStateChanged(u => {
-    if (u) {
-        try { localStorage.setItem(AUTH_KEY, u.phoneNumber); } catch (e) {}
-        if (S && S.profile) {
-            if (S.profile.phone !== u.phoneNumber) { S.profile.phone = u.phoneNumber; save(); }
-            const ov = document.getElementById('authOverlay');
-            if (ov) {
-                if (S.profile.name) { ov.remove(); rerender(); }
-                else if (authStep !== 'code') { authStep = 'info'; authRender(); }
-            }
-        }
-    }
-});
-
+</script>
 
 <script>
-<!-- ===== КОНЕЦ АВТОРИЗАЦИИ ==
+// ===== КОНЕЦ АВТОРИЗАЦИИ =====
    
         // ===== МОДУЛЬ: ЗАКАЗ С РЕЦЕПТУРНЫМ ПРЕПАРАТОМ =====
         (function() {
@@ -2803,7 +2785,7 @@ fbAuth.onAuthStateChanged(u => {
             const el = document.getElementById(id);
             if (el) el.classList.remove('err');
         });
-        pendingNum = +S.nextOrderNum || 1001;
+        pendingNum = window._lastOrderNum || (+S.nextOrderNum || 1001);
         try {
             await _co4()
         } finally {
@@ -3092,7 +3074,7 @@ fbAuth.onAuthStateChanged(u => {
         };
     }
     const _coGuard = window.checkout;
-    window.checkout = function() {
+    window.checkout = async function() {
         if ((window._slot === 's10' || window._slot === 's16') && !slotAvailable(window._slot)) {
             toast('Это окно уже закрыто — приём на сегодня до 17:00, выберите другое время 🕐');
             window._slot = 'pick';
@@ -3100,7 +3082,7 @@ fbAuth.onAuthStateChanged(u => {
             if (typeof openSlotSheet === 'function') openSlotSheet();
             return;
         }
-        if (_coGuard) _coGuard();
+        if (_coGuard) await _coGuard();
     };
 })();
 
@@ -3193,41 +3175,32 @@ fbAuth.onAuthStateChanged(u => {
 (function() {
 
     // ---------- 1. ОТПРАВКА ЗАКАЗА В БАЗУ ----------
+    // Базовая checkout() сама нумерует (db.rpc) и вставляет заказ в базу.
+    // Здесь: функция syncOrder (обновление существующего заказа в базе) и
+    // страховка — если базовая отправка сорвалась из-за сети, дособираем.
+    window.syncOrder = async function(o) {
+        if (!o || !o.num) return;
+        try {
+            const r = await db.from('orders').update({ status: String(o.status), data: o }).eq('num', o.num);
+            if (r.error) throw r.error;
+        } catch(e) { console.warn('syncOrder:', e.message || e); }
+    };
     const _coSync = checkout;
     checkout = async function() {
-        // если заказ заведомо не пройдёт внутренние проверки — не тратим запрос к базе,
-        // просто отдаём управление цепочке (она сама покажет, что исправить)
-        const probs = window.addrProblems ? addrProblems() : [];
-        if (probs.length) return _coSync();
-        if (!window._slot || window._slot === 'pick') return _coSync();
-
-        // рецепт: без фото внутренняя проверка тоже не пропустит
-        const sel = (S.cart || []).filter(c => c && c.on !== false && byId(c.id));
-        const rxNeed = sel.filter(c => isRx(c.id));
-        if (rxNeed.length && (!S.rxDraft || !S.rxDraft.photos.length)) return _coSync();
-
-        // берём номер из базы, чтобы у админки и клиента номера совпадали
-        try {
-            const r = await db.from('orders').select('num').order('num', { ascending: false }).limit(1);
-            const mx = (r.data && r.data[0] && r.data[0].num) || 1000;
-            S.nextOrderNum = mx + 1;
-            save();
-        } catch(e) {
-            // база недоступна — номер возьмётся локальный, заказ всё равно создастся
-        }
-
         const had = (S.cart || []).length;
         await _coSync();
         if (!had || (S.cart || []).length) return;
-
         const o = (S.orders || [])[0];
         if (!o || !o.num) return;
         try {
-            const res = await db.from('orders').insert({ num: o.num, status: String(o.status), data: o });
-            if (res.error) throw res.error;
+            const chk = await db.from('orders').select('num').eq('num', o.num).limit(1);
+            if (chk.error || !chk.data || !chk.data.length) {
+                const res = await db.from('orders').insert({ num: o.num, status: String(o.status), data: o });
+                if (res.error) throw res.error;
+                toast('Заказ сохранён локально — уйдёт в аптеку, когда появится сеть');
+            }
         } catch(e) {
             console.error(e);
-            toast('Заказ сохранён локально — уйдёт в аптеку, когда появится сеть');
         }
     };
 
@@ -3402,7 +3375,12 @@ fbAuth.onAuthStateChanged(u => {
   });
 
   const _save2 = save;
-  save = function(){ _save2(); upsertProfile(); };
+  var profT = null;
+  save = function(){
+    _save2();
+    clearTimeout(profT);
+    profT = setTimeout(upsertProfile, 3000);
+  };
 })();
 </script>
 <script>

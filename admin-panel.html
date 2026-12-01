@@ -196,7 +196,7 @@
     <div id="authOverlay">
         <div class="abx">
             <h2>💊 Вход в админ-панель</h2>
-            <div class="sub">Доступ только для администраторов</div>
+            <div class="sub">Доступ только для администра</div>
             <input id="li_email" type="email" placeholder="Email" autocomplete="username">
             <input id="li_pass" type="password" placeholder="Пароль" autocomplete="current-password">
             <div id="li_err"></div>
@@ -273,7 +273,8 @@ async function loadAll() {
         if (res.error) throw res.error;
         ORDERS = (res.data || []).map(function(r) {
             var o = r.data || {};
-            o.status = statusToAdmin(o.status);   // число из клиента → имя статуса
+            o.status = statusToAdmin(o.status);   // число из клиента → имя статуса                                                        
+
             if (o.cancelled) o.status = 'cancel';
             o._dbId = r.id;                       // служебное поле: id строки в базе
             return o;
