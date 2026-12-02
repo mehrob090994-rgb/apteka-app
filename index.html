@@ -2139,6 +2139,17 @@ async function sbFn(name, body) {
     }
 }
 
+// Запись/обновление пользователя в общей таблице profiles (список зарегистрированных номеров)
+async function upsertProfile(p) {
+    try {
+        const r = await db.from('profiles').upsert({
+            phone: p.phone || '', name: p.name || '', city: p.city || '',
+            address: p.address || '', entrance: p.entrance || '', floor: p.floor || ''
+        }, { onConflict: 'phone' });
+        if (r.error) throw r.error;
+    } catch (e) { console.warn('profiles:', e.message || e); }
+}
+
 function isAuthed() {
     try { return !!localStorage.getItem(AUTH_KEY); } catch (e) { return false; }
 }
@@ -2232,6 +2243,7 @@ async function authVerify() {
         try { localStorage.setItem(AUTH_KEY, authPhone); } catch (e) {}
         S.profile.phone = authPhone;
         save();
+        upsertProfile(S.profile);
         // подтягиваем профиль и корзину этого номера с других устройств
         if (window.cloudPull) { try { await window.cloudPull(); } catch (e) {} }
         if (S.profile.name) {
@@ -2260,6 +2272,7 @@ function authFinish() {
     S.profile.phone = authPhone;
     try { localStorage.setItem(AUTH_KEY, authPhone); } catch (e) {}
     save();
+    upsertProfile(S.profile);
     if (window.cloudPush) { try { window.cloudPush(); } catch (e) {} }
     const o = document.getElementById('authOverlay');
     if (o) o.remove();
@@ -3356,7 +3369,26 @@ function authLogout() {
 // ---------- СТАРТ ----------
 currentTab = 'home'; render('home');
 if (!isAuthed())authOverlay();
-else if (window.cloudPull) { window.cloudPull().then(function(){ rerender(); }); }
+else (async function(){
+    // Возвращающийся пользователь: вход без SMS, если сессия сохранена на устройстве
+    try {
+        if (!S.profile.phone) S.profile.phone = localStorage.getItem(AUTH_KEY) || '';
+    } catch (e) {}
+    // Дополняем профиль данными из общей базы profiles (имя, адрес — с любого устройства)
+    try {
+        var r = await db.from('profiles').select('name,city,address,entrance,floor').eq('phone', S.profile.phone).maybeSingle();
+        if (r && r.data) {
+            if (!S.profile.name && r.data.name) S.profile.name = r.data.name;
+            ['city','address','entrance','floor'].forEach(function(k){
+                if (!S.profile[k] && r.data[k]) S.profile[k] = r.data[k];
+            });
+            save();
+        }
+    } catch (e) {}
+    if (window.upsertProfile) upsertProfile(S.profile);
+    if (window.cloudPull) { try { await window.cloudPull(); } catch (e) {} }
+    rerender();
+})();
 if (location.hash === '#admin')openAdminCode();
 
 </script>
