@@ -2232,6 +2232,8 @@ async function authVerify() {
         try { localStorage.setItem(AUTH_KEY, authPhone); } catch (e) {}
         S.profile.phone = authPhone;
         save();
+        // подтягиваем профиль и корзину этого номера с других устройств
+        if (window.cloudPull) { try { await window.cloudPull(); } catch (e) {} }
         if (S.profile.name) {
             const o = document.getElementById('authOverlay'); if (o) o.remove();
             toast('С возвращением, ' + S.profile.name + '! 🎉');
@@ -2258,6 +2260,7 @@ function authFinish() {
     S.profile.phone = authPhone;
     try { localStorage.setItem(AUTH_KEY, authPhone); } catch (e) {}
     save();
+    if (window.cloudPush) { try { window.cloudPush(); } catch (e) {} }
     const o = document.getElementById('authOverlay');
     if (o) o.remove();
     toast('Добро пожаловать, ' + nm + '! 🎉');
@@ -3269,124 +3272,91 @@ function authLogout() {
 })();
 </script>
 <script>
-// ===== ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ: профиль, заказы, избранное, уведомления =====
+// ===== ОБЛАЧНОЕ ХРАНИЛИЩЕ ПО ТЕЛЕФОНУ: профиль, корзина, избранное, уведомления =====
+// Ключ — номер телефона (тот же, что в SMS-авторизации), а не Supabase-сессия.
+// Один аккаунт = одна корзина и один профиль на всех устройствах.
+// Заказы в общую базу отправляет checkout(), трекинг статусов — модуль выше.
 (function(){
-  var PUSH_DELAY = 3000, pushT = null, syncing = false, uid = null;
+  var PUSH_DELAY = 2500, pushT = null, syncing = false;
+
+  function myPhone(){
+    try {
+      return (S && S.profile && S.profile.phone) || localStorage.getItem(AUTH_KEY) || '';
+    } catch(e){ return (S && S.profile && S.profile.phone) || ''; }
+  }
 
   function schedulePush(){ clearTimeout(pushT); pushT = setTimeout(pushAll, PUSH_DELAY); }
 
-  function orderKey(o){ return (o.date||'')+'|'+(o.time||'')+'|'+(o.total||0)+'|'+(o.phone||''); }
   function notifKey(n){ return (n.date||'')+'|'+(n.time||'')+'|'+(n.text||''); }
 
   function snapshot(){
-    return { profile: S.profile, fav: S.fav, orders: S.orders, notifs: S.notifs, savedAt: Date.now() };
+    return { profile: S.profile, cart: S.cart, fav: S.fav, notifs: S.notifs, savedAt: Date.now() };
   }
 
   function apply(cloud){
     if(!cloud)return;
-    var seen = {}; (S.orders||[]).forEach(function(o){ seen[orderKey(o)] = 1; });
-    (cloud.orders||[]).forEach(function(o){ if(o && !seen[orderKey(o)])S.orders.push(o); });
-    (cloud.fav||[]).forEach(function(f){ if(S.fav.indexOf(f) < 0)S.fav.push(f); });
+    // Корзина: если здесь пусто — забираем облачную (вход с нового устройства)
+    if(Array.isArray(cloud.cart) && cloud.cart.length && !(S.cart||[]).length){
+      S.cart = cloud.cart.filter(Boolean)
+        .filter(function(c){ return typeof c.id === 'number' && DB.find(function(p){ return p.id === c.id; }); })
+        .map(function(c){ return { id: c.id, qty: Math.max(1, (+c.qty || 1)), on: c.on !== false }; });
+      if (typeof updateBadge === 'function') updateBadge();
+      if (currentTab === 'cart') rerender();
+    }
+    // Избранное: объединяем без повторов
+    (cloud.fav||[]).forEach(function(f){
+      if(typeof f === 'number' && DB.find(function(p){ return p.id === f; }) && S.fav.indexOf(f) < 0)S.fav.push(f);
+    });
+    // Уведомления: объединяем без повторов
     var nseen = {}; S.notifs.forEach(function(n){ nseen[notifKey(n)] = 1; });
     (cloud.notifs||[]).forEach(function(n){ if(n && !nseen[notifKey(n)])S.notifs.push(n); });
-    if(cloud.profile && (cloud.profile.name || cloud.profile.phone)){
-      S.profile = Object.assign(S.profile, cloud.profile);
+    // Профиль: облачные непустые поля дополняют локальные (имя, адрес — с любого устройства)
+    if(cloud.profile && typeof cloud.profile === 'object'){
+      ['name','city','address','entrance','floor'].forEach(function(k){
+        if(cloud.profile[k] && !S.profile[k]) S.profile[k] = cloud.profile[k];
+      });
+      if(!S.profile.name && cloud.profile.name) S.profile.name = cloud.profile.name;
     }
     save();
   }
 
   async function pull(){
-    if(!uid)return;
+    var phone = myPhone();
+    if(!phone)return;
     try{
-      var r = await db.from('cloud_state').select('data').eq('user_id', uid).maybeSingle();
+      var r = await db.from('cloud_state').select('data').eq('user_id', phone).maybeSingle();
       if(r.error)throw r.error;
       if(r.data && r.data.data)apply(r.data.data);
-    }catch(e){ console.warn('cloud pull:', e.message); }
+    }catch(e){ console.warn('cloud pull:', e.message || e); }
   }
 
   async function pushAll(){
-    if(!uid || syncing)return;
+    var phone = myPhone();
+    if(!phone || syncing)return;
     syncing = true;
     try{
       var r = await db.from('cloud_state').upsert(
-        { user_id: uid, data: snapshot(), updated_at: new Date().toISOString() },
+        { user_id: phone, data: snapshot(), updated_at: new Date().toISOString() },
         { onConflict: 'user_id' });
       if(r.error)throw r.error;
-    }catch(e){ console.warn('cloud push:', e.message); }
+    }catch(e){ console.warn('cloud push:', e.message || e); }
     syncing = false;
   }
 
+  // Экспорт: авторизация и старт используют эти функции
+  window.cloudPull = pull;
+  window.cloudPush = pushAll;
+
   // каждое локальное сохранение ставит в очередь отправку в облако
-  const _save = save;
-  save = function(){ _save(); schedulePush(); };
-
-  // при входе в аккаунт — подтянуть облако, при выходе — забыть сессию
-  db.auth.onAuthStateChange(function(ev, session){
-    var id = session && session.user ? session.user.id : null;
-    if(id && id !== uid){ uid = id; pull().then(pushAll); }
-    else if(!id){ uid = null; }
-  });
-  db.auth.getSession().then(function(res){
-    var u = res.data && res.data.session && res.data.session.user;
-    if(u){ uid = u.id; pull().then(pushAll); }
-  });
-})();
-</script>
-<script>
-// ===== ПРОФИЛЬ В ОБЛАКО: сохранение и подхват при входе =====
-(function(){
-  var uid = null;
-
-  function upsertProfile(){
-    if(!uid)return;
-    db.from('profiles').upsert({
-      id: uid,
-      name: S.profile.name || 'Пользователь',
-      phone: S.profile.phone || '',
-      city: S.profile.city || '',
-      address: S.profile.address || '',
-      entrance: S.profile.entrance || '',
-      floor: S.profile.floor || ''
-    }, { onConflict: 'id' }).then(function(r){
-      if(r.error)console.warn('profile upsert:', r.error.message);
-    });
-  }
-
-  // после каждого сохранения профиля — в облако
-  db.auth.getSession().then(function(res){
-    var u = res.data && res.data.session && res.data.session.user;
-    if(u){ uid = u.id;
-      db.from('profiles').select('*').eq('id', uid).maybeSingle()
-        .then(function(r){
-          if(r.data){
-            S.profile = Object.assign(S.profile, {
-              name: r.data.name || '', phone: r.data.phone || '',
-              city: r.data.city || '', address: r.data.address || '',
-              entrance: r.data.entrance || '', floor: r.data.floor || ''
-            });
-            save();
-          } else { upsertProfile(); }
-        });
-    }
-  });
-
-  db.auth.onAuthStateChange(function(ev, session){
-    uid = session && session.user ? session.user.id : null;
-  });
-
-  const _save2 = save;
-  var profT = null;
-  save = function(){
-    _save2();
-    clearTimeout(profT);
-    profT = setTimeout(upsertProfile, 3000);
-  };
+  const _baseSave = save;
+  save = function(){ _baseSave(); schedulePush(); };
 })();
 </script>
 <script>
 // ---------- СТАРТ ----------
 currentTab = 'home'; render('home');
 if (!isAuthed())authOverlay();
+else if (window.cloudPull) { window.cloudPull().then(function(){ rerender(); }); }
 if (location.hash === '#admin')openAdminCode();
 
 </script>
