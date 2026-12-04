@@ -1,5 +1,4 @@
-﻿node_modules/
-android/
+﻿android/
 Capacitor/
-.idea/
-www/
+.copilot/
+node_modules/
