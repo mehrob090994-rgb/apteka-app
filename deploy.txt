@@ -1,7 +1,6 @@
 open ftp://u3748338:SruSjxsiCM540KV8@server20.hosting.reg.ru/
 lcd "C:\Users\HP\Desktop\projekt 1\WWW"
 cd /www/ateka.site
-mkdir icons
 cd icons
 lcd "C:\Users\HP\Desktop\projekt 1\WWW\icons"
 put *.*
