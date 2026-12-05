@@ -931,14 +931,14 @@
     </div>
     <div class="toast" id="toast"></div>
 <script>
-  // if ('serviceWorker' in navigator) {
-  //   window.addEventListener('load', () => {
-  //     navigator.serviceWorker
-  //       .register('./sw.js')
-  //       .then((reg) => console.log('SW зарегистрирован:', reg.scope))
-  //       .catch((err) => console.error('Ошибка SW:', err));
-  //   });
-  // }
+         if ('serviceWorker' in navigator) {
+     window.addEventListener('load', () => {
+       navigator.serviceWorker
+      .register('./sw.js')
+         .then((reg) => console.log('SW зарегистрирован:', reg.scope))
+       .catch((err) => console.error('Ошибка SW:', err));
+     });
+   }
 </script>
 
     <script>
@@ -1006,7 +1006,7 @@
                 old: old || 0
             };
         }
-        const DB = [
+        var DB_FALLBACK = [
             P(1, 'lek', '💊', 'Нурофен Экспресс капсулы, 200мг, №24', 'Ибупрофен', 'Нурофен', 'Капсулы', '200мг', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Нидерланды/Великобритания', 459, 561),
             P(2, 'lek', '💊', 'Ибупрофен Реневал таблетки п/о 200мг, №20', 'Ибупрофен', 'Реневал', 'Таблетки покрытые оболочкой', '200мг', 'Блистер — пачка картонная', '36 месяцев', 'Не выше +25С', 'Россия', 209, 0),
             P(3, 'lek', '💊', 'Ибупрофен Форте суспензия, 200мг', 'Ибупрофен', 'Ибупрофен', 'Суспензия', '200мг/5мл', 'Флакон', '36 месяцев', 'Не выше +25С', 'Россия', 189, 0),
@@ -1064,6 +1064,43 @@
             P(55, 'opt', '👓', 'Очки для чтения +1.0', '—', '—', 'Очки', '—', 'Футляр', '—', '—', 'Китай', 690, 0),
             P(56, 'opt', '💧', 'Раствор для линз, 360мл', '—', 'ReNu', 'Раствор', '—', 'Флакон', '—', '—', 'США', 549, 0)
         ];
+                // рабочая копия каталога: по умолчанию — запасной каталог, затем заменяется базой
+        var DB = DB_FALLBACK.slice();
+        var DB_LIMITED = false;      // true, когда в базе товаров больше, чем загрузили на старте
+        var DB_LOAD_LIMIT = 500;     // стартовая порция: остальное дозагружает поиск
+
+        // база → карточка товара (одна функция на все загрузки)
+        function rowToProduct(x) {
+            return {
+                id: +x.id, cat: x.cat || 'lek', em: x.em || '💊',
+                name: x.name || '', subst: x.subst || '', brand: x.brand || '',
+                form: x.form || '', dose: x.dosage || '', pack: x.pack || '',
+                shelf: x.expiry || '', storage: x.storage_conditions || '',
+                country: x.country || '', price: +x.price || 0, old: +x.old || 0,
+                img: x.img || '', description: x.description || '',
+                rating: +x.rating || 0, reviews: +x.reviews_count || 0,
+                sku: x.sku || '', otc: x.dispensation_type || ''
+            };
+        }
+
+        async function loadCatalog() {
+            try {
+                const r = await db.from('products').select('*').eq('is_active', true).order('id', { ascending: true }).limit(DB_LOAD_LIMIT);
+                if (r.error) throw r.error;
+                if (!r.data || !r.data.length) return;
+                DB = r.data.map(rowToProduct);
+                DB_LIMITED = r.data.length >= DB_LOAD_LIMIT;
+                if (!S.stock || typeof S.stock !== 'object') S.stock = {};
+                r.data.forEach(function(x) { S.stock[x.id] = Math.max(0, +x.stock || 0); });
+                save();
+                if (typeof rerender === 'function') rerender();
+                console.log('Каталог из базы: ' + DB.length + ' товаров' + (DB_LIMITED ? ' (первые ' + DB_LOAD_LIMIT + ', остальное догружает поиск)' : ''));
+            } catch (e) {
+                console.warn('Каталог: база недоступна, работает запасной каталог', e);
+            }
+        }
+        loadCatalog();
+
         // ---------- СКЛАД ----------
         const INIT_STOCK = {
             1: 30,
@@ -1427,15 +1464,37 @@
             }catch(e) {
                 toast('Не удалось сформировать файл 🙈')}
         }
-        // ---------- ПОДЕЛИТЬСЯ ----------
-        function shareProduct(p) {
-            const text = p.name+' — '+fmt(p.price)+'TJS';
-            if (navigator.share) {
-                navigator.share({
-                    title: p.name, text: text
-                }).catch(()=> {})} else if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(()=>toast('Информация о товаре скопирована 🔗')).catch(()=>toast(text))} else toast(text);
+
+              // ---------- ПОДЕЛИТЬСЯ ----------
+        // копирование через скрытое поле: работает и на http, где clipboard недоступен
+        function fallbackCopy(t) {
+            var ta = document.createElement('textarea');
+            ta.value = t;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                toast('Информация о товаре скопирована 🔗');
+            } catch(e) {
+                toast(t);
+            }
+            document.body.removeChild(ta);
         }
+        function shareProduct(p) {
+            const text = p.name+' — '+fmt(p.price)+' TJS';
+            if (navigator.share) {
+                navigator.share({ title: p.name, text: text }).catch(()=> {});
+            } else if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(
+                    ()=>toast('Информация о товаре скопирована 🔗'),
+                    ()=>fallbackCopy(text)
+                );
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
         // ---------- АНАЛОГИ ----------
         function analogsOf(p) {
             if (p.subst && p.subst !== '—' && ['lek', 'vit'].includes(p.cat)) {
@@ -1553,11 +1612,53 @@
                 }}
         }
         // ---------- ПОИСК ----------
-        function searchResultHtml(q) {
+                var SR_LIMIT = 24;   // сколько результатов показывать
+        var SR_RES = null;   // текущие результаты
+        var _srvTimer = null;
+        function searchResultHtml(q, boxId) {
             const ql = (q || '').trim().toLowerCase();
             if (!ql)return '';
-            const res = DB.filter(p => ((p.name+' '+p.subst+' '+p.brand).toLowerCase().includes(ql)));
-            return '<h2 class="h2">Найдено: '+res.length+'</h2><div class="grid">'+(res.length?res.map(p => cardHtml(p)).join(''): '<div class="empty">Ничего не нашлось 🤷</div>')+'</div>';
+            if (!SR_RES)SR_RES = DB.filter(p => ((p.name+' '+p.subst+' '+p.brand).toLowerCase().includes(ql)));
+            const shown = SR_RES.slice(0, SR_LIMIT);
+            const rest = SR_RES.length - shown.length;
+            return '<h2 class="h2">Найдено: '+SR_RES.length+'</h2><div class="grid">'+(SR_RES.length?shown.map(p => cardHtml(p)).join(''): '<div class="empty">Ничего не нашлось 🤷</div>')+'</div>'
+            +(rest > 0?'<button class="okbtn" style="margin:6px 0 16px" onclick="searchMore(\''+(boxId || 'results')+'\')">Показать ещё '+Math.min(24, rest)+'</button>': '');
+        }
+        function runSearch(q, boxId) {
+            SR_LIMIT = 24; SR_RES = null;
+            const box = document.getElementById(boxId);
+            if (box)box.innerHTML = searchResultHtml(q, boxId);
+            const ql = (q || '').trim();
+            if (DB_LIMITED && ql) {
+                clearTimeout(_srvTimer);
+                _srvTimer = setTimeout(function() { serverSearch(ql, boxId) }, 400);
+            }
+        }
+        // серверная часть поиска: включается сама, когда в базе больше 500 товаров
+        async function serverSearch(q, boxId) {
+            try {
+                const like = '%'+q.replace(/[%(),]/g, ' ')+'%';
+                const r = await db.from('products').select('*')
+                    .eq('is_active', true)
+                    .or('name.ilike.'+like+',subst.ilike.'+like+',brand.ilike.'+like+',sku.ilike.'+like)
+                    .limit(200);
+                if (r.error || !r.data)return;
+                let added = false;
+                r.data.forEach(function(x) {
+                    if (DB.find(d => d.id === +x.id))return;
+                    DB.push(rowToProduct(x));
+                    if (!S.stock || typeof S.stock !== 'object') S.stock = {};
+                    S.stock[x.id] = Math.max(0, +x.stock || 0);
+                    added = true;
+                });
+                if (added) { save(); SR_RES = null; const box = document.getElementById(boxId); if (box)box.innerHTML = searchResultHtml(q, boxId) }
+            } catch (e) { /* тихо: уже показаны локальные результаты */ }
+        }
+        function searchMore(boxId) {
+            SR_LIMIT += 24;
+            const q = document.getElementById('q') ? document.getElementById('q').value : '';
+            const box = document.getElementById(boxId || 'results');
+            if (box)box.innerHTML = searchResultHtml(q, boxId || 'results');
         }
         function homeHtml() {
             const hits = DB.filter(p => p.old > 0).slice(0, 8);
@@ -1569,37 +1670,41 @@
             +'<h2 class="h2">Хиты продаж</h2><div class="row">'+hits.map(p => cardHtml(p)).join('')+'</div>'
             +'<h2 class="h2">Новинки</h2><div class="row">'+nov.map(p => cardHtml(p)).join('')+'</div>';
         }
-        function homeSearch(q) {
-            const box = document.getElementById('hresults');
-            if (!box)return;
-            box.innerHTML = searchResultHtml(q);
-        }
+                function homeSearch(q) {
+            runSearch(q, 'hresults')}
         function catalogHtml() {
             return '<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="q" placeholder="Найти" oninput="doSearch(this.value)"><button class="clear" onclick="document.getElementById(\'q\').value=\'\';doSearch(\'\')">✕</button></div><button class="icbtn" onclick="openSearch()" title="Голос и сканер">🎤</button></div>'
             +'<div id="results"></div>'
             +'<div class="catgrid">'+CATS.map(c => '<div class="cattile" onclick="openCat(\''+c.id+'\')"><span class="em">'+c.em+'</span>'+c.name+'</div>').join('')+'</div>'
             +'<h2 class="h2">Популярные товары</h2><div class="grid">'+DB.filter(p => p.old > 0).slice(0, 6).map(p => cardHtml(p)).join('')+'</div>';
         }
-        function doSearch(q) {
-            const box = document.getElementById('results');
-            if (!box)return;
-            box.innerHTML = searchResultHtml(q);
+                function doSearch(q) {
+            runSearch(q, 'results')}
+        var CAT_LIMIT = 24;
+        function catItemsHtml(all) {
+            const items = all.slice(0, CAT_LIMIT);
+            const rest = all.length - items.length;
+            return items.map(p => cardHtml(p)).join('')
+            +(rest > 0?'<div style="grid-column:1/-1"><button class="okbtn" style="margin:8px 0" onclick="CAT_LIMIT+=24;rerender()">Показать ещё '+Math.min(24, rest)+'</button></div>': '');
         }
         function openCat(id) {
-            curCat = id; show('category')}
+            CAT_LIMIT = 24; window._catq = ''; curCat = id; show('category')}
         function categoryHtml() {
             if (!CATS.find(x => x.id === curCat))curCat = CATS[0].id;
             const c = CATS.find(x => x.id === curCat);
-            const items = DB.filter(p => p.cat === curCat);
+            const q = (window._catq || '').trim().toLowerCase();
+            const all = DB.filter(p => p.cat === curCat && (!q || p.name.toLowerCase().includes(q)));
+            const qv = (window._catq || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
             return '<div class="topbar"><button class="ic" onclick="show(\'catalog\')">←</button><h1>'+c.em+' '+c.name+'</h1></div>'
-            +'<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="cq" placeholder="Найти в категории" oninput="filterCat(this.value)"><button class="clear" onclick="document.getElementById(\'cq\').value=\'\';filterCat(\'\')">✕</button></div></div>'
-            +'<div class="grid" id="catgrid">'+items.map(p => cardHtml(p)).join('')+'</div>';
+            +'<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="cq" value="'+qv+'" placeholder="Найти в категории" oninput="filterCat(this.value)"><button class="clear" onclick="window._catq=\'\';document.getElementById(\'cq\').value=\'\';filterCat(\'\')">✕</button></div></div>'
+            +'<div class="grid" id="catgrid">'+catItemsHtml(all)+'</div>';
         }
         function filterCat(q) {
-            q = (q || '').trim().toLowerCase();
-            const res = DB.filter(p => p.cat === curCat && p.name.toLowerCase().includes(q));
+            window._catq = q || '';
+            q = (window._catq || '').trim().toLowerCase();
+            const all = DB.filter(p => p.cat === curCat && (!q || p.name.toLowerCase().includes(q)));
             const box = document.getElementById('catgrid');
-            if (box)box.innerHTML = res.length?res.map(p => cardHtml(p)).join(''): '<div class="empty">В категории ничего не нашлось 🤷</div>';
+            if (box)box.innerHTML = all.length?catItemsHtml(all): '<div class="empty">В категории ничего не нашлось 🤷</div>';
         }
         function openProduct(id) {
             curProd = id; show('product')}
@@ -3392,6 +3497,239 @@ else (async function(){
 if (location.hash === '#admin')openAdminCode();
 
 </script>
+
+<script>
+// ===== МОДУЛЬ: КНОПКА 📷 + МОИ РЕЦЕПТЫ (фото в Supabase Storage) =====
+(function() {
+    // --- хранилище рецептов (привязано к профилю) ---
+    S.rxBox = (S.rxBox && typeof S.rxBox === 'object') ? S.rxBox : { items: [] };
+    if (!Array.isArray(S.rxBox.items)) S.rxBox.items = [];
+    S.rxBox.items = S.rxBox.items.filter(function(x) {
+        return x && typeof x.code === 'string' && Array.isArray(x.photos);
+    }).map(function(x) {
+        return {
+            code: x.code,
+            photos: x.photos.filter(function(p) { return typeof p === 'string' }).slice(0, 3),
+            date: typeof x.date === 'string' ? x.date : '',
+            status: x.status === 'done' ? 'done' : 'new'
+        };
+    }).slice(0, 10);
+
+    function myPhone() { return (S.profile && S.profile.phone) || ''; }
+    function newCode() {
+        var c;
+        do { c = 'REC-' + Math.floor(1000 + Math.random() * 9000); }
+        while (S.rxBox.items.some(function(x) { return x.code === c }));
+        return c;
+    }
+
+    // сжимаем фото; отдаём Blob для загрузки в Storage
+    // (или строку base64, если toBlob не поддерживается — фолбэк)
+    function downscale(file) {
+        return new Promise(function(res) {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = function() {
+                const maxW = 1400, sc = Math.min(1, maxW / (img.width || 1));
+                const cv = document.createElement('canvas');
+                cv.width = Math.max(1, Math.round(img.width * sc));
+                cv.height = Math.max(1, Math.round(img.height * sc));
+                cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+                URL.revokeObjectURL(url);
+                if (cv.toBlob) cv.toBlob(function(b) { res(b || cv.toDataURL('image/jpeg', 0.75)) }, 'image/jpeg', 0.75);
+                else res(cv.toDataURL('image/jpeg', 0.75));
+            };
+            img.onerror = function() { URL.revokeObjectURL(url); res('') };
+            img.src = url;
+        });
+    }
+
+    // загружаем фото в бакет rx, возвращаем публичный URL ('' — не вышло)
+    async function uploadPhoto(prep, code, idx) {
+        try {
+            if (!prep) return '';
+            if (typeof prep === 'string') return prep; // фолбэк: base64 как раньше
+            var name = 'photos/' + code + '_' + Date.now() + '_' + idx + '.jpg';
+            var up = await db.storage.from('rx').upload(name, prep, { contentType: 'image/jpeg', upsert: true });
+            if (up && up.error) return '';
+            var pub = db.storage.from('rx').getPublicUrl(name);
+            return (pub && pub.data && pub.data.publicUrl) ? pub.data.publicUrl : '';
+        } catch (e) { return ''; }
+    }
+
+    // удаляем файл из Storage по публичному URL
+    function rxUnlink(url) {
+        var s = String(url || '');
+        var i = s.indexOf('/storage/v1/object/public/rx/');
+        if (i < 0) return; // старый base64 или чужая ссылка — в Storage не трогаем
+        var p = s.substring(i + '/storage/v1/object/public/rx/'.length);
+        if (p) try { db.storage.from('rx').remove([p]); } catch (e) { }
+    }
+
+    function syncItem(item) {
+        try {
+            db.from('prescriptions').upsert({
+                phone: myPhone(), code: item.code, photos: item.photos, status: item.status
+            }, { onConflict: 'code' });
+        } catch (e) { }
+    }
+
+    window.rxBoxAdd = function(input) {
+        const files = Array.prototype.slice.call(input.files || []);
+        if (!files.length) return;
+        if (!S.rxBox.items.length || S.rxBox.items[0].photos.length >= 3) {
+            S.rxBox.items.unshift({ code: newCode(), photos: [], date: new Date().toLocaleDateString('ru-RU'), status: 'new' });
+        }
+        const item = S.rxBox.items[0];
+        let added = 0, done = 0;
+        const fin = function() {
+            if (done >= files.length) {
+                if (added) {
+                    save(); syncItem(item); updateFab();
+                    toast('Рецепт ' + item.code + ' сохранён 📷');
+                }
+                input.value = '';
+                openRxBox();
+            }
+        };
+        files.forEach(function(f, fi) {
+            if (item.photos.length + added >= 3) { done++; fin(); return; }
+            if (f.size > 5 * 1024 * 1024) { toast(f.name + ' — больше 5 МБ 📏'); done++; fin(); return; }
+            downscale(f).then(function(d) {
+                if (!d) { done++; fin(); return; }
+                uploadPhoto(d, item.code, fi).then(function(u) {
+                    if (u) { item.photos.push(u); added++; }
+                    done++; fin();
+                });
+            });
+        });
+    };
+
+    window.rxBoxDel = function(i) {
+        const item = S.rxBox.items[i]; if (!item) return;
+        (item.photos || []).forEach(rxUnlink);
+        S.rxBox.items.splice(i, 1);
+        save(); updateFab(); openRxBox();
+        try { db.from('prescriptions').delete().eq('code', item.code); } catch (e) { }
+    };
+
+    window.openRxBox = function() {
+        const items = S.rxBox.items;
+        const phone = myPhone();
+        let h = '<h3>📷 Мои рецепты</h3>'
+            + '<div class="ahint">Рецепты привязаны к вашему профилю' + (phone ? ' (' + phone + ')' : '') + '. Покажите код рецепта фармацевту в аптеке.</div>'
+            + '<label class="okbtn" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:13px;cursor:pointer">📷 Загрузить фото рецепта<input type="file" accept="image/*" multiple style="display:none" onchange="rxBoxAdd(this)"></label>';
+        if (!items.length) h += '<div class="empty" style="padding:20px"><span class="em">📜</span>Рецептов пока нет<br>Сфотографируйте рецепт врача</div>';
+        else h += items.map(function(x, i) {
+            return '<div class="card" style="padding:10px;margin-top:10px">'
+                + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
+                + '<div style="font-weight:800;font-size:13px">🔢 ' + x.code + '</div>'
+                + '<button onclick="rxBoxDel(' + i + ')" style="border:none;background:none;color:#e53935;font-size:12px;font-weight:700;cursor:pointer">Удалить</button></div>'
+                + '<div style="font-size:11px;color:#8a8f98;margin-bottom:8px">' + (x.date || '') + ' · фото: ' + x.photos.length + '/3' + (x.status === 'done' ? ' · ✓ обработан' : ' · ⏳ ждёт проверки') + '</div>'
+                + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + x.photos.map(function(d) {
+                    return '<img src="' + d + '" style="width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer" onclick="rxViewPhoto(this.src)">';
+                }).join('') + '</div>'
+                + '</div>';
+        }).join('');
+        openSheet(h);
+    };
+
+    // --- плавающая кнопка: правый край, середина экрана ---
+    const fab = document.createElement('div');
+    fab.id = 'rxFab';
+    fab.style.cssText = 'position:fixed;top:50%;right:max(12px,calc(50% - 228px));transform:translateY(-50%);width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#9c27b0,#4a148c);cursor:pointer;z-index:60;box-shadow:0 4px 16px rgba(74,20,140,.45);display:none;text-align:center;line-height:54px;font-size:22px;user-select:none';
+    fab.innerHTML = '📷<span id="rxFabBadge" style="position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px;line-height:18px"></span>';
+    fab.onclick = function() { openRxBox() };
+    document.body.appendChild(fab);
+
+    function updateFab() {
+        fab.style.display = (currentView === 'admin') ? 'none' : 'block';
+        const b = document.getElementById('rxFabBadge');
+        if (!b) return;
+        const n = S.rxBox.items.length;
+        if (n) { b.style.display = 'flex'; b.textContent = n; } else b.style.display = 'none';
+    }
+
+    const _render = render;
+    render = function(v) {
+        if (v === 'admin') rxFetch();
+        const r = _render(v);
+        updateFab();
+        return r;
+    };
+
+    // --- карточка «Мои рецепты» в профиле ---
+    if (typeof profileHtml === 'function') {
+        const _profH = profileHtml;
+        profileHtml = function() {
+            let h = _profH();
+            const items = S.rxBox.items;
+            let block = '<div class="card" style="padding:14px;margin-bottom:16px">'
+                + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
+                + '<div style="font-weight:800;font-size:14px">📷 Мои рецепты' + (items.length ? ' (' + items.length + ')' : '') + '</div>'
+                + '<button class="okbtn" style="width:auto;padding:8px 14px;font-size:12px;margin:0" onclick="openRxBox()">Открыть</button></div>';
+            if (items.length) block += '<div style="margin-top:8px">' + items.map(function(x) {
+                return '<div style="font-size:12px;color:#666;padding:2px 0">🔢 ' + x.code + ' · ' + (x.date || '') + (x.status === 'done' ? ' · ✓' : ' · ⏳') + '</div>';
+            }).join('') + '</div>';
+            block += '</div>';
+            const i = h.indexOf('<div class="menu');
+            if (i >= 0) h = h.slice(0, i) + block + h.slice(i);
+            else h = h + block;
+            return h;
+        };
+    }
+
+    // --- АДМИНКА: все загруженные рецепты клиентов ---
+    var RXCL = [], lastFetch = 0;
+    window.rxFetch = function(force) {
+        if (!force && Date.now() - lastFetch < 15000) return;
+        lastFetch = Date.now();
+        try {
+            db.from('prescriptions').select('*').order('id', { ascending: false }).limit(30).then(function(res) {
+                if (res.error) return;
+                RXCL = res.data || [];
+                if (currentView === 'admin') rerender();
+            });
+        } catch (e) { }
+    };
+    window.rxClinDone = function(code) {
+        try { db.from('prescriptions').update({ status: 'done' }).eq('code', code).then(function() { rxFetch(true); }); } catch (e) { }
+        toast('Рецепт обработан ✓');
+    };
+    window.rxClinDel = function(code) {
+        const rec = RXCL.find(function(x) { return x && x.code === code });
+        if (rec && Array.isArray(rec.photos)) rec.photos.forEach(rxUnlink);
+        try { db.from('prescriptions').delete().eq('code', code).then(function() { rxFetch(true); }); } catch (e) { }
+        const i = S.rxBox.items.findIndex(function(x) { return x.code === code });
+        if (i >= 0) { S.rxBox.items.splice(i, 1); save(); updateFab(); }
+    };
+    window.rxClinHtml = function() {
+        if (!RXCL.length) return '<h2 class="h2">📷 Рецепты клиентов</h2><div class="ahint">Пока пусто. Рецепты, загруженные клиентами через кнопку 📷, появятся здесь автоматически.</div>';
+        const pend = RXCL.filter(function(x) { return x && x.status !== 'done' }).length;
+        return '<h2 class="h2">📷 Рецепты клиентов (' + pend + ' новых)</h2>' + RXCL.map(function(x) {
+            return '<div class="card" style="padding:12px;margin-bottom:10px">'
+                + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap">'
+                + '<div style="font-weight:800;font-size:13px">🔢 ' + (x.code || '—') + '</div>'
+                + '<div style="font-size:11px;color:#8a8f98">' + (x.status === 'done' ? '✓ обработан' : '⏳ новый') + '</div></div>'
+                + '<div class="aitem">📞 ' + (x.phone || 'номер не указан') + ' · 🗓 ' + (x.created_at ? new Date(x.created_at).toLocaleString('ru-RU') : '') + '</div>'
+                + (Array.isArray(x.photos) && x.photos.length
+                    ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' + x.photos.map(function(d) {
+                        return '<img src="' + d + '" style="width:80px;height:80px;object-fit:cover;border-radius:10px;cursor:pointer" onclick="rxViewPhoto(this.src)">';
+                    }).join('') + '</div>'
+                    : '<div class="ahint" style="margin:8px 0">Фото не приложены</div>')
+                + (x.status !== 'done'
+                    ? '<div style="display:flex;gap:8px"><button class="okbtn" style="flex:1;padding:10px;font-size:12px;background:linear-gradient(135deg,#43a047,#2e7d32);box-shadow:none" onclick="rxClinDone(\'' + x.code + '\')">✓ Обработан</button><button class="okbtn" style="flex:1;padding:10px;font-size:12px;background:#e53935;box-shadow:none" onclick="rxClinDel(\'' + x.code + '\')">🗑 Удалить</button></div>'
+                    : '')
+                + '</div>';
+        }).join('');
+    };
+    const _admH2 = adminHtmlInner;
+    adminHtmlInner = function() {
+        return _admH2() + rxClinHtml();
+    };
+})();
+</script>
+
 </body>
 </html>
   

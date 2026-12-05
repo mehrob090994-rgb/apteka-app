@@ -1,9 +1,5 @@
-open ftp://u3748338:SruSjxsiCM540KV8@server20.hosting.reg.ru/
-lcd "C:\Users\HP\Desktop\projekt 1\WWW"
+open ftp://u3748338:SruSjxsiCM540KV8@server20.hosting.reg.ru/ -passive=on
+lcd "C:\Users\HP\Desktop\projekt 1"
 cd /www/ateka.site
-cd icons
-lcd "C:\Users\HP\Desktop\projekt 1\WWW\icons"
-put *.*
-cd ..
-lcd "C:\Users\HP\Desktop\projekt 1\WWW"
+synchronize remote -criteria=size -transfer=binary -preservetime -filemask="| .git/; .gradle/; .idea/; android/; build/; node_modules/; Capacitor/; WWW/; *.iml; db.sql; capacitor.config.json; .gitignore; deploy.txt; update.ps1; *.log; cleanup*.txt"
 exit

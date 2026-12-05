@@ -1,13 +1,12 @@
-
-const CACHE_NAME = 'app-v1';
+const CACHE_NAME = 'app-v6';
 const ASSETS = [
   '/index.html',
+  '/admin-panel.html',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/maskable.png',
 ];
-
 // Установка: кладём статику в кэш
 self.addEventListener('install', (event) => {
   event.waitUntil(

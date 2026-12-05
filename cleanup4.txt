@@ -1,0 +1,10 @@
+open ftp://u3748338:SruSjxsiCM540KV8@server20.hosting.reg.ru/ -passive=on
+option batch continue
+cd /www/ateka.site
+rm WWW
+rm Capacitor
+rm .gitignore
+rm capacitor.config.json
+rm db.sql
+ls
+exit

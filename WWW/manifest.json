@@ -2,7 +2,7 @@
 {
   "name": "Ateka",
   "short_name": "Ateka",
-  "description": "Аптека которая можно доверять",
+  "description": "Заказать лекарствь",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

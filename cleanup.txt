@@ -1,0 +1,9 @@
+open ftp://u3748338:SruSjxsiCM540KV8@server20.hosting.reg.ru/
+option batch continue
+cd /www/ateka.site
+rm update.ps1
+rm *.log
+rm -r .git
+rmdir .git
+ls
+exit

@@ -1,0 +1,83 @@
+[33mcommit b7b619f04056ca9a5cc5f9569f05e396e1f36cdf[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Fri Dec 4 21:27:16 2026 +1000
+
+    первый релиз на ateka.site
+
+[33mcommit 835fbc673d6100888767bd61379b3129f4eebc61[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Fri Dec 4 21:07:12 2026 +1000
+
+    обновление
+
+[33mcommit 5769e025a1a3afa2dd4ef129a46f381b6cac59ea[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Fri Dec 4 18:09:01 2026 +1000
+
+    описание изменения
+
+[33mcommit a906c42fe96bbaa4354435549c623d2dab4f8d6d[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Fri Dec 4 16:55:07 2026 +1000
+
+    адрес сайта ateka.site
+
+[33mcommit 3fd5987b14a589a21ac31374de139d319551d0ba[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Wed Dec 2 17:51:50 2026 +1000
+
+    сохранение номера в profiles и вход без SMS
+
+[33mcommit 67073795bee4cd8755f2c2f484051ee6b46f0261[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Wed Dec 2 15:27:54 2026 +1000
+
+    корзина и профиль в Supabase по телефону
+
+[33mcommit 2958ee0309a4e1625e1a2e51f858bc57a27bd9e7[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Wed Dec 2 03:08:29 2026 +1000
+
+    обновление: авторизация по SMS
+
+[33mcommit bb89f05b9d5234948bc9e68501059f3faac87ea9[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Tue Dec 1 09:36:46 2026 +1000
+
+    олное обновление проекта: Firebase авторизация по SMS
+
+[33mcommit 3ecd8dcd2edaa702f62605a91bf8eefe13392991[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Sun Nov 29 18:08:05 2026 +1000
+
+    мета-тег проверки Яндекса
+
+[33mcommit d982d5c9d07e1e91c0d1c0042f2a11ac4937a491[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Sun Nov 29 16:15:10 2026 +1000
+
+    мета-тег проверки Яндекса
+
+[33mcommit 187b8d2dce24f6542b8aea5f144b70af8acbfd13[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Sun Nov 29 05:41:33 2026 +1000
+
+    файлы подтверждения для поисковиков
+
+[33mcommit 2fc5244e9a4abb9070eaaaa01ae4d2bb0c0c6dc5[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Sun Nov 29 05:23:49 2026 +1000
+
+    удалил лишний файл git
+
+[33mcommit d50d16e33ee25a61b0b4aabcbddb6e81d37b95c2[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Sun Nov 29 05:22:24 2026 +1000
+
+    SEO: мета-теги, robots.txt, sitemap
+
+[33mcommit c26ffd02ff09a814e9f8ca8ff83589c0fd442ec1[m
+Author: аше мя <почта-от-github@пример.com>
+Date:   Sun Nov 29 02:46:40 2026 +1000
+
+    версия 1

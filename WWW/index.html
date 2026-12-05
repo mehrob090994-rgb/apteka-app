@@ -1,28 +1,37 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <title>Аптека</title>
-    <link rel="manifest" href="manifest.json">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  var db = supabase.createClient(
-    'https://ulmcahkwgftaoszyeubx.supabase.co',
-    'sb_publishable_o4ZnXdnm4t-Q8umi3WlAsQ_ZZ53AndX'
-  );
-</script>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#7c3aed" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аптека — заказать лекарства онлайн c доставкой по городу Душанбе</title>
 
-<link rel="manifest" href="/manifest.webmanifest" />
-<link rel="icon" href="/icons/icon-192.png" />
+  <meta name="description" content="Заказ лекарств онлайн с доставкой. Аптека: наличие, цены, бронирование. Звоните или заказывайте на сайте.">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="canonical" href="https://ateka.site/">
 
-<!-- iOS: иконка на рабочий стол + запуск без рамок браузера -->
-<link rel="apple-touch-icon" href="/icons/icon-192.png" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <style>
+  <meta property="og:title" content="Аптека — заказ лекарств онлайн">
+  <meta property="og:description" content="Заказывайте лекарства онлайн с доставкой в удобную аптеку.">
+  <meta property="og:url" content="https://ateka.site/">
+  <meta property="og:image" content="https://ateka.site/icons/icon-512.png">
+  <meta name="yandex-verification" content="7e2c93df1d5c3729"/>
+
+  <!-- Если в репозитории файл называется manifest.webmanifest — замените href ниже на ./manifest.webmanifest -->
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    var db = supabase.createClient(
+      'https://ulmcahkwgftaoszyeubx.supabase.co',
+      'sb_publishable_o4ZnXdnm4t-Q8umi3WlAsQ_ZZ53AndX'
+    );
+  </script>
+
+  <style>
 :root {
         --pri: #2c68bba6;
         --pri2: #2b7de9;
@@ -922,14 +931,14 @@
     </div>
     <div class="toast" id="toast"></div>
 <script>
- // if ('serviceWorker' in navigator) {
-   // window.addEventListener('load', () => {
-    //  navigator.serviceWorker
-      //  .register('/sw.js')
-       // .then((reg) => console.log('SW зарегистрирован:', reg.scope))
-      //  .catch((err) => console.error('Ошибка SW:', err));
-   // });
- // }
+  // if ('serviceWorker' in navigator) {
+  //   window.addEventListener('load', () => {
+  //     navigator.serviceWorker
+  //       .register('./sw.js')
+  //       .then((reg) => console.log('SW зарегистрирован:', reg.scope))
+  //       .catch((err) => console.error('Ошибка SW:', err));
+  //   });
+  // }
 </script>
 
     <script>
@@ -1144,6 +1153,8 @@
             return new Date().toLocaleTimeString('ru-RU', {
                 hour: '2-digit', minute: '2-digit'
             })}
+    
+
         // ---------- ЭТАПЫ ДОСТАВКИ ----------
         const STAGES = ['Оформлен', 'Подтверждён', 'В сборке', 'Собран', 'Курьер назначен', 'В пути', 'У вашей двери', 'Доставлен'];
         const STAGE_DESC = [
@@ -1223,7 +1234,7 @@
             const [stName,
                 stColor] = statusInfo(o);
             return '<div class="ordcard">'
-            +'<div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px"><span>🚚 Мой заказ от '+o.date+'</span><span>'+fmt(o.total)+' ₽</span></div>'
+            +'<div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px"><span>🚚 Мой заказ от '+o.date+'</span><span>'+fmt(o.total)+' </span></div>'
             +'<div style="margin:8px 0"><span class="stbadge" style="background:'+stColor+'22;color:'+stColor+'">'+stName+'</span>'
             +'<span style="font-size:12px;color:#8a8f98;margin-left:8px">· '+slotName(o.slot)+'</span></div>'
             +'<button class="okbtn" onclick="show(\'tracking\')">ОТСЛЕДИТЬ ЗАКАЗ</button></div>';
@@ -1338,7 +1349,7 @@
         }
         const byId = id=>DB.find(p => p.id === id);
         function priceHtml(p) {
-            return p.old > 0?('<span class="price">'+p.price+' ₽</span><span class="old">'+p.old+' ₽</span>'): ('<span class="price">'+p.price+' ₽</span>')}
+            return p.old > 0?('<span class="price">'+p.price+'TJS</span><span class="old">'+p.old+'TJS</span>'): ('<span class="price">'+p.price+'TJS</span>')}
         function fmt(n) {
             return n.toLocaleString('ru-RU')}
         function grad(cat) {
@@ -1418,7 +1429,7 @@
         }
         // ---------- ПОДЕЛИТЬСЯ ----------
         function shareProduct(p) {
-            const text = p.name+' — '+fmt(p.price)+' ₽';
+            const text = p.name+' — '+fmt(p.price)+'TJS';
             if (navigator.share) {
                 navigator.share({
                     title: p.name, text: text
@@ -1448,7 +1459,7 @@
             +'<div class="pname">'+p.name+'</div>'
             +(p.subst !== '—'?'<div class="psubst">'+p.subst+'</div>': '')
             +'<div class="prow"><div>'+priceHtml(p)+'</div>'+(st === 0?'<button class="cartbtn out" onclick="event.stopPropagation();toast(\'Товар закончился 🙈\')">🚫</button>': '<button class="cartbtn" onclick="event.stopPropagation();addToCart('+p.id+')">'+(inCart?'✓': '🛒')+'</button>')+'</div>'
-            +(analogs.length?('<button class="analogbtn" onclick="event.stopPropagation();openProduct('+p.id+')">Аналоги от '+fmt(Math.min(...analogs.map(a => a.price)))+' ₽</button>'): '')
+            +(analogs.length?('<button class="analogbtn" onclick="event.stopPropagation();openProduct('+p.id+')">Аналоги от '+fmt(Math.min(...analogs.map(a => a.price)))+'TJS</button>'): '')
             +(extra || '')+'</div>';
         }
         // ---------- ИЗБРАННОЕ / КОРЗИНА ----------
@@ -1516,7 +1527,7 @@
                     'Каталог'],
                 ['cart',
                     '🛒',
-                    'Корзина'],,['profile',
+                    'Корзина'],['profile',
                     '👤',
                     'Профиль']];
             document.getElementById('nav').innerHTML = items.map(it =>
@@ -1638,12 +1649,12 @@
                 +'<div class="cimg" style="background:'+grad(p.cat)+'">'+p.em+'</div>'
                 +'<div style="flex:1"><div style="font-size:13px;font-weight:600;line-height:1.3">'+p.name+'</div>'
                 +(p.subst !== '—'?'<div style="font-size:11px;color:#888">'+p.subst+'</div>': '')
-                +'<div class="qty"><button onclick="chgQty('+c.id+',-1)">−</button><b>'+c.qty+'</b><button onclick="chgQty('+c.id+',1)">+</button><span style="margin-left:auto;font-weight:800">'+fmt(p.price*c.qty)+' ₽</span></div></div></div>'
+                +'<div class="qty"><button onclick="chgQty('+c.id+',-1)">−</button><b>'+c.qty+'</b><button onclick="chgQty('+c.id+',1)">+</button><span style="margin-left:auto;font-weight:800">'+fmt(p.price*c.qty)+' TJS</span></div></div></div>'
             }).join('')
             +'<div class="delivcard" style="margin-top:12px"><div class="t">🕐 На какое время заказать</div>'
             +'<div class="sgroup">СЕГОДНЯ</div>'
             +SLOTS.filter(s => s[2] === 'today').map(sl => '<button class="slotbtn'+(slot === sl[0]?' on': '')+'" onclick="window._slot=\''+sl[0]+'\';rerender()">'+sl[1]+'<small>'+(sl[4] > 0?sl[3]+' · '+sl[4]+' TJS': sl[3]+' · бесплатно')+'</small></button>').join('')
-            +'<div class="sgroup">ЗАВТРА</div>'
+            +'<div class="sgroup"> ЗАВТРА </div>'
             +SLOTS.filter(s => s[2] === 'tomorrow').map(sl => '<button class="slotbtn'+(slot === sl[0]?' on': '')+'" onclick="window._slot=\''+sl[0]+'\';rerender()">'+sl[1]+'<small>'+(sl[4] > 0?sl[3]+' · '+sl[4]+' TJS': sl[3]+' · бесплатно')+'</small></button>').join('')
             +'</div>'
             +'<div class="delivcard"><div class="t">📍 Адрес доставки · Душанбе</div>'
@@ -1669,10 +1680,10 @@
             +'</div>'
             +'<div class="notifrow"><span>🔔 Уведомления о статусе заказа</span><input type="checkbox" '+(window._notif !== false?'checked': '')+' onchange="window._notif=this.checked"></div>'
             +'<div class="sumbar">'
-            +'<div class="line"><span>Товары</span><span>'+fmt(subtotal)+' ₽</span></div>'
+            +'<div class="line"><span>Товары</span><span>'+fmt(subtotal)+' TJS</span></div>'
             +'<div class="line"><span>Доставка ('+slotName(slot)+')</span><span>'+feeText(fee)+'</span></div>'
             +'<div class="line"><span>Способ оплаты</span><span>'+(pay === 'card'?'Картой': 'Наличными')+'</span></div>'
-            +'<div class="total"><span>Итого</span><span>'+fmt(total)+' ₽ (вкл. доставку — '+feeText(fee)+')</span></div>'
+            +'<div class="total"><span>Итого</span><span>'+fmt(total)+' TJS (вкл. доставку — '+feeText(fee)+')</span></div>'
             +(fee > 0
                 ?(subtotal < FREE_DELIVERY_SUM
                     ?'<div class="freebn" style="background:#fff8e1;color:#8d6e00">🚚 Добавьте товаров на '+fmt(FREE_DELIVERY_SUM-subtotal)+' TJS — и доставка сегодня станет бесплатной</div>': '<div class="freebn">🎉 Доставка сегодня — бесплатно!</div>'): (slot === 't10' || slot === 't16'
@@ -1737,12 +1748,13 @@
         }
         function removeSelected() {
             S.cart = S.cart.filter(c => c.on !== false); save(); rerender(); updateBadge()}
-        // номер заказа: база сама выдаёт следующий
+        
+// номер заказа: база сама выдаёт следующий (безопасно даже при одновременных заказах)
 async function nextOrderNum() {
     try {
-        const res = await db.from('orders').select('num').order('num', { ascending: false }).limit(1);
-        const maxNum = (res.data && res.data[0] && res.data[0].num) || 1000;
-        return maxNum + 1;
+        const res = await db.rpc('next_order_num');
+        if (res.error) throw res.error;
+        return res.data;
     } catch(e) {
         return Date.now() % 100000;   // запасной вариант, если база недоступна
     }
@@ -1751,6 +1763,7 @@ async function nextOrderNum() {
 async function checkout() {
     const sel = S.cart.filter(c => c.on !== false && byId(c.id));
     if (!sel.length) { toast('Выберите товары'); return }
+    if (!S.profile.phone) { toast('Сначала войдите по номеру телефона 📞'); return }  
     saveAddr();
     const ao = addrObj();
     if (!ao.street || !ao.house) {
@@ -1770,6 +1783,7 @@ async function checkout() {
     const comment = commentEl ? commentEl.value.trim() : '';
 
     const num = await nextOrderNum();
+    window._lastOrderNum = num;
     const newOrder = {
         num,                                              // ← НОВОЕ: номер для базы и админки
         date: new Date().toLocaleDateString('ru-RU'), time: timeNow(),
@@ -1872,8 +1886,8 @@ async function checkout() {
             +'<b>Адрес:</b> '+(o.addr || 'адрес не указан')+(o.entrance?' (подъезд '+o.entrance+(o.floor?', этаж '+o.floor: '')+')': '')
             +(o.comment?'<br><b>Комментарий:</b> '+o.comment: '')+'</div>'
             +'<div class="card" style="padding:14px;font-size:13px;color:#555">'
-            +(o.items || []).map(i => (i.name || '')+' × '+(i.qty || 1)+' — '+fmt(i.price*i.qty)+' ₽').join('<br>')
-            +'<div style="border-top:1px solid #f2f4f8;margin-top:8px;padding-top:8px;font-weight:800;font-size:15px;color:#1a1a1a">Итого: '+fmt(o.total)+' ₽ (доставка '+feeText(o.fee)+')</div></div>'
+            +(o.items || []).map(i => (i.name || '')+' × '+(i.qty || 1)+' — '+fmt(i.price*i.qty)+' TJS').join('<br>')
+            +'<div style="border-top:1px solid #f2f4f8;margin-top:8px;padding-top:8px;font-weight:800;font-size:15px;color:#1a1a1a">Итого: '+fmt(o.total)+' TJS (доставка '+feeText(o.fee)+')</div></div>'
             +(o.cancelled?'': (idx >= STAGES.length-1?ratingHtml(0): ''))
             +(!o.cancelled && idx < STAGES.length-1?'<button class="dangerbtn" onclick="askCancel(0)">Отменить заказ</button><div style="font-size:11px;color:#8a8f98;text-align:center;margin-top:6px">Можно отменить до момента доставки</div>': '');
         }
@@ -1959,12 +1973,12 @@ async function checkout() {
                 const [stName,
                     stColor] = statusInfo(o);
                 const idx = o.cancelled?Math.min(o.status || 0, STAGES.length-1): Math.min(o.status || 0, STAGES.length-1);
-                const items = (o.items || []).map(it => ((it && it.name) || '')+' × '+((it && it.qty) || 1)+' — '+fmt(((it && it.price) || 0)*((it && it.qty) || 1))+' ₽').join('<br>') || 'Нет данных';
+                const items = (o.items || []).map(it => ((it && it.name) || '')+' × '+((it && it.qty) || 1)+' — '+fmt(((it && it.price) || 0)*((it && it.qty) || 1))+' TJS').join('<br>') || 'Нет данных';
                 const addr = [o.addr,
                     o.entrance?('подъезд '+o.entrance): '',
                     o.floor?('этаж '+o.floor): ''].filter(Boolean).join(', ') || 'адрес не указан';
                 return '<div class="card" style="padding:14px;margin-bottom:10px">'
-                +'<div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>Заказ от '+o.date+(o.time?' '+o.time: '')+'</span><span>'+fmt(o.total || 0)+' ₽</span></div>'
+                +'<div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>Заказ от '+o.date+(o.time?' '+o.time: '')+'</span><span>'+fmt(o.total || 0)+' TJS</span></div>'
                 +'<div style="margin:8px 0"><span class="stbadge" style="background:'+stColor+'22;color:'+stColor+'">'+stName+'</span>'
                 +'<span style="font-size:12px;color:#8a8f98;margin-left:8px">· '+(o.pay === 'card'?'💳 Картой': '💵 Наличными')+'</span></div>'
                 +(o.cancelled?'<div style="font-size:12px;color:#e53935;font-weight:600;margin:6px 0">Заказ отменён '+(o.cancelDate?'('+o.cancelDate+')': '')+'</div>': '')
@@ -2019,7 +2033,7 @@ async function checkout() {
             const keep = S.profile.addrObj;
             S.profile = {
                 name: document.getElementById('f_name').value || 'Пользователь',
-                phone: document.getElementById('f_phone').value,
+                phone: S.profile.phone || '',
                 city: document.getElementById('f_city').value,
                 address: document.getElementById('f_addr').value || '',
                 entrance: document.getElementById('f_ent').value || '',
@@ -2095,157 +2109,209 @@ async function checkout() {
             const p = byId(picks[Math.floor(Math.random()*picks.length)]);
             closeSheet(); toast('Распознано: '+p.name.split(' ')[0]+' ✓'); curProd = p.id; show('product');
         }
-        // ---------- АВТОРИЗАЦИЯ (демо-режим) ----------
-        const AUTH_KEY = 'vita_phone_auth';
-        function isAuthed() {
-            try {
-                return !!localStorage.getItem(AUTH_KEY)}catch(e) {
-                return false
-            }}
-        let authPhone = '', authCode = '', authStep = 'phone';
-        function authOverlay() {
-            const o = document.createElement('div');
-            o.id = 'authOverlay';
-            o.style.cssText = 'position:fixed;inset:0;background:linear-gradient(160deg,#2b7de9,#1f6fe0);z-index:500;display:flex;align-items:center;justify-content:center;padding:24px';
-            o.innerHTML = '<div class="card" style="max-width:400px;width:100%;padding:28px 22px;text-align:center;border-radius:22px">'
-            +'<div style="font-size:54px">💊</div>'
-            +'<h2 style="font-size:20px;font-weight:800;margin:10px 0 4px">Аптека</h2>'
-            +'<div id="authBody"></div></div>';
-            document.body.appendChild(o);
-            const t = document.getElementById('toast'); if (t)t.style.zIndex = '600';
-            authRender();
+    </script>
+
+<!-- ===== АВТОРИЗАЦИЯ (SMS через Supabase Edge Functions) ===== -->
+<script>
+// ==== АВТОРИЗАЦИЯ ПО SMS ЧЕРЕЗ SUPABASE EDGE FUNCTIONS (TextBee) ====
+const SB_URL = 'https://ulmcahkwgftaoszyeubx.supabase.co';
+const SB_KEY = 'sb_publishable_o4ZnXdnm4t-Q8umi3WlAsQ_ZZ53AndX';
+const AUTH_KEY = 'vita_phone_auth';
+let authPhone = '', authStep = 'phone';
+
+// Вызов облачной функции
+async function sbFn(name, body) {
+    try {
+        const r = await fetch(SB_URL + '/functions/v1/' + name, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + SB_KEY,
+                'apikey': SB_KEY
+            },
+            body: JSON.stringify(body)
+        });
+        let data = {};
+        try { data = await r.json(); } catch (e) {}
+        return { ok: r.ok, data: data };
+    } catch (e) {
+        return { ok: false, data: { error: 'Нет связи с сервером' } };
+    }
+}
+
+// Запись/обновление пользователя в общей таблице profiles (список зарегистрированных номеров)
+async function upsertProfile(p) {
+    try {
+        const r = await db.from('profiles').upsert({
+            phone: p.phone || '', name: p.name || '', city: p.city || '',
+            address: p.address || '', entrance: p.entrance || '', floor: p.floor || ''
+        }, { onConflict: 'phone' });
+        if (r.error) throw r.error;
+    } catch (e) { console.warn('profiles:', e.message || e); }
+}
+
+function isAuthed() {
+    try { return !!localStorage.getItem(AUTH_KEY); } catch (e) { return false; }
+}
+
+// Защита от старых демо-данных: общий номер и имя по умолчанию стираем
+(function() {
+    if (S && S.profile) {
+        if (S.profile.phone === '+992 900 00-00-00') { S.profile.phone = ''; }
+        if (S.profile.name === 'Мехроб' && !S.profile.phone) { S.profile.name = ''; }
+        save();
+        if (!S.profile.phone && isAuthed()) {
+            try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
         }
-        function authRender() {
-            const b = document.getElementById('authBody');
-            if (!b)return;
-            if (authStep === 'phone') {
-                b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 16px">Введите номер телефона — отправим код подтверждения</p>'
-                +'<div class="field"><select id="auth_cc" onchange="authRender()" style="width:100%;padding:12px;border:1.4px solid #e2e6ec;border-radius:12px;font-size:14px;background:#fff;margin-bottom:8px">'
-                +'<option value="992">🇹🇯 +992 (Таджикистан)</option>'
-                +'<option value="7">🇷🇺 +7 (Россия)</option>'
-                +'</select><input id="auth_phone" type="tel" inputmode="tel" placeholder="Номер без кода страны" style="text-align:center;font-size:16px" onkeydown="if(event.key===\'Enter\')authSend()"></div>'
-                +'<button class="okbtn" onclick="authSend()">Получить код</button>'
-                +'<div style="font-size:11px;color:#8a8f98;margin-top:12px">Продолжая, вы соглашаетесь на обработку номера телефона</div>';
-                setTimeout(()=> {
-                    const el = document.getElementById('auth_phone'); if (el)el.focus()},
-                    100);
-            } else if (authStep === 'code') {
-                b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 12px">Код отправлен на <b>'+authPhone+'</b></p>'
-                +'<div class="field"><input id="auth_code" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:.4em" oninput="if(this.value.length>=4)authVerify()" onkeydown="if(event.key===\'Enter\')authVerify()"></div>'
-                +'<button class="okbtn" onclick="authVerify()">Войти</button>'
-                +'<button style="border:none;background:none;color:var(--pri);font-size:13px;font-weight:600;margin-top:10px;cursor:pointer" onclick="authStep=\'phone\';authRender()">Изменить номер</button>'
-                +'<div id="auth_timer" style="font-size:11px;color:#8a8f98;margin-top:12px"></div>'
-                +'<div style="font-size:11px;color:#f57c00;margin-top:6px">Демо-режим: ваш код <b>'+authCode+'</b></div>';
-                setTimeout(()=> {
-                    const el = document.getElementById('auth_code'); if (el)el.focus()},
-                    100);
-                authTimer();
-            } else {
-                b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 12px">Последний шаг — заполните профиль</p>'
-                +'<div class="field" style="text-align:left"><label>Ваше имя</label><input id="auth_name" placeholder="Имя и фамилия"></div>'
-                +'<div class="field" style="text-align:left"><label>Возраст (от 16 лет)</label><input id="auth_age" type="number" inputmode="numeric" min="16" max="120" placeholder="Например, 25"></div>'
-                +'<button class="okbtn" onclick="authFinish()">Завершить регистрацию</button>'
-                +'<div style="font-size:11px;color:#8a8f98;margin-top:12px">Данные сохранятся в вашем профиле</div>';
-                setTimeout(()=> {
-                    const el = document.getElementById('auth_name'); if (el)el.focus()},
-                    100);
-            }
-        }
-        function authSend() {
-            const cc = document.getElementById('auth_cc')?document.getElementById('auth_cc').value: '992';
-            let raw = (document.getElementById('auth_phone')?document.getElementById('auth_phone').value: '').replace(/\D/g,
-                '');
-            if (cc === '992') {
-                if (raw.length === 12 && raw.slice(0, 3) === '992')raw = raw.slice(3);
-                if (raw.length !== 9) {
-                    toast('Введите 9 цифр номера после +992 📞'); return
-                }
-                authPhone = '+992'+raw;
-            } else {
-                if (raw.length === 11 && raw[0] === '8')raw = raw.slice(1);
-                if (raw.length !== 10) {
-                    toast('Введите 10 цифр номера после +7 📞'); return
-                }
-                authPhone = '+7'+raw;
-            }
-            authCode = String(Math.floor(1000+Math.random()*9000));
-            authStep = 'code';
-            authRender();
-            toast('Код отправлен по SMS 📱');
-        }
-        function authVerify() {
-            const v = (document.getElementById('auth_code')?document.getElementById('auth_code').value: '').trim();
-            if (v !== authCode) {
-                toast('Неверный код 🤷'); return
-            }
+    }
+})();
+
+function authOverlay() {
+    const o = document.createElement('div');
+    o.id = 'authOverlay';
+    o.style.cssText = 'position:fixed;inset:0;background:linear-gradient(160deg,#2b7de9,#1f6fe0);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML = '<div class="card" style="max-width:400px;width:100%;padding:28px 22px;text-align:center;border-radius:22px">'
+        + '<div style="font-size:54px">💊</div>'
+        + '<h2 style="font-size:20px;font-weight:800;margin:10px 0 4px">Аптека</h2>'
+        + '<div id="authBody"></div></div>';
+    document.body.appendChild(o);
+    const t = document.getElementById('toast'); if (t) t.style.zIndex = '600';
+    authRender();
+}
+
+function authRender() {
+    const b = document.getElementById('authBody');
+    if (!b) return;
+    if (authStep === 'phone') {
+        b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 16px">Введите номер телефона — отправим код подтверждения по SMS</p>'
+            + '<div class="field"><select id="auth_cc" onchange="authRender()" style="width:100%;padding:12px;border:1.4px solid #e2e6ec;border-radius:12px;font-size:14px">'
+            + '<option value="992">🇹🇯 +992 (Таджикистан)</option>'
+            + '<option value="7">🇷🇺 +7 (Россия)</option>'
+            + '</select><input id="auth_phone" type="tel" inputmode="tel" placeholder="Номер без кода страны" style="text-align:center;font-size:16px" onkeydown="if(event.key===\'Enter\')authSend()"></div>'
+            + '<button class="okbtn" onclick="authSend()">Получить код</button>'
+            + '<div style="font-size:11px;color:#8a8f98;margin-top:12px">Продолжая, вы соглашаетесь на обработку номера телефона</div>';
+        setTimeout(() => { const el = document.getElementById('auth_phone'); if (el) el.focus(); }, 100);
+    } else if (authStep === 'code') {
+        b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 12px">Код отправлен на <b>' + authPhone + '</b></p>'
+            + '<div class="field"><input id="auth_code" inputmode="numeric" maxlength="6" placeholder="••••••" style="text-align:center;font-size:22px;letter-spacing:8px" onkeydown="if(event.key===\'Enter\')authVerify()"></div>'
+            + '<button class="okbtn" onclick="authVerify()">Войти</button>'
+            + '<button style="border:none;background:none;color:var(--pri);font-size:13px;font-weight:600;margin-top:10px;cursor:pointer" onclick="authStep=\'phone\';authRender()">← Изменить номер</button>'
+            + '<div id="auth_timer" style="font-size:11px;color:#8a8f98;margin-top:12px"></div>';
+        setTimeout(() => { const el = document.getElementById('auth_code'); if (el) el.focus(); }, 100);
+        authTimer();
+    } else {
+        b.innerHTML = '<p style="font-size:13px;color:#777;margin:2px 0 12px">Номер подтверждён по SMS — заполните профиль</p>'
+            + '<div class="field" style="text-align:left"><label>Ваше имя</label><input id="auth_name" placeholder="Имя и фамилия"></div>'
+            + '<div class="field" style="text-align:left"><label>Возраст (от 16 лет)</label><input id="auth_age" type="number" inputmode="numeric" min="16" max="120" placeholder="Возраст"></div>'
+            + '<button class="okbtn" onclick="authFinish()">Завершить регистрацию</button>'
+            + '<div style="font-size:11px;color:#8a8f98;margin-top:12px">Данные сохранятся в вашем профиле</div>';
+        setTimeout(() => { const el = document.getElementById('auth_name'); if (el) el.focus(); }, 100);
+    }
+}
+
+// Отправка кода по SMS через send-sms-code
+async function authSend() {
+    const cc = document.getElementById('auth_cc') ? document.getElementById('auth_cc').value : '992';
+    let raw = (document.getElementById('auth_phone') ? document.getElementById('auth_phone').value : '').replace(/\D/g, '');
+    if (cc === '992') {
+        if (raw.length === 12 && raw.slice(0, 3) === '992') raw = raw.slice(3);
+        if (raw.length !== 9) { toast('Введите 9 цифр номера после +992 📞'); return; }
+        authPhone = '+992' + raw;
+    } else {
+        if (raw.length === 11 && raw[0] === '8') raw = raw.slice(1);
+        if (raw.length !== 10) { toast('Введите 10 цифр номера после +7 📞'); return; }
+        authPhone = '+7' + raw;
+    }
+    toast('Отправляем код...');
+    const res = await sbFn('send-sms-code', { phone: authPhone });
+    if (res.ok) {
+        authStep = 'code';
+        authRender();
+        toast('Код отправлен по SMS 📱');
+    } else {
+        toast('SMS не отправлен: ' + (res.data.error || 'ошибка сервера'));
+    }
+}
+
+// Проверка кода через verify-sms-code. Реальный номер ВСЕГДА перезаписывает профиль —
+// это убирает общий демо-номер, из-за которого все видели чужие заказы
+async function authVerify() {
+    const v = (document.getElementById('auth_code') ? document.getElementById('auth_code').value : '').trim();
+    if (v.length < 6) { toast('Введите код из SMS'); return; }
+    const res = await sbFn('verify-sms-code', { phone: authPhone, code: v });
+    if (res.ok) {
+        try { localStorage.setItem(AUTH_KEY, authPhone); } catch (e) {}
+        S.profile.phone = authPhone;
+        save();
+        upsertProfile(S.profile);
+        // подтягиваем профиль и корзину этого номера с других устройств
+        if (window.cloudPull) { try { await window.cloudPull(); } catch (e) {} }
+        if (S.profile.name) {
+            const o = document.getElementById('authOverlay'); if (o) o.remove();
+            toast('С возвращением, ' + S.profile.name + '! 🎉');
+            rerender();
+        } else {
             authStep = 'info';
             authRender();
         }
-        function authFinish() {
-            const nmEl = document.getElementById('auth_name');
-            const ageEl = document.getElementById('auth_age');
-            const nm = nmEl?nmEl.value.trim(): '';
-            const age = ageEl?parseInt(ageEl.value, 10): 0;
-            if (!nm) {
-                toast('Введите имя ✏️'); if (nmEl)nmEl.focus(); return
-            }
-            if (!age || age < 16 || age > 120) {
-                toast('Регистрация доступна с 16 лет 📞'); if (ageEl)ageEl.focus(); return
-            }
-            try {
-                localStorage.setItem(AUTH_KEY, authPhone)}catch(e) {}
-            if (!Array.isArray(S.users))S.users = [];
-            const idx = S.users.findIndex(u => u.phone === authPhone);
-            const rec = {
-                phone: authPhone,
-                name: nm,
-                age: age,
-                date: new Date().toLocaleDateString('ru-RU'),
-                time: timeNow()};
-            if (idx >= 0)S.users[idx] = Object.assign(S.users[idx], rec);
-            else S.users.unshift(rec);
-            S.profile.name = nm;
-            if (!S.profile.phone)S.profile.phone = authPhone;
-            save();
-            const o = document.getElementById('authOverlay');
-            if (o)o.remove();
-            toast('Добро пожаловать, '+nm+'! 🎉');
+    } else {
+        toast(res.data.error || 'Неверный код 🤷');
+    }
+}
+
+// Завершение регистрации
+function authFinish() {
+    const nmEl = document.getElementById('auth_name');
+    const ageEl = document.getElementById('auth_age');
+    const nm = nmEl ? nmEl.value.trim() : '';
+    const age = ageEl ? parseInt(ageEl.value, 10) : 0;
+    if (!nm) { toast('Введите имя ✏️'); if (nmEl) nmEl.focus(); return; }
+    if (!age || age < 16 || age > 120) { toast('Регистрация доступна с 16 лет 📞'); if (ageEl) ageEl.focus(); return; }
+    if (!authPhone) { toast('Ошибка входа, начните заново'); return; }
+    S.profile.name = nm;
+    S.profile.phone = authPhone;
+    try { localStorage.setItem(AUTH_KEY, authPhone); } catch (e) {}
+    save();
+    upsertProfile(S.profile);
+    if (window.cloudPush) { try { window.cloudPush(); } catch (e) {} }
+    const o = document.getElementById('authOverlay');
+    if (o) o.remove();
+    toast('Добро пожаловать, ' + nm + '! 🎉');
+    rerender();
+}
+
+// Таймер повторной отправки
+function authTimer() {
+    let t = 60;
+    const el = document.getElementById('auth_timer');
+    if (!el) return;
+    el.textContent = 'Повторная отправка через 60 сек';
+    const iv = setInterval(() => {
+        if (!document.getElementById('auth_timer')) { clearInterval(iv); return; }
+        t--;
+        if (t <= 0) {
+            clearInterval(iv);
+            el.innerHTML = '';
+            const s = document.createElement('span');
+            s.style.cssText = 'color:var(--pri);font-weight:600;cursor:pointer';
+            s.textContent = 'Отправить код повторно';
+            s.onclick = authSend;
+            el.appendChild(s);
+            return;
         }
-        function authTimer() {
-            let t = 60;
-            const el = document.getElementById('auth_timer');
-            if (!el)return;
-            el.textContent = 'Повторная отправка через 60 сек';
-            const iv = setInterval(()=> {
-                if (!document.getElementById('auth_timer')) {
-                    clearInterval(iv); return
-                }
-                t--;
-                if (t <= 0) {
-                    clearInterval(iv);
-                    el.innerHTML = '';
-                    const s = document.createElement('span');
-                    s.style.cssText = 'color:var(--pri);font-weight:600;cursor:pointer';
-                    s.textContent = 'Отправить код повторно';
-                    s.onclick = authSend;
-                    el.appendChild(s);
-                    return;
-                }
-                el.textContent = 'Повторная отправка через '+t+' сек';
-            },
-                1000);
-        }
-        function authLogout() {
-            try {
-                localStorage.removeItem(AUTH_KEY)}catch(e) {}
-            location.reload();
-        }
-        // ---------- СТАРТ ----------
-        currentTab = 'home'; render('home');
-        if (!isAuthed())authOverlay();
-        if (location.hash === '#admin')openAdminCode();
-    </script>
-    <script>
+        el.textContent = 'Повторная отправка через ' + t + ' сек';
+    }, 1000);
+}
+
+function authLogout() {
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    location.reload();
+}
+</script>
+
+<script>
+// ===== КОНЕЦ АВТОРИЗАЦИИ =====
+   
         // ===== МОДУЛЬ: ЗАКАЗ С РЕЦЕПТУРНЫМ ПРЕПАРАТОМ =====
         (function() {
             // Рецептурные товары: Монурал, Фосфорал, Амиксин
@@ -2382,9 +2448,9 @@ async function checkout() {
                 return h;
             };
 
-            // Оформление: без фото рецепт не отправляется
+                    // Оформление: без фото рецепт не отправляется
             const _co = checkout;
-            checkout = function() {
+            checkout = async function() {
                 const sel = (S.cart || []).filter(function(c) {
                     return c && c.on !== false && byId(c.id)});
                 const rxNeed = sel.filter(function(c) {
@@ -2392,20 +2458,20 @@ async function checkout() {
                 if (rxNeed.length && (!S.rxDraft||!S.rxDraft.photos.length)) {
                     toast('Загрузите фото рецепта 📜'); return
                 }
-                _co();
-                const o = (S.orders || [])[0];
-                if (rxNeed.length && o&&!o.rxState) {
+                await _co();                       // ждём, пока заказ реально оформится
+                if (!sel.length) return;           // оформлять было нечего
+                if ((S.cart || []).length) return; // оформление прервалось (адрес, мин. сумма и т.п.)
+                const o = (S.orders || [])[0];     // теперь это точно новый заказ
+                if (rxNeed.length && o && !o.rxState) {
                     o.rxState = 'pending';
                     o.rxDeadline = Date.now()+15*60*1000;
                     o.rxPhotos = S.rxDraft.photos.slice(0, 3);
                     o.rxReason = '';
                     save();
                     pushNotif('Заказ отправлен на проверку рецепта 📜');
+                    syncOrder(o);
                 }
-                S.rxDraft = {
-                    photos: [],
-                    note: ''
-                }; save();
+                S.rxDraft = { photos: [], note: '' }; save();
             };
 
             // Трекинг: баннер проверки / вопрос фармацевта
@@ -2425,8 +2491,9 @@ async function checkout() {
                     extra = rxProblemBlock(o);
                 }
                 if (extra) {
-                    const i = h.indexOf('<div class="card" style="padding:14px;margin-bottom:12px;font-size:13px;line-height:1.7;color:#555">');
+                    const i = h.indexOf('<div class="card"');
                     if (i >= 0)h = h.slice(0, i)+extra+h.slice(i);
+                    else h = extra+h;   // страховка: если карточек не нашлось — баннер просто сверху
                 }
                 return h;
             };
@@ -2453,7 +2520,7 @@ async function checkout() {
                 rxAnalogOptions(o).forEach(function(x) {
                     h += '<div class="card" style="padding:10px;margin-bottom:8px"><div style="font-size:13px;font-weight:700;margin-bottom:6px">📜 '+x.it.name+' × '+x.it.qty+'</div>';
                     if (x.analogs.length)h += '<div style="font-size:11px;color:#8a8f98;margin-bottom:6px">Заменить на аналог без рецепта:</div>'+x.analogs.map(function(a) {
-                        return '<button class="slotbtn" style="margin-bottom:6px" onclick="rxApplyAnalog(0,'+x.it.id+','+a.id+')">'+a.name+' — '+fmt(a.price)+' ₽</button>'
+                        return '<button class="slotbtn" style="margin-bottom:6px" onclick="rxApplyAnalog(0,'+x.it.id+','+a.id+')">'+a.name+' — '+fmt(a.price)+'TJS</button>'
                     }).join('');
                     h += '<button class="dangerbtn" style="margin-top:4px" onclick="rxRemoveRxItem(0,'+x.it.id+')">Убрать и ехать без него</button></div>';
                 });
@@ -2483,6 +2550,7 @@ async function checkout() {
                     return it && it.id != null && isRx(it.id)})) {
                     o.rxState = ''; o.rxDeadline = 0; o.rxReason = ''; o.rxPhotos = []}
                 recalcOrder(o);
+                syncOrder(o);
                 save(); rerender(); toast('Заменено на аналог: '+a.name+' ✓');
             };
             window.rxRemoveRxItem = function(i, itemId) {
@@ -2503,17 +2571,18 @@ async function checkout() {
                     return it && it.id != null && isRx(it.id)})) {
                     o.rxState = ''; o.rxDeadline = 0; o.rxReason = ''; o.rxPhotos = []}
                 recalcOrder(o);
+                 syncOrder(o);
                 save(); rerender(); toast('Рецептурный товар убран из заказа');
             };
 
             // ---------- АДМИНКА: проверка рецептов + SLA ----------
             window.pendingRxOrders = function() {
-                return (S.orders || []).map(function(o, i) {
-                    return {
-                        o: o, i: i
-                    }}).filter(function(x) {
-                    return x.o&&!x.o.cancelled && (x.o.rxState === 'pending' || x.o.rxState === 'problem')});
-            };
+    return (ORDERS || []).map(function(o, i) {
+        return { o: o, i: i }
+    }).filter(function(x) {
+        return x.o && !x.o.cancelled && (x.o.rxState === 'pending' || x.o.rxState === 'problem')
+    });
+};
             window.rxAdminHtml = function() {
                 const list = pendingRxOrders();
                 if (!list.length)return '';
@@ -2543,9 +2612,10 @@ async function checkout() {
             window.rxViewPhoto = function(src) {
                 openSheet('<h3>📜 Фото рецепта</h3><img src="'+src+'" style="width:100%;border-radius:12px"><button class="okbtn" style="margin-top:12px" onclick="closeSheet()">Закрыть</button>')};
             window.adminRxConfirm = function(i) {
-                const o = S.orders[i]; if (!o)return;
+               const o = ORDERS[i]; if (!o)return;
                 o.rxState = 'confirmed';
                 pushNotif('Рецепт подтверждён — заказ передан в сборку ✅');
+                  syncOrder(o);
                 save(); rerender(); toast('Рецепт подтверждён ✓');
             };
             window.adminRxProblem = function(i) {
@@ -2558,10 +2628,11 @@ async function checkout() {
             };
             window.adminRxProblemSend = function(i) {
                 const el = document.getElementById('rx_reason');
-                const o = S.orders[i]; if (!o)return;
+              const o = ORDERS[i]; if (!o)return;
                 o.rxState = 'problem';
                 o.rxReason = (el && el.value.trim()) || 'Проверьте фото рецепта';
                 pushNotif('По рецепту есть вопрос — фармацевт позвонит вам 📞');
+                 syncOrder(o);
                 save(); rerender(); toast('Причина отправлена клиенту 📞');
             };
 
@@ -2577,10 +2648,11 @@ async function checkout() {
             // SLA: если фармацевт не ответил 15 минут — алерт админу
             window.rxSlaTick = function() {
                 let changed = false;
-                (S.orders || []).forEach(function(o) {
+                (ORDERS || []).forEach(function(o) {
                     if (o&&!o.cancelled && o.rxState === 'pending' && o.rxDeadline && Date.now() > o.rxDeadline&&!o.rxLateAlert) {
                         o.rxLateAlert = true; changed = true;
                         pushNotif('⏰ SLA: рецепт в заказе от '+o.date+' не проверен 15 минут');
+                        syncOrder(o);
                     }
                 });
                 if (changed) {
@@ -2589,777 +2661,562 @@ async function checkout() {
             setInterval(rxSlaTick, 30000);
         })();
     </script>
-    <script>
-        // ===== МОДУЛЬ: ОТСЕЧКА СЛОТОВ (СЕГОДНЯ 8:00–17:00) + ГЕОКОДИНГ NOMINATIM =====
-        (function() {
-            // --- 1. ОКНО ПРИЁМА ЗАКАЗОВ НА СЕГОДНЯ ---
-            const CUT_START = 8*60,
-            CUT_END = 17*60; // 8:00 и 17:00 в минутах от полуночи
-            window.nowMinutes = function() {
-                const d = new Date(); return d.getHours()*60+d.getMinutes()};
-            window.todayOpen = function() {
-                const m = nowMinutes(); return m >= CUT_START && m < CUT_END
-            };
-            const TODAY_IDS = ['asap',
-                's10',
-                's16'];
-            window.slotAvailable = function(id) {
-                if (TODAY_IDS.indexOf(id) < 0)return true; // слоты на завтра доступны всегда
-                return todayOpen();
-            };
-            // если выбранный слот стал недоступен — автоматически переключаем на завтра
-            window.fixSlot = function() {
-                if (window._slot&&!slotAvailable(window._slot)) {
-                    window._slot = 't10'; save(); return true
-                }
-                return false;
-            };
-
-            // --- 2. КОРЗИНА: скрытые слоты «сегодня» + строка геопоиска ---
-            const _cartH2 = cartHtml;
-            cartHtml = function() {
-                fixSlot();
-                let h = _cartH2();
-                const slot = window._slot || 'asap';
-                const todayIdx = h.indexOf('<div class="sgroup">СЕГОДНЯ</div>');
-                const tomIdx = h.indexOf('<div class="sgroup">ЗАВТРА</div>');
-                if (todayIdx >= 0 && tomIdx > todayIdx) {
-                    let todayBlock;
-                    if (todayOpen()) {
-                        todayBlock = '<div class="sgroup">СЕГОДНЯ</div>'
-                        +SLOTS.filter(s => s[2] === 'today').map(sl => '<button class="slotbtn'+(slot === sl[0]?' on': '')+'" onclick="window._slot=\''+sl[0]+'\';rerender()">'+sl[1]+'<small>'+(sl[4] > 0?sl[3]+' · '+sl[4]+' TJS': sl[3]+' · бесплатно')+'</small></button>').join('');
-                    } else {
-                        todayBlock = '<div class="sgroup">СЕГОДНЯ</div>'
-                        +'<div class="ahint">🌙 Приём заказов на сегодня — с 8:00 до 17:00. Сейчас окно закрыто: доступна только доставка на завтра.</div>';
-                    }
-                    h = h.slice(0, todayIdx)+todayBlock+h.slice(tomIdx);
-                }
-                // геопоиск по Nominatim — в блок «Адрес доставки»
-                const streetIdx = h.indexOf('<div class="field" style="margin-bottom:8px"><input id="d_street"');
-                if (streetIdx >= 0) {
-                    const geoBlock = '<div class="field" style="margin-bottom:10px"><label>🔎 Найти адрес на карте (Душанбе)</label>'
-                    +'<input id="geo_q" placeholder="Например: пр. Рудаки 25" oninput="geoSuggest(this.value)" autocomplete="off">'
-                    +'<div id="geo_res"></div></div>';
-                    h = h.slice(0, streetIdx)+geoBlock+h.slice(streetIdx);
-                }
-                return h;
-            };
-
-            // --- 3. ГЕОКОДИНГ: подсказки адресов (OpenStreetMap Nominatim) ---
-            let _geoT = null;
-            window.geoSuggest = function(q) {
-                clearTimeout(_geoT);
-                const box = document.getElementById('geo_res');
-                q = (q || '').trim();
-                if (!box)return;
-                if (q.length < 4) {
-                    box.innerHTML = ''; return
-                }
-                _geoT = setTimeout(function() {
-                    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=tj&q='+encodeURIComponent('Душанбе '+q);
-                    fetch(url).then(r => r.json()).then(list => {
-                        const b = document.getElementById('geo_res');
-                        if (!b)return;
-                        if (!list.length) {
-                            b.innerHTML = '<div class="ahint" style="margin-top:6px">Адрес не найден — введите улицу вручную</div>'; return
-                        }
-                        window._geoList = list;
-                        b.innerHTML = list.map(function(x, n) {
-                            return '<button class="slotbtn" style="margin-bottom:6px" onclick="geoPick('+n+')">'+x.display_name+'</button>'
-                        }).join('');
-                    }).catch(function() {
-                        const b = document.getElementById('geo_res');
-                        if (b)b.innerHTML = '<div class="ahint" style="margin-top:6px">Не удалось связаться с картами — проверьте интернет</div>';
-                    });
-                }, 500);
-            };
-            window.geoPick = function(n) {
-                const x = (window._geoList || [])[n];
-                if (!x)return;
-                const a = x.address || {};
-                const o = addrObj();
-                o.street = a.road || a.pedestrian || a.residential || x.display_name.split(',')[0];
-                o.house = a.house_number || '';
-                o.geo = {
-                    lat: +x.lat,
-                    lon: +x.lon,
-                    name: x.display_name
-                };
-                save(); rerender();
-                toast('Адрес найден: '+x.display_name.slice(0, 42)+'…');
-            };
-
-            // --- 4. ОФОРМЛЕНИЕ: контроль отсечки + координаты в заказ ---
-            const _co2 = checkout;
-            checkout = function() {
-                const slot = window._slot || 'asap';
-                if (!slotAvailable(slot)) {
-                    toast('На сегодня приём заказов завершён (8:00–17:00) — выберите завтра 🌙');
-                    window._slot = 't10'; save(); rerender(); return;
-                }
-                _co2();
-                const o = (S.orders || [])[0];
-                const ao = addrObj();
-                if (o && ao.geo) {
-                    o.geo = {
-                        lat: ao.geo.lat,
-                        lon: ao.geo.lon
-                    }; o.geoName = ao.geo.name || ''; save()}
-            };
-        })();
-    </script>
-    <script>
-        // ===== МОДУЛЬ: ВАЛИДАЦИЯ АДРЕСА + НОМЕР ЗАКАЗА В УВЕДОМЛЕНИЯХ =====
-        (function() {
-            // --- Стиль подсветки незаполненных полей (добавляется один раз) ---
-            if (!document.getElementById('addrErrStyle')) {
-                const st = document.createElement('style'); st.id = 'addrErrStyle';
-                st.textContent = '.field input.err{border-color:#e53935!important;background:#fff5f5}';
-                document.head.appendChild(st);
-            }
-
-            // --- 1. ПРОВЕРКА АДРЕСА ---
-            // Возвращает список проблем: пустая/короткая улица, нет номера дома
-            window.addrProblems = function() {
-                const o = addrObj();
-                const p = [];
-                const st = (o.street || '').trim();
-                if (!st)p.push('улицу');
-                else if (st.length < 3)p.push('улицу (минимум 3 символа)');
-                if (!String(o.house || '').trim())p.push('номер дома');
-                return p;
-            };
-
-            // --- 2. ОФОРМЛЕНИЕ: не пускаем без улицы и дома + номер в «Заказ оформлен» ---
-            let pendingNum = null;
-            const _co4 = checkout;
-            checkout = function() {
-                const probs = addrProblems();
-                if (probs.length) {
-                    toast('Укажите: '+probs.join(' и ')+' 📍');
-                    // подсветить проблемные поля прямо в корзине
-                    ['d_street',
-                        'd_house'].forEach(function(id) {
-                            const el = document.getElementById(id);
-                            if (el)el.classList.add('err');
-                        });
-                    const first = probs[0].indexOf('улицу') >= 0?'d_street': 'd_house';
-                    const el = document.getElementById(first);
-                    if (el)el.focus();
-                    return; // заказ не уходит
-                }
-                // снимаем подсветку, если исправили
-                ['d_street',
-                    'd_house'].forEach(function(id) {
-                        const el = document.getElementById(id); if (el)el.classList.remove('err')});
-                pendingNum=+S.nextOrderNum || 1001; // номер, который получит этот заказ
-                try {
-                    _co4()}finally {
-                    setTimeout(function() {
-                        pendingNum = null
-                    },
-                        0)}
-            };
-
-            // --- 3. УВЕДОМЛЕНИЯ: подставляем номер заказа ---
-            const _push = pushNotif;
-            pushNotif = function(text) {
-                if (typeof text === 'string') {
-                    // «Заказ оформлен» — номер ещё не присвоен, берём зарезервированный
-                    if (pendingNum && text.indexOf('Заказ оформлен') >= 0) {
-                        text = text.replace('Заказ оформлен', 'Заказ №'+pendingNum+' оформлен');
-                    }
-                    // уведомления об уже существующих заказах: «Заказ от ДАТА» → «Заказ №N от ДАТА»
-                    (S.orders || []).forEach(function(o) {
-                        if (!o||!o.num)return;
-                        const full = 'Заказ от '+(o.date || '')+(o.time?' '+o.time: '');
-                        const short = 'Заказ от '+(o.date || '');
-                        if (text.indexOf(full) >= 0)text = text.split(full).join('Заказ №'+o.num+' от '+(o.date || '')+(o.time?' '+o.time: ''));
-                        else if (text.indexOf(short) >= 0)text = text.split(short).join('Заказ №'+o.num+' от '+(o.date || ''));
-                    });
-                }
-                return _push(text);
-            };
-
-            // --- 4. КОРЗИНА: подсказка и подсветка незаполненных полей ---
-            const _cartH3 = cartHtml;
-            cartHtml = function() {
-                let h = _cartH3();
-                const probs = addrProblems();
-                if (probs.length) {
-                    h = h.replace('id="d_street"', 'id="d_street" class="'+(probs[0].indexOf('улицу') >= 0?'err': '')+'"');
-                    h = h.replace('id="d_house"', 'id="d_house" class="'+(probs[0].indexOf('дом') >= 0?'err': '')+'"');
-                    const i = h.indexOf('<div class="sumbar">');
-                    if (i >= 0) {
-                        const hint = '<div style="font-size:12px;color:#e53935;font-weight:700;text-align:center;margin:0 0 10px">📍 Укажите '+probs.join(' и ')+' — без этого заказ не оформится</div>';
-                        h = h.slice(0, i)+hint+h.slice(i);
-                    }
-                }
-                return h;
-            };
-        })();
-    </script>
-    <script>
-        // ===== МОДУЛЬ: ЭКСПРЕСС ВСЕГДА ПЛАТНЫЙ (25 TJS, порог 200 TJS не действует) =====
-        (function() {
-            // --- 1. Восстановление цены экспресса после оформления ---
-            const _co6 = checkout;
-            checkout = function() {
-                const slot = window._slot || 'asap';
-                _co6();
-                const o = (S.orders || [])[0];
-                if (o && o.slot === 'asap') {
-                    const sub = (o.items || []).reduce(function(s, it) {
-                        return s+(+it.price || 0)*(+it.qty || 1)}, 0);
-                    o.fee = 25;
-                    o.total = sub+25;
-                    save();
-                }
-            };
-
-            // --- 2. Корзина: честный показ суммы с платным экспрессом ---
-            const _cartH5 = cartHtml;
-            cartHtml = function() {
-                let h = _cartH5();
-                const slot = window._slot || 'asap';
-                if (slot !== 'asap')return h;
-                const cart = (S.cart || []).filter(function(c) {
-                    return c && byId(c.id) && c.on !== false
-                });
-                const sub = cart.reduce(function(s, c) {
-                    return s+byId(c.id).price*c.qty
-                }, 0);
-                if (sub < FREE_DELIVERY_SUM)return h;
-                h = h.split('Доставка ('+slotName('asap')+')</span><span>бесплатно').join('Доставка ('+slotName('asap')+')</span><span>25 TJS');
-                h = h.split('Доставка — бесплатно!</div>').join('Доставка экспресс — 25 TJS (всегда платная)</div>');
-                const total = sub+25;
-                const tIdx = h.indexOf('<div class="total">');
-                if (tIdx >= 0) {
-                    const tEnd = h.indexOf('</div>', h.indexOf('</span>', tIdx));
-                    if (tEnd >= 0)h = h.slice(0, tIdx)+'<div class="total"><span>Итого</span><span>'+fmt(total)+' TJS (вкл. доставку — 25 TJS)</span></div>'+h.slice(tEnd+6);
-                }
-                h = h.replace(/<div class="freebn" style="background:#fff8e1[^>]*>.*?<\/div>/, '');
-                return h;
-            };
-
-            // --- 3. Трекинг и история: экспресс всегда «25 TJS» ---
-            const _track2 = trackingHtml;
-            trackingHtml = function() {
-                let h = _track2();
-                const o = (S.orders || [])[0];
-                if (o && o.slot === 'asap')h = h.split('доставка бесплатно').join('доставка 25 TJS');
-                return h;
-            };
-            const _ords2 = ordersHtmlInner;
-            ordersHtmlInner = function() {
-                let h = _ords2();
-                (S.orders || []).forEach(function(o) {
-                    if (o && o.slot === 'asap')h = h.split('('+slotName('asap')+' · бесплатно)').join('('+slotName('asap')+' · 25 TJS)');
-                });
-                return h;
-            };
-
-            // --- 4. После 17:00 — только завтра (используем глобальные функции отсечки) ---
-            window.afterCutoff = function() {
-                return !todayOpen()};
-        })();
-    </script>
-    <script>
-        // ===== МОДУЛЬ: ВЫБОР ВРЕМЕНИ ДОСТАВКИ (ЭКРАН) + КНОПКА ВСЕГДА ВНИЗУ — АВТОНОМНАЯ ВЕРСИЯ =====
-        (function() {
-            // --- Подстраховка: если модуль отсечки не встал, задаём правила сами ---
-            if (typeof window.nowMinutes !== 'function')window.nowMinutes = function() {
-                const d = new Date(); return d.getHours()*60+d.getMinutes()};
-            if (typeof window.todayOpen !== 'function')window.todayOpen = function() {
-                const m = nowMinutes(); return m >= 8*60 && m < 17*60
-            };
-            if (typeof window.pastSlot !== 'function')window.pastSlot = function(id) {
-                return id === 's10' && nowMinutes() >= 14*60
-            };
-            if (typeof window.fixSlot !== 'function')window.fixSlot = function() {
-                if (window._slot && ['asap', 's10', 's16'].indexOf(window._slot) >= 0&&!todayOpen()) {
-                    window._slot = 't10'; save(); return true
-                }
-                return false;
-            };
-            // свой справочник тарифов — не зависим от SLOTS
-            const TAR = {
-                asap: {
-                    n: '⚡ Экспресс — в течение 3 часов',
-                    d: 'в течение 3 часов',
-                    p: 25
-                },
-                s10: {
-                    n: '☀️ Сегодня 8:00–14:00',
-                    d: 'сегодня',
-                    p: 15
-                },
-                s16: {
-                    n: '🌤 Сегодня 14:00–22:00',
-                    d: 'сегодня',
-                    p: 15
-                },
-                t10: {
-                    n: '🌅 Завтра 8:00–16:00',
-                    d: 'завтра',
-                    p: 0
-                },
-                t16: {
-                    n: '🌆 Завтра 16:00–22:00',
-                    d: 'завтра',
-                    p: 0
-                }
-            };
-            // стиль: запас, чтобы закреплённая кнопка не закрывала контент
-            if (!document.getElementById('cartPadStyle')) {
-                const st = document.createElement('style'); st.id = 'cartPadStyle';
-                st.textContent = '#app{padding-bottom:280px}';
-                document.head.appendChild(st);
-            }
-            // текущая цена доставки: экспресс всегда 25, остальным действует порог 200 TJS
-            window.curFee = function(slot) {
-                const cart = (S.cart || []).filter(function(c) {
-                    return c && byId(c.id) && c.on !== false
-                });
-                const sub = cart.reduce(function(s, c) {
-                    return s+byId(c.id).price*c.qty
-                }, 0);
-                if (slot === 'asap')return 25;
-                let fee = slotPrice(slot);
-                if (fee > 0 && sub >= FREE_DELIVERY_SUM)fee = 0;
-                return fee;
-            };
-            function feeLbl(slot) {
-                const f = curFee(slot); return f === 0?'бесплатно': f+' TJS'
-            }
-
-            // --- 1. Корзина: строка «Когда доставить» вместо списка слотов ---
-            const _cartH8 = cartHtml;
-            cartHtml = function() {
-                fixSlot();
-                if (!window._slot)window._slot = 'pick';
-                let h = _cartH8();
-                const sIdx = h.indexOf('<div class="delivcard" style="margin-top:12px"><div class="t">🕐 На какое время заказать</div>');
-                if (sIdx >= 0) {
-                    const eIdx = h.indexOf('<div class="delivcard">', sIdx+20);
-                    if (eIdx > sIdx) {
-                        const isPick = window._slot === 'pick';
-                        const t = TAR[window._slot];
-                        const title = isPick?'Нажмите, чтобы выбрать': t.n+' · '+feeLbl(window._slot);
-                        h = h.slice(0, sIdx)
-                        +'<div class="delivcard" style="margin-top:12px;cursor:pointer" onclick="openSlotSheet()"><div class="t">🕐 Когда доставить <span style="color:#8a8f98;font-weight:400;font-size:11px">(изменить)</span></div>'
-                        +'<div style="font-size:14px;font-weight:800;color:'+(isPick?'#e53935': 'var(--pri)')+'">'+title+'</div></div>'
-                        +h.slice(eIdx);
-                    }
-                }
-                if (window._slot === 'pick') {
-                    h = h.split('Доставка ('+slotName('pick')+')</span><span>бесплатно').join('Доставка</span><span>выберите время 🕐');
-                    h = h.replace(/<div class="freebn"[^>]*>.*?<\/div>/, '<div class="freebn" style="background:#fff8e1;color:#8d6e00">🕐 Выберите время доставки — от 15 TJS</div>');
-                }
-                h = h.replace('<div class="sumbar">', '<div class="sumbar" style="position:fixed;bottom:64px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:60">');
-                // шторка открывается сама один раз — пока время не выбрано
-                if (window._slot === 'pick'&&!window._slotPrompted&&!document.getElementById('overlay').classList.contains('open')) {
-                    window._slotPrompted = true;
-                    setTimeout(function() {
-                        if (window._slot === 'pick')openSlotSheet()},
-                        150);
-                }
-                return h;
-            };
-
-            // --- 2. Экран выбора времени ---
-            window.openSlotSheet = function() {
-                function opt(id) {
-                    const t = TAR[id];
-                    if (!t)return '';
-                    const on = window._slot === id;
-                    const dis = (id === 's10' && pastSlot(id)) || (id !== 't10' && id !== 't16'&&!todayOpen());
-                    return '<div class="opt" style="'+(on?'border-color:var(--pri);background:#f4f8ff': (dis?'opacity:.45': ''))+'" '+(dis?'': 'onclick="pickSlot(\''+id+'\')"')+'>'
-                    +'<span style="flex:1">'+t.n+'<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">'+(t.p === 0?'завтра · бесплатно': t.d+' · '+t.p+' TJS')+'</span></span>'+(on?'<span style="color:var(--pri);font-weight:800">✓</span>': '')+'</div>';
-                }
-                let opts = '';
-                if (todayOpen()) {
-                    opts += '<div class="sgroup">СЕГОДНЯ</div>'+opt('asap')+opt('s10')+opt('s16');
-                } else {
-                    opts += '<div class="ahint">🌙 Приём заказов на сегодня — с 8:00 до 17:00. Доступна только доставка на завтра.</div>';
-                }
-                opts += '<div class="sgroup">ЗАВТРА</div>'+opt('t10')+opt('t16');
-                openSheet('<h3>🕐 Когда доставить</h3>'+opts);
-            };
-            window.pickSlot = function(id) {
-                window._slot = id;
-                window._slotPrompted = true;
-                closeSheet();
-                rerender();
-                toast('Время выбрано: '+TAR[id].n);
-            };
-
-            // --- 3. Оформление: без выбранного времени заказ не уходит ---
-            const _co7 = checkout;
-            checkout = function() {
-                if (!window._slot || window._slot === 'pick') {
-                    toast('Выберите время доставки 🕐'); openSlotSheet(); return
-                }
-                if (['asap', 's10', 's16'].indexOf(window._slot) >= 0&&!todayOpen()) {
-                    toast('На сегодня приём завершён (8:00–17:00) — выберите завтра 🌙'); window._slot = 't10'; save(); rerender(); return
-                }
-                _co7();
-            };
-        })();
-    </script>
-    <script>
-        // ===== МОДУЛЬ: СКВОЗНАЯ НУМЕРАЦИЯ ЗАКАЗОВ (НАЧИНАЯ С 1001) =====
-        (function() {
-            // --- 1. Инициализация счётчика, если нет ---
-            if (!S.nextOrderNum)S.nextOrderNum = 1001;
-
-            // --- 2. Присвоение номера в момент оформления ---
-            const _co8 = checkout;
-            checkout = function() {
-                _co8();
-                const o = (S.orders || [])[0];
-                if (o&&!o.num) {
-                    o.num = S.nextOrderNum;
-                    S.nextOrderNum++;
-                    save();
-                }
-            };
-
-            // --- 3. Отображение номера в трекинге (карточка текущего заказа) ---
-            const _track3 = trackingHtml;
-            trackingHtml = function() {
-                let h = _track3();
-                const o = (S.orders || [])[0];
-                if (o && o.num) {
-                    // ищем стандартное место, где может быть «Заказ от ...» и добавляем номер
-                    const re = /(Заказ от [^<]+)/g;
-                    h = h.replace(re, 'Заказ №'+o.num+' от $1');
-                    // если вообще нет упоминания даты — ставим просто номер
-                    if (h.indexOf('Заказ №')===-1) {
-                        h = h.replace('<div class="status">', '<div class="status"><span style="font-weight:700;color:var(--pri)">Заказ №'+o.num+'</span><br>');
-                    }
-                }
-                return h;
-            };
-
-            // --- 4. Отображение номера в истории заказов (все заказы) ---
-            const _ords3 = ordersHtmlInner;
-            ordersHtmlInner = function() {
-                let h = _ords3();
-                (S.orders || []).forEach(function(o) {
-                    if (!o||!o.num)return;
-                    // заменяем «Заказ от дата» на «Заказ №N от дата»
-                    const re = new RegExp('(Заказ от '+o.date+'(?: '+o.time+')?)', 'g');
-                    h = h.replace(re, 'Заказ №'+o.num+' от '+o.date+(o.time?' '+o.time: ''));
-                });
-                return h;
-            };
-
-            // --- 5. Отображение номера в админке (если есть список заказов) ---
-            // Если у вас админка выводит заказы через ordersHtmlInner — пункт 4 уже покрывает это.
-            // Если админка использует отдельный шаблон — найдите в нём строку вида «Заказ от...» и замените на «Заказ №... от...».
-
-            // --- 6. Уведомление с номером (через pushNotif) ---
-            const _push2 = pushNotif;
-            pushNotif = function(text) {
-                if (typeof text !== 'string')return _push2(text);
-                const o = (S.orders || [])[0];
-                // «Заказ оформлен» → «Заказ №N оформлен»
-                if (o && o.num && text.indexOf('Заказ оформлен') >= 0) {
-                    text = text.replace('Заказ оформлен', 'Заказ №'+o.num+' оформлен');
-                }
-                // «Ваш заказ принят» → «Ваш заказ №N принят»
-                if (o && o.num && text.indexOf('Ваш заказ принят') >= 0) {
-                    text = text.replace('Ваш заказ принят', 'Ваш заказ №'+o.num+' принят');
-                }
-                return _push2(text);
-            };
-        })();
-    </script>
-    <script>
-// ===== МОДУЛЬ: СЛОТ «СЕГОДНЯ 8:00–14:00» НЕДОСТУПЕН ПОСЛЕ 11:00 (менее 3 часов до конца окна) =====
-(function(){
-  // --- Вспомогательная функция: минуты от 00:00 ===
-  function nowMinutes() {
-    const d = new Date();
-    return d.getHours() * 60 + d.getMinutes();
-  }
-
-  // --- Проверка: слот s10 доступен только если до 14:00 >= 3 часа ===
-  window.slotAvailable_s10 = function() {
-    const now = nowMinutes();
-    const endSlot = 14 * 60;          // 14:00 в минутах
-    const minRemaining = endSlot - now;
-    return minRemaining >= 180;     // 180 минут = 3 часа
-  };
-
-  // --- Перехват отрисовки слотов (в том числе шторки выбора времени) ===
-  const _openSlotSheetOrig = window.openSlotSheet;
-  window.openSlotSheet = function() {
-    // Если оригинальной функции нет — ничего не делаем
-    if (!_openSlotSheetOrig) return;
-
-    _openSlotSheetOrig();
-
-    // После открытия шторки принудительно проверяем доступность s10
-    const isAvailable = slotAvailable_s10();
-    const el = document.querySelector('.opt[onclick*="s10"]');
-    if (el) {
-      if (!isAvailable) {
-        el.style.opacity = '0.45';
-        el.style.cursor = 'not-allowed';
-        // Убираем возможность клика
-        el.onclick = null;
-        el.removeAttribute('onclick');
-      } else {
-        // Возвращаем стиль, если вдруг был изменён
-        el.style.opacity = '';
-        el.style.cursor = '';
-      }
-    }
-  };
-
-  // --- Если используется старая отрисовка слотов в корзине (не шторка) ===
-  if (typeof window.cartHtml === 'function') {
-    const _cartH = window.cartHtml;
-    window.cartHtml = function() {
-      let h = _cartH();
-      // Ищем кнопку/строку со слотом s10 и блокируем, если менее 3 часов
-      const isAvailable = slotAvailable_s10();
-      if (!isAvailable) {
-        h = h.replace(
-          /🌤 Сегодня 14:00–22:00/g, // это просто заглушка, чтобы не ломать другие замены
-          '🌤 Сегодня 14:00–22:00'
-        );
-        // Конкретная замена для s10: если в вашем коде слот s10 выводится как «☀️ Сегодня 8:00–14:00»
-        h = h.replace(
-          /☀️ Сегодня 8:00–14:00[^<]*бесплатно/g,
-          '☀️ Сегодня 8:00–14:00 — недоступно (менее 3 ч до 14:00)'
-        );
-        h = h.replace(
-          /☀️ Сегодня 8:00–14:00[^<]*15 TJS/g,
-          '☀️ Сегодня 8:00–14:00 — недоступно (менее 3 ч до 14:00)'
-        );
-      }
-      return h;
-    };
-  }
-
-  // --- Защита оформления: если клиент всё-таки попытается выбрать s10 после 11:00 ===
-  const _checkoutOrig = window.checkout;
-  window.checkout = function() {
-    if (window._slot === 's10' && !slotAvailable_s10()) {
-      toast('Слот «Сегодня 8:00–14:00» закрыт: до 14:00 менее 3 часов. Выберите другой вариант.');
-      window._slot = 'pick'; // сброс к выбору
-      if (typeof openSlotSheet === 'function') openSlotSheet();
-      return;
-    }
-    if (_checkoutOrig) _checkoutOrig();
-  };
-})();
-</script>
 <script>
-// ===== МОДУЛЬ: СЛОТЫ «СЕГОДНЯ» НЕДОСТУПНЫ ЗА 3 ЧАСА ДО КОНЦА ОКНА =====
-// s10 (8:00–14:00) — недоступен после 11:00
-// s16 (14:00–22:00) — недоступен после 14:00 (3 часа до отсечки 17:00)
-(function(){
-  function nowMinutes(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+// ==================== МОДУЛЬ 1: ОТСЕЧКА СЛОТОВ (8:00–17:00) + ГЕОКОДИНГ ====================
+(function() {
+    const CUT_START = 8*60, CUT_END = 17*60;
+    window.nowMinutes = function() { const d = new Date(); return d.getHours()*60+d.getMinutes() };
+    window.todayOpen = function() { const m = nowMinutes(); return m >= CUT_START && m < CUT_END };
+    // Единые правила доступности слотов: окно дня + «за 3 часа до конца окна»
+    window.slotAvailable = function(id) {
+        if (id === 's10') return todayOpen() && nowMinutes() < 11*60; // s10 закрыт после 11:00
+        if (id === 's16') return todayOpen() && nowMinutes() < 14*60; // s16 закрыт после 14:00
+        if (id === 'asap') return todayOpen();
+        return true; // завтрашние — всегда
+    };
+    window.fixSlot = function() {
+        if (window._slot && !slotAvailable(window._slot)) { window._slot = 't10'; save(); return true }
+        return false;
+    };
 
-  // --- Единая проверка доступности «сегодняшних» слотов ---
-  window.slotAvailable=function(id){
-    if(id==='s10')return nowMinutes()<11*60; // до 14:00 >= 3 часов
-    if(id==='s16')return nowMinutes()<14*60; // до 17:00 >= 3 часов
-    return true; // завтрашние и экспресс не трогаем
-  };
-
-  // --- Шторка выбора времени: блокируем недоступные слоты ---
-  const _sheetOrig=window.openSlotSheet;
-  window.openSlotSheet=function(){
-    if(_sheetOrig)_sheetOrig();
-    document.querySelectorAll('.opt[onclick*="s10"],.opt[onclick*="s16"]').forEach(function(el){
-      if(el.onclick===null)return; // уже заблокирован
-      const m=el.getAttribute('onclick')||'';
-      const id=m.indexOf('s10')>=0?'s10':'s16';
-      if(!slotAvailable(id)){
-        el.style.opacity='0.45';
-        el.style.cursor='not-allowed';
-        el.setAttribute('data-oldclick',m);
-        el.removeAttribute('onclick');
-        const lbl=el.querySelector('span span')||el.querySelector('span');
-        if(lbl&&!el.getAttribute('data-marked')){
-          lbl.innerHTML+=' · <b style="color:#e53935">недоступно</b>';
-          el.setAttribute('data-marked','1');
+    // Корзина: скрытые слоты «сегодня» + строка геопоиска
+    const _cartH2 = cartHtml;
+    cartHtml = function() {
+        fixSlot();
+        let h = _cartH2();
+        const slot = window._slot || 'asap';
+        const todayIdx = h.indexOf('<div class="sgroup">СЕГОДНЯ</div>');
+        const tomIdx = h.indexOf('<div class="sgroup">ЗАВТРА</div>');
+        if (todayIdx >= 0 && tomIdx > todayIdx) {
+            let todayBlock;
+            if (todayOpen()) {
+                todayBlock = '<div class="sgroup">СЕГОДНЯ</div>'
+                + SLOTS.filter(s => s[2] === 'today').map(sl => '<button class="slotbtn'+(slot === sl[0]?' on': '')+'" onclick="window._slot=\''+sl[0]+'\';rerender()">'+sl[1]+'<small>'+(sl[4] > 0?sl[3]+' · '+sl[4]+' TJS': sl[3]+' · бесплатно')+'</small></button>').join('');
+            } else {
+                todayBlock = '<div class="sgroup">СЕГОДНЯ</div>'
+                + '<div class="ahint">🌙 Приём заказов на сегодня — с 8:00 до 17:00. Сейчас окно закрыто: доступна только доставка на завтра.</div>';
+            }
+            h = h.slice(0, todayIdx)+todayBlock+h.slice(tomIdx);
         }
-      }
-    });
-    // если выбранный слот закрылся — сбрасываем на выбор
-    if((window._slot==='s10'||window._slot==='s16')&&!slotAvailable(window._slot)){
-      window._slot='pick';
-      if(typeof save==='function')save();
-    }
-  };
-
-  // --- Корзина: помечаем недоступные слоты в старом списке (если он ещё выводится) ---
-  if(typeof window.cartHtml==='function'){
-    const _cartH=window.cartHtml;
-    window.cartHtml=function(){
-      let h=_cartH();
-      if(!slotAvailable('s10')){
-        h=h.replace(/☀️ Сегодня 8:00–14:00([^<]*)/g,'☀️ Сегодня 8:00–14:00 — недоступно$1');
-      }
-      if(!slotAvailable('s16')){
-        h=h.replace(/🌤 Сегодня 14:00–22:00([^<]*)/g,'🌤 Сегодня 14:00–22:00 — недоступно$1');
-      }
-      return h;
+        const streetIdx = h.indexOf('<div class="field" style="margin-bottom:8px"><input id="d_street"');
+        if (streetIdx >= 0) {
+            const geoBlock = '<div class="field" style="margin-bottom:10px"><label>🔎 Найти адрес на карте (Душанбе)</label>'
+            + '<input id="geo_q" placeholder="Например: пр. Рудаки 25" oninput="geoSuggest(this.value)" autocomplete="off">'
+            + '<div id="geo_res"></div></div>';
+            h = h.slice(0, streetIdx)+geoBlock+h.slice(streetIdx);
+        }
+        return h;
     };
-  }
 
-  // --- Оформление: не пускаем с закрытым слотом ---
-  const _checkoutOrig=window.checkout;
-  window.checkout=function(){
-    if((window._slot==='s10'||window._slot==='s16')&&!slotAvailable(window._slot)){
-      toast('Это окно уже закрыто — приём на сегодня до 17:00, выберите другое время 🕐');
-      window._slot='pick';
-      if(typeof save==='function')save();
-      if(typeof openSlotSheet==='function')openSlotSheet();
-      return;
+    // Геокодинг: подсказки адресов (OpenStreetMap Nominatim)
+    let _geoT = null;
+    window.geoSuggest = function(q) {
+        clearTimeout(_geoT);
+        const box = document.getElementById('geo_res');
+        q = (q || '').trim();
+        if (!box) return;
+        if (q.length < 4) { box.innerHTML = ''; return }
+        _geoT = setTimeout(function() {
+            const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=tj&q='+encodeURIComponent('Душанбе '+q);
+            fetch(url).then(r => r.json()).then(list => {
+                const b = document.getElementById('geo_res');
+                if (!b) return;
+                if (!list.length) { b.innerHTML = '<div class="ahint" style="margin-top:6px">Адрес не найден — введите улицу вручную</div>'; return }
+                window._geoList = list;
+                b.innerHTML = list.map(function(x, n) {
+                    return '<button class="slotbtn" style="margin-bottom:6px" onclick="geoPick('+n+')">'+x.display_name+'</button>'
+                }).join('');
+            }).catch(function() {
+                const b = document.getElementById('geo_res');
+                if (b) b.innerHTML = '<div class="ahint" style="margin-top:6px">Не удалось связаться с картами — проверьте интернет</div>';
+            });
+        }, 500);
+    };
+    window.geoPick = function(n) {
+        const x = (window._geoList || [])[n];
+        if (!x) return;
+        const a = x.address || {};
+        const o = addrObj();
+        o.street = a.road || a.pedestrian || a.residential || x.display_name.split(',')[0];
+        o.house = a.house_number || '';
+        o.geo = { lat: +x.lat, lon: +x.lon, name: x.display_name };
+        save(); rerender();
+        toast('Адрес найден: '+x.display_name.slice(0, 42)+'…');
+    };
+
+    // Оформление: контроль отсечки + координаты в заказ
+    const _co2 = checkout;
+    checkout = async function() {
+        const slot = window._slot || 'asap';
+        if (!slotAvailable(slot)) {
+            toast('На сегодня приём заказов завершён (8:00–17:00) — выберите завтра 🌙');
+            window._slot = 't10'; save(); rerender(); return;
+        }
+        const had = (S.cart || []).length;
+        await _co2();
+        if (!had || (S.cart || []).length) return;
+        const o = (S.orders || [])[0];
+        const ao = addrObj();
+        if (o && ao.geo) {
+            o.geo = { lat: ao.geo.lat, lon: ao.geo.lon };
+            o.geoName = ao.geo.name || '';
+            syncOrder(o);
+            save();
+        }
+    };
+})();
+
+// ==================== МОДУЛЬ 2: ВАЛИДАЦИЯ АДРЕСА + НОМЕР В УВЕДОМЛЕНИЯХ ====================
+(function() {
+    if (!document.getElementById('addrErrStyle')) {
+        const st = document.createElement('style'); st.id = 'addrErrStyle';
+        st.textContent = '.field input.err{border-color:#e53935!important;background:#fff5f5}';
+        document.head.appendChild(st);
     }
-    if(_checkoutOrig)_checkoutOrig();
-  };
+    window.addrProblems = function() {
+        const o = addrObj();
+        const p = [];
+        const st = (o.street || '').trim();
+        if (!st) p.push('улицу');
+        else if (st.length < 3) p.push('улицу (минимум 3 символа)');
+        if (!String(o.house || '').trim()) p.push('номер дома');
+        return p;
+    };
+    let pendingNum = null;
+    const _co4 = checkout;
+    checkout = async function() {
+        const probs = addrProblems();
+        if (probs.length) {
+            toast('Укажите: '+probs.join(' и ')+' 📍');
+            ['d_street','d_house'].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('err');
+            });
+            const first = probs[0].indexOf('улицу') >= 0 ? 'd_street' : 'd_house';
+            const el = document.getElementById(first);
+            if (el) el.focus();
+            return;
+        }
+        ['d_street','d_house'].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('err');
+        });
+        pendingNum = window._lastOrderNum || (+S.nextOrderNum || 1001);
+        try {
+            await _co4()
+        } finally {
+            setTimeout(function() { pendingNum = null }, 0)
+        }
+    };
+    const _push = pushNotif;
+    pushNotif = function(text) {
+        if (typeof text === 'string') {
+            if (pendingNum && text.indexOf('Заказ оформлен') >= 0) {
+                text = text.replace('Заказ оформлен', 'Заказ №'+pendingNum+' оформлен');
+            }
+            (S.orders || []).forEach(function(o) {
+                if (!o || !o.num) return;
+                const full = 'Заказ от '+(o.date || '')+(o.time ? ' '+o.time : '');
+                const short = 'Заказ от '+(o.date || '');
+                if (text.indexOf(full) >= 0) text = text.split(full).join('Заказ №'+o.num+' от '+(o.date || '')+(o.time ? ' '+o.time : ''));
+                else if (text.indexOf(short) >= 0) text = text.split(short).join('Заказ №'+o.num+' от '+(o.date || ''));
+            });
+        }
+        return _push(text);
+    };
+    const _cartH3 = cartHtml;
+    cartHtml = function() {
+        let h = _cartH3();
+        const probs = addrProblems();
+        if (probs.length) {
+            h = h.replace('id="d_street"', 'id="d_street" class="'+(probs[0].indexOf('улицу') >= 0?'err': '')+'"');
+            h = h.replace('id="d_house"', 'id="d_house" class="'+(probs[0].indexOf('дом') >= 0?'err': '')+'"');
+            const i = h.indexOf('<div class="sumbar">');
+            if (i >= 0) {
+                const hint = '<div style="font-size:12px;color:#e53935;font-weight:700;text-align:center;margin:0 0 10px">📍 Укажите '+probs.join(' и ')+' — без этого заказ не оформится</div>';
+                h = h.slice(0, i)+hint+h.slice(i);
+            }
+        }
+        return h;
+    };
+})();
+
+// ==================== МОДУЛЬ 3: ЭКСПРЕСС ВСЕГДА ПЛАТНЫЙ (25 TJS) ====================
+(function() {
+    const _co6 = checkout;
+    checkout = async function() {
+        const had = (S.cart || []).length;
+        await _co6();
+        if (!had || (S.cart || []).length) return;
+        const o = (S.orders || [])[0];
+        if (o && o.slot === 'asap') {
+            const sub = (o.items || []).reduce(function(s, it) {
+                return s+(+it.price || 0)*(+it.qty || 1)
+            }, 0);
+            o.fee = 25;
+            o.total = sub+25;
+            syncOrder(o);
+            save();
+        }
+    };
+    const _cartH5 = cartHtml;
+    cartHtml = function() {
+        let h = _cartH5();
+        const slot = window._slot || 'asap';
+        if (slot !== 'asap') return h;
+        const cart = (S.cart || []).filter(function(c) {
+            return c && byId(c.id) && c.on !== false
+        });
+        const sub = cart.reduce(function(s, c) {
+            return s+byId(c.id).price*c.qty
+        }, 0);
+        if (sub < FREE_DELIVERY_SUM) return h;
+        h = h.split('Доставка ('+slotName('asap')+')</span><span>бесплатно').join('Доставка ('+slotName('asap')+')</span><span>25 TJS');
+        h = h.split('Доставка — бесплатно!</div>').join('Доставка экспресс — 25 TJS (всегда платная)</div>');
+        const total = sub+25;
+        const tIdx = h.indexOf('<div class="total">');
+        if (tIdx >= 0) {
+            const tEnd = h.indexOf('</div>', h.indexOf('</span>', tIdx));
+            if (tEnd >= 0) h = h.slice(0, tIdx)+'<div class="total"><span>Итого</span><span>'+fmt(total)+' TJS (вкл. доставку — 25 TJS)</span></div>'+h.slice(tEnd+6);
+        }
+        h = h.replace(/<div class="freebn" style="background:#fff8e1[^>]*>.*?<\/div>/, '');
+        return h;
+    };
+    const _track2 = trackingHtml;
+    trackingHtml = function() {
+        let h = _track2();
+        const o = (S.orders || [])[0];
+        if (o && o.slot === 'asap') h = h.split('доставка бесплатно').join('доставка 25 TJS');
+        return h;
+    };
+    const _ords2 = ordersHtmlInner;
+    ordersHtmlInner = function() {
+        let h = _ords2();
+        (S.orders || []).forEach(function(o) {
+            if (o && o.slot === 'asap') h = h.split('('+slotName('asap')+' · бесплатно)').join('('+slotName('asap')+' · 25 TJS)');
+        });
+        return h;
+    };
+    window.afterCutoff = function() { return !todayOpen() };
+})();
+
+// ==================== МОДУЛЬ 4: ВЫБОР ВРЕМЕНИ ДОСТАВКИ (ЭКРАН) ====================
+(function() {
+    if (typeof window.pastSlot !== 'function') window.pastSlot = function(id) {
+        return id === 's10' && nowMinutes() >= 14*60
+    };
+    const TAR = {
+        asap: { n: '⚡ Экспресс — в течение 3 часов', d: 'в течение 3 часов', p: 25 },
+        s10:  { n: '☀️ Сегодня 8:00–14:00', d: 'сегодня', p: 15 },
+        s16:  { n: '🌤 Сегодня 14:00–22:00', d: 'сегодня', p: 15 },
+        t10:  { n: '🌅 Завтра 8:00–16:00', d: 'завтра', p: 0 },
+        t16:  { n: '🌆 Завтра 16:00–22:00', d: 'завтра', p: 0 }
+    };
+    if (!document.getElementById('cartPadStyle')) {
+        const st = document.createElement('style'); st.id = 'cartPadStyle';
+        st.textContent = '#app{padding-bottom:280px}';
+        document.head.appendChild(st);
+    }
+    window.curFee = function(slot) {
+        const cart = (S.cart || []).filter(function(c) {
+            return c && byId(c.id) && c.on !== false
+        });
+        const sub = cart.reduce(function(s, c) {
+            return s+byId(c.id).price*c.qty
+        }, 0);
+        if (slot === 'asap') return 25;
+        let fee = slotPrice(slot);
+        if (fee > 0 && sub >= FREE_DELIVERY_SUM) fee = 0;
+        return fee;
+    };
+    function feeLbl(slot) {
+        const f = curFee(slot); return f === 0 ? 'бесплатно' : f+' TJS'
+    }
+    const _cartH8 = cartHtml;
+    cartHtml = function() {
+        fixSlot();
+        if (!window._slot) window._slot = 'pick';
+        let h = _cartH8();
+        const sIdx = h.indexOf('<div class="delivcard" style="margin-top:12px"><div class="t">🕐 На какое время заказать</div>');
+        if (sIdx >= 0) {
+            const eIdx = h.indexOf('<div class="delivcard">', sIdx+20);
+            if (eIdx > sIdx) {
+                const isPick = window._slot === 'pick';
+                const t = TAR[window._slot];
+                const title = isPick ? 'Нажмите, чтобы выбрать' : t.n+' · '+feeLbl(window._slot);
+                h = h.slice(0, sIdx)
+                + '<div class="delivcard" style="margin-top:12px;cursor:pointer" onclick="openSlotSheet()"><div class="t">🕐 Когда доставить <span style="color:#8a8f98;font-weight:400;font-size:11px">(изменить)</span></div>'
+                + '<div style="font-size:14px;font-weight:800;color:'+(isPick ? '#e53935' : 'var(--pri)')+'">'+title+'</div></div>'
+                + h.slice(eIdx);
+            }
+        }
+        if (window._slot === 'pick') {
+            h = h.split('Доставка ('+slotName('pick')+')</span><span>бесплатно').join('Доставка</span><span>выберите время 🕐');
+            h = h.replace(/<div class="freebn"[^>]*>.*?<\/div>/, '<div class="freebn" style="background:#fff8e1;color:#8d6e00">🕐 Выберите время доставки — от 15 TJS</div>');
+        }
+        h = h.replace('<div class="sumbar">', '<div class="sumbar" style="position:fixed;bottom:64px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:60">');
+        if (window._slot === 'pick' && !window._slotPrompted && !document.getElementById('overlay').classList.contains('open')) {
+            window._slotPrompted = true;
+            setTimeout(function() {
+                if (window._slot === 'pick') openSlotSheet()
+            }, 150);
+        }
+        return h;
+    };
+    window.openSlotSheet = function() {
+        function opt(id) {
+            const t = TAR[id];
+            if (!t) return '';
+            const on = window._slot === id;
+            const dis = (id !== 't10' && id !== 't16' && !slotAvailable(id));
+            return '<div class="opt" style="'+(on ? 'border-color:var(--pri);background:#f4f8ff' : (dis ? 'opacity:.45' : ''))+'" '+(dis ? '' : 'onclick="pickSlot(\''+id+'\')"')+'>'
+            + '<span style="flex:1">'+t.n+'<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">'+(t.p === 0 ? 'завтра · бесплатно' : t.d+' · '+t.p+' TJS')+'</span></span>'+(on ? '<span style="color:var(--pri);font-weight:800">✓</span>' : '')+'</div>';
+        }
+        let opts = '';
+        if (todayOpen()) {
+            opts += '<div class="sgroup">СЕГОДНЯ</div>'+opt('asap')+opt('s10')+opt('s16');
+        } else {
+            opts += '<div class="ahint">🌙 Приём заказов на сегодня — с 8:00 до 17:00. Доступна только доставка на завтра.</div>';
+        }
+        opts += '<div class="sgroup">ЗАВТРА</div>'+opt('t10')+opt('t16');
+        openSheet('<h3>🕐 Когда доставить</h3>'+opts);
+    };
+    window.pickSlot = function(id) {
+        window._slot = id;
+        window._slotPrompted = true;
+        closeSheet();
+        rerender();
+        toast('Время выбрано: '+TAR[id].n);
+    };
+    const _co7 = checkout;
+    checkout = async function() {
+        if (!window._slot || window._slot === 'pick') {
+            toast('Выберите время доставки 🕐'); openSlotSheet(); return
+        }
+        if (['asap','s10','s16'].indexOf(window._slot) >= 0 && !todayOpen()) {
+            toast('На сегодня приём завершён (8:00–17:00) — выберите завтра 🌙');
+            window._slot = 't10'; save(); rerender(); return
+        }
+        await _co7();
+    };
+})();
+
+// ==================== МОДУЛЬ 5: СКВОЗНАЯ НУМЕРАЦИЯ ЗАКАЗОВ (с 1001) ====================
+(function() {
+    if (!S.nextOrderNum) S.nextOrderNum = 1001;
+    const _co8 = checkout;
+    checkout = async function() {
+        await _co8();
+        const o = (S.orders || [])[0];
+        if (o && !o.num) {
+            o.num = S.nextOrderNum;
+            S.nextOrderNum++;
+            syncOrder(o);
+            save();
+        }
+    };
+    const _track3 = trackingHtml;
+    trackingHtml = function() {
+        let h = _track3();
+        const o = (S.orders || [])[0];
+        if (o && o.num) {
+            h = h.replace(/Заказ от ([^<]+)/g, function(m) {
+                return 'Заказ №'+o.num+' от '+m.replace(/^Заказ от /, '');
+            });
+            if (h.indexOf('Заказ №') === -1) {
+                h = h.replace('<div class="status">', '<div class="status"><span style="font-weight:700;color:var(--pri)">Заказ №'+o.num+'</span><br>');
+            }
+        }
+        return h;
+    };
+    const _ords3 = ordersHtmlInner;
+    ordersHtmlInner = function() {
+        let h = _ords3();
+        (S.orders || []).forEach(function(o) {
+            if (!o || !o.num) return;
+            const re = new RegExp('Заказ от '+o.date+'(?: '+o.time+')?', 'g');
+            h = h.replace(re, 'Заказ №'+o.num+' от '+o.date+(o.time ? ' '+o.time : ''));
+        });
+        return h;
+    };
+    const _push2 = pushNotif;
+    pushNotif = function(text) {
+        if (typeof text !== 'string') return _push2(text);
+        const o = (S.orders || [])[0];
+        if (o && o.num && text.indexOf('Заказ оформлен') >= 0) {
+            text = text.replace('Заказ оформлен', 'Заказ №'+o.num+' оформлен');
+        }
+        if (o && o.num && text.indexOf('Ваш заказ принят') >= 0) {
+            text = text.replace('Ваш заказ принят', 'Ваш заказ №'+o.num+' принят');
+        }
+        return _push2(text);
+    };
+})();
+
+// ==================== МОДУЛЬ 6: СЛОТЫ «СЕГОДНЯ» — БЛОКИРОВКА ПОСЛЕ ОТМЕТКИ ====================
+(function() {
+    const _sheet = window.openSlotSheet;
+    window.openSlotSheet = function() {
+        if (_sheet) _sheet();
+        document.querySelectorAll('.opt[onclick*="s10"],.opt[onclick*="s16"]').forEach(function(el) {
+            if (el.getAttribute('data-marked') === '1') return;
+            const m = el.getAttribute('onclick') || '';
+            const id = m.indexOf('s10') >= 0 ? 's10' : 's16';
+            if (!slotAvailable(id)) {
+                el.style.opacity = '0.45';
+                el.style.cursor = 'not-allowed';
+                el.removeAttribute('onclick');
+                const lbl = el.querySelector('span span') || el.querySelector('span');
+                if (lbl) lbl.innerHTML += ' · <b style="color:#e53935">недоступно</b>';
+                el.setAttribute('data-marked', '1');
+            }
+        });
+        if ((window._slot === 's10' || window._slot === 's16') && !slotAvailable(window._slot)) {
+            window._slot = 'pick';
+            if (typeof save === 'function') save();
+        }
+    };
+    if (typeof window.cartHtml === 'function') {
+        const _cartH = window.cartHtml;
+        window.cartHtml = function() {
+            let h = _cartH();
+            if (!slotAvailable('s10')) {
+                h = h.replace(/☀️ Сегодня 8:00–14:00([^<]*)/g, '☀️ Сегодня 8:00–14:00 — недоступно$1');
+            }
+            if (!slotAvailable('s16')) {
+                h = h.replace(/🌤 Сегодня 14:00–22:00([^<]*)/g, '🌤 Сегодня 14:00–22:00 — недоступно$1');
+            }
+            return h;
+        };
+    }
+    const _coGuard = window.checkout;
+    window.checkout = async function() {
+        if ((window._slot === 's10' || window._slot === 's16') && !slotAvailable(window._slot)) {
+            toast('Это окно уже закрыто — приём на сегодня до 17:00, выберите другое время 🕐');
+            window._slot = 'pick';
+            if (typeof save === 'function') save();
+            if (typeof openSlotSheet === 'function') openSlotSheet();
+            return;
+        }
+        if (_coGuard) await _coGuard();
+    };
+})();
+
+// ==================== МОДУЛЬ 7: КОЛЛ-ЦЕНТР + ФАРМАЦЕВТ-КОНСУЛЬТАНТ ====================
+(function() {
+    const PHARM_PHONE = '+992000000000'; // ← ЗАМЕНИТЕ на номер колл-центра аптеки
+    const WA_PHONE = '992000000000';     // ← ЗАМЕНИТЕ на WhatsApp аптеки (без +)
+    const CONS_KEY = 'apteka_consults';
+    const HOURS = '8:00–20:00';
+    function onDuty() { const d = new Date(); return d.getHours() >= 8 && d.getHours() < 20 }
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+    function loadC() { try { return JSON.parse(localStorage.getItem(CONS_KEY)) || [] } catch (e) { return [] } }
+    function saveC(a) { localStorage.setItem(CONS_KEY, JSON.stringify(a)) }
+
+    if (!document.getElementById('consFAB')) {
+        const b = document.createElement('button');
+        b.id = 'consFAB';
+        b.innerHTML = '☎️<span id="consBadge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;line-height:18px;font-weight:700"></span>';
+        b.style.cssText = 'position:fixed;bottom:76px;right:12px;z-index:70;width:48px;height:48px;border-radius:24px;border:none;background:#7b3fe4;color:#fff;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer';
+        b.onclick = openHelp;
+        document.body.appendChild(b);
+    }
+    window.openHelp = function() {
+        let h = '<h3>☎️ Справка и консультации</h3>';
+        h += onDuty() ? '' : '<div class="ahint">🌙 Фармацевт на связи '+HOURS+'. Вопрос можно оставить сейчас — ответим с открытием.</div>';
+        h += '<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="tel:'+PHARM_PHONE+'">'
+        + '<span style="flex:1">📞 Позвонить в аптеку<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">'+PHARM_PHONE+' · '+HOURS+'</span></span></a>';
+        h += '<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="https://wa.me/'+WA_PHONE+'" target="_blank">'
+        + '<span style="flex:1">💬 WhatsApp аптеки<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">отвечаем в течение 15 минут</span></span></a>';
+        h += '<div class="opt" onclick="askForm()"><span style="flex:1">💊 Спросить фармацевта<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">дозировка, совместимость, замена</span></span></div>';
+        h += '<div class="opt" onclick="myConsults()"><span style="flex:1">📋 Мои вопросы<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">история и ответы</span></span></div>';
+        openSheet(h);
+    };
+    window.askForm = function() {
+        openSheet('<h3>💊 Вопрос фармацевту</h3>'
+        + '<div class="ahint">Опишите, что подсказать: препарат, дозировку, совместимость или замену. Ответ придёт в приложение, а при необходимости фармацевт позвонит.</div>'
+        + '<input id="q_phone" placeholder="Ваш телефон (необязательно)" inputmode="tel" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit">'
+        + '<textarea id="q_text" placeholder="Ваш вопрос…" style="width:100%;box-sizing:border-box;min-height:90px;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit;resize:vertical"></textarea>'
+        + '<div class="ahint" style="font-size:11px">Консультация не заменяет назначение врача.</div>'
+        + '<button class="btn" style="width:100%;margin-top:8px" onclick="sendQ()">Отправить вопрос</button>');
+    };
+    window.sendQ = function() {
+        const t = (document.getElementById('q_text').value || '').trim();
+        if (t.length < 5) { toast('Опишите вопрос подробнее'); return }
+        const a = loadC();
+        const seq = +(localStorage.getItem('apteka_consults_seq') || 0)+1;
+        localStorage.setItem('apteka_consults_seq', seq);
+        a.push({ id: seq, phone: (document.getElementById('q_phone').value || '').trim(), text: t, ts: Date.now(), status: 'new', reply: '' });
+        saveC(a);
+        closeSheet();
+        pushNotif('Вопрос №'+seq+' принят. Фармацевт ответит в приложении ('+HOURS+')');
+    };
+    window.myConsults = function() {
+        const a = loadC();
+        if (!a.length) { openSheet('<h3>📋 Мои вопросы</h3><div class="ahint">Пока вопросов нет — задайте первый 💊</div>'); return }
+        let h = '<h3>📋 Мои вопросы</h3>';
+        a.slice().reverse().forEach(function(c) {
+            const d = new Date(c.ts);
+            h += '<div class="opt" style="display:block">'
+            + '<div style="font-weight:700">Вопрос №'+c.id+' <span style="font-weight:400;color:#8a8f98;font-size:11px">'+d.toLocaleDateString('ru')+' '+d.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })+'</span></div>'
+            + '<div style="font-size:13px;margin-top:4px">'+esc(c.text)+'</div>';
+            if (c.reply) h += '<div style="margin-top:6px;background:#f4f8ff;border-radius:8px;padding:8px;font-size:13px"><b>Фармацевт:</b> '+esc(c.reply)+'</div>';
+            else h += '<div style="margin-top:6px;color:#8a8f98;font-size:12px">⏳ Ждём ответа фармацевта</div>';
+            h += '</div>';
+        });
+        openSheet(h);
+        let changed = false;
+        a.forEach(function(c) { if (c.status === 'answered') { c.status = 'read'; changed = true } });
+        if (changed) saveC(a);
+    };
+    setInterval(function() {
+        const a = loadC();
+        let changed = false;
+        a.forEach(function(c) {
+            if (c.status === 'answered' && !c.notified) {
+                c.notified = true; changed = true;
+                pushNotif('💊 Ответ фармацевта на вопрос №'+c.id+': '+c.reply);
+            }
+        });
+        if (changed) saveC(a);
+        const unread = a.filter(function(c) { return c.status === 'answered' }).length;
+        const b = document.getElementById('consBadge');
+        if (b) { b.style.display = unread ? 'block' : 'none'; b.textContent = unread }
+    }, 8000);
 })();
 </script>
-<script>
-// ===== МОДУЛЬ: КОЛЛ-ЦЕНТР + ФАРМАЦЕВТ-КОНСУЛЬТАНТ =====
-(function(){
-const PHARM_PHONE='+992000000000'; // ← ЗАМЕНИТЕ на номер колл-центра аптеки
-const WA_PHONE='992000000000';     // ← ЗАМЕНИТЕ на WhatsApp аптеки (без +)
-const CONS_KEY='apteka_consults';
-const HOURS='8:00–20:00';
-function onDuty(){const d=new Date();return d.getHours()>=8&&d.getHours()<20}
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function loadC(){try{return JSON.parse(localStorage.getItem(CONS_KEY))||[]}catch(e){return[]}}
-function saveC(a){localStorage.setItem(CONS_KEY,JSON.stringify(a))}
 
-// --- Плавающая кнопка ---
-if(!document.getElementById('consFAB')){
- const b=document.createElement('button');
- b.id='consFAB';
- b.innerHTML='☎️<span id="consBadge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;line-height:18px;font-weight:700"></span>';
- b.style.cssText='position:fixed;bottom:76px;right:12px;z-index:70;width:48px;height:48px;border-radius:24px;border:none;background:#7b3fe4;color:#fff;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer';
- b.onclick=openHelp;
- document.body.appendChild(b);
-}
-
-// --- Главное меню справки ---
-window.openHelp=function(){
- let h='<h3>☎️ Справка и консультации</h3>';
- h+=onDuty()?'':'<div class="ahint">🌙 Фармацевт на связи '+HOURS+'. Вопрос можно оставить сейчас — ответим с открытием.</div>';
- h+='<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="tel:'+PHARM_PHONE+'">'
- +'<span style="flex:1">📞 Позвонить в аптеку<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">'+PHARM_PHONE+' · '+HOURS+'</span></span></a>';
- h+='<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="https://wa.me/'+WA_PHONE+'" target="_blank">'
- +'<span style="flex:1">💬 WhatsApp аптеки<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">отвечаем в течение 15 минут</span></span></a>';
- h+='<div class="opt" onclick="askForm()"><span style="flex:1">💊 Спросить фармацевта<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">дозировка, совместимость, замена</span></span></div>';
- h+='<div class="opt" onclick="myConsults()"><span style="flex:1">📋 Мои вопросы<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">история и ответы</span></span></div>';
- openSheet(h);
-};
-
-// --- Форма вопроса ---
-window.askForm=function(){
- openSheet('<h3>💊 Вопрос фармацевту</h3>'
- +'<div class="ahint">Опишите, что подсказать: препарат, дозировку, совместимость или замену. Ответ придёт в приложение, а при необходимости фармацевт позвонит.</div>'
- +'<input id="q_phone" placeholder="Ваш телефон (необязательно)" inputmode="tel" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit">'
- +'<textarea id="q_text" placeholder="Ваш вопрос…" style="width:100%;box-sizing:border-box;min-height:90px;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit;resize:vertical"></textarea>'
- +'<div class="ahint" style="font-size:11px">Консультация не заменяет назначение врача.</div>'
- +'<button class="btn" style="width:100%;margin-top:8px" onclick="sendQ()">Отправить вопрос</button>');
-};
-window.sendQ=function(){
- const t=(document.getElementById('q_text').value||'').trim();
- if(t.length<5){toast('Опишите вопрос подробнее');return}
- const a=loadC();
- const seq=+(localStorage.getItem('apteka_consults_seq')||0)+1;
- localStorage.setItem('apteka_consults_seq',seq);
- a.push({id:seq,phone:(document.getElementById('q_phone').value||'').trim(),text:t,ts:Date.now(),status:'new',reply:''});
- saveC(a);
- closeSheet();
- pushNotif('Вопрос №'+seq+' принят. Фармацевт ответит в приложении ('+HOURS+')');
-};
-
-// --- Мои вопросы (с ответами) ---
-window.myConsults=function(){
- const a=loadC();
- if(!a.length){openSheet('<h3>📋 Мои вопросы</h3><div class="ahint">Пока вопросов нет — задайте первый 💊</div>');return}
- let h='<h3>📋 Мои вопросы</h3>';
- a.slice().reverse().forEach(function(c){
-  const d=new Date(c.ts);
-  h+='<div class="opt" style="display:block">'
-  +'<div style="font-weight:700">Вопрос №'+c.id+' <span style="font-weight:400;color:#8a8f98;font-size:11px">'+d.toLocaleDateString('ru')+' '+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'</span></div>'
-  +'<div style="font-size:13px;margin-top:4px">'+esc(c.text)+'</div>';
-  if(c.reply)h+='<div style="margin-top:6px;background:#f4f8ff;border-radius:8px;padding:8px;font-size:13px"><b>Фармацевт:</b> '+esc(c.reply)+'</div>';
-  else h+='<div style="margin-top:6px;color:#8a8f98;font-size:12px">⏳ Ждём ответа фармацевта</div>';
-  h+='</div>';
- });
- openSheet(h);
- // помечаем ответы прочитанными — фармацевт это увидит
- let changed=false;
- a.forEach(function(c){if(c.status==='answered'){c.status='read';changed=true}});
- if(changed)saveC(a);
-};
-
-// --- Уведомление об ответе + красная точка на кнопке ---
-setInterval(function(){
- const a=loadC();
- let changed=false;
- a.forEach(function(c){
-  if(c.status==='answered'&&!c.notified){
-   c.notified=true;changed=true;
-   pushNotif('💊 Ответ фармацевта на вопрос №'+c.id+': '+c.reply);
-  }
- });
- if(changed)saveC(a);
- const unread=a.filter(function(c){return c.status==='answered'}).length;
- const b=document.getElementById('consBadge');
- if(b){b.style.display=unread?'block':'none';b.textContent=unread}
-},8000);
-})();
-</script>
-<script>
+ <script>
 // ===== МОДУЛЬ: СВЯЗЬ С SUPABASE (отправка заказов + живой трекинг) =====
 (function() {
 
     // ---------- 1. ОТПРАВКА ЗАКАЗА В БАЗУ ----------
+    // Базовая checkout() сама нумерует (db.rpc) и вставляет заказ в базу.
+    // Здесь: функция syncOrder (обновление существующего заказа в базе) и
+    // страховка — если базовая отправка сорвалась из-за сети, дособираем.
+    window.syncOrder = async function(o) {
+        if (!o || !o.num) return;
+        try {
+            const r = await db.from('orders').update({ status: String(o.status), data: o }).eq('num', o.num);
+            if (r.error) throw r.error;
+        } catch(e) { console.warn('syncOrder:', e.message || e); }
+    };
     const _coSync = checkout;
     checkout = async function() {
-        // если заказ заведомо не пройдёт внутренние проверки — не тратим запрос к базе,
-        // просто отдаём управление цепочке (она сама покажет, что исправить)
-        const probs = window.addrProblems ? addrProblems() : [];
-        if (probs.length) return _coSync();
-        if (!window._slot || window._slot === 'pick') return _coSync();
-
-        // рецепт: без фото внутренняя проверка тоже не пропустит
-        const sel = (S.cart || []).filter(c => c && c.on !== false && byId(c.id));
-        const rxNeed = sel.filter(c => isRx(c.id));
-        if (rxNeed.length && (!S.rxDraft || !S.rxDraft.photos.length)) return _coSync();
-
-        // берём номер из базы, чтобы у админки и клиента номера совпадали
-        try {
-            const r = await db.from('orders').select('num').order('num', { ascending: false }).limit(1);
-            const mx = (r.data && r.data[0] && r.data[0].num) || 1000;
-            S.nextOrderNum = mx + 1;
-            save();
-        } catch(e) {
-            // база недоступна — номер возьмётся локальный, заказ всё равно создастся
-        }
-
-        _coSync();
-
+        const had = (S.cart || []).length;
+        await _coSync();
+        if (!had || (S.cart || []).length) return;
         const o = (S.orders || [])[0];
         if (!o || !o.num) return;
         try {
-            const res = await db.from('orders').insert({ num: o.num, status: String(o.status), data: o });
-            if (res.error) throw res.error;
+            const chk = await db.from('orders').select('num').eq('num', o.num).limit(1);
+            if (chk.error || !chk.data || !chk.data.length) {
+                const res = await db.from('orders').insert({ num: o.num, status: String(o.status), data: o });
+                if (res.error) throw res.error;
+                toast('Заказ сохранён локально — уйдёт в аптеку, когда появится сеть');
+            }
         } catch(e) {
             console.error(e);
-            toast('Заказ сохранён локально — уйдёт в аптеку, когда появится сеть');
         }
     };
 
@@ -3368,7 +3225,7 @@ setInterval(function(){
         const phone = S.profile.phone || '';
         if (!phone) return;
         try {
-            const res = await db.from('orders').select('*').order('id', { ascending: false });
+            const res = await db.from('orders').select('*').eq('data->>phone', phone).order('id', { ascending: false });
             if (res.error) return;
             let changed = false;
             (res.data || []).forEach(function(r) {
@@ -3427,6 +3284,114 @@ setInterval(function(){
     setTimeout(syncFromCloud, 1500);
 })();
 </script>
+<script>
+// ===== ОБЛАЧНОЕ ХРАНИЛИЩЕ ПО ТЕЛЕФОНУ: профиль, корзина, избранное, уведомления =====
+// Ключ — номер телефона (тот же, что в SMS-авторизации), а не Supabase-сессия.
+// Один аккаунт = одна корзина и один профиль на всех устройствах.
+// Заказы в общую базу отправляет checkout(), трекинг статусов — модуль выше.
+(function(){
+  var PUSH_DELAY = 2500, pushT = null, syncing = false;
 
+  function myPhone(){
+    try {
+      return (S && S.profile && S.profile.phone) || localStorage.getItem(AUTH_KEY) || '';
+    } catch(e){ return (S && S.profile && S.profile.phone) || ''; }
+  }
+
+  function schedulePush(){ clearTimeout(pushT); pushT = setTimeout(pushAll, PUSH_DELAY); }
+
+  function notifKey(n){ return (n.date||'')+'|'+(n.time||'')+'|'+(n.text||''); }
+
+  function snapshot(){
+    return { profile: S.profile, cart: S.cart, fav: S.fav, notifs: S.notifs, savedAt: Date.now() };
+  }
+
+  function apply(cloud){
+    if(!cloud)return;
+    // Корзина: если здесь пусто — забираем облачную (вход с нового устройства)
+    if(Array.isArray(cloud.cart) && cloud.cart.length && !(S.cart||[]).length){
+      S.cart = cloud.cart.filter(Boolean)
+        .filter(function(c){ return typeof c.id === 'number' && DB.find(function(p){ return p.id === c.id; }); })
+        .map(function(c){ return { id: c.id, qty: Math.max(1, (+c.qty || 1)), on: c.on !== false }; });
+      if (typeof updateBadge === 'function') updateBadge();
+      if (currentTab === 'cart') rerender();
+    }
+    // Избранное: объединяем без повторов
+    (cloud.fav||[]).forEach(function(f){
+      if(typeof f === 'number' && DB.find(function(p){ return p.id === f; }) && S.fav.indexOf(f) < 0)S.fav.push(f);
+    });
+    // Уведомления: объединяем без повторов
+    var nseen = {}; S.notifs.forEach(function(n){ nseen[notifKey(n)] = 1; });
+    (cloud.notifs||[]).forEach(function(n){ if(n && !nseen[notifKey(n)])S.notifs.push(n); });
+    // Профиль: облачные непустые поля дополняют локальные (имя, адрес — с любого устройства)
+    if(cloud.profile && typeof cloud.profile === 'object'){
+      ['name','city','address','entrance','floor'].forEach(function(k){
+        if(cloud.profile[k] && !S.profile[k]) S.profile[k] = cloud.profile[k];
+      });
+      if(!S.profile.name && cloud.profile.name) S.profile.name = cloud.profile.name;
+    }
+    save();
+  }
+
+  async function pull(){
+    var phone = myPhone();
+    if(!phone)return;
+    try{
+      var r = await db.from('cloud_state').select('data').eq('user_id', phone).maybeSingle();
+      if(r.error)throw r.error;
+      if(r.data && r.data.data)apply(r.data.data);
+    }catch(e){ console.warn('cloud pull:', e.message || e); }
+  }
+
+  async function pushAll(){
+    var phone = myPhone();
+    if(!phone || syncing)return;
+    syncing = true;
+    try{
+      var r = await db.from('cloud_state').upsert(
+        { user_id: phone, data: snapshot(), updated_at: new Date().toISOString() },
+        { onConflict: 'user_id' });
+      if(r.error)throw r.error;
+    }catch(e){ console.warn('cloud push:', e.message || e); }
+    syncing = false;
+  }
+
+  // Экспорт: авторизация и старт используют эти функции
+  window.cloudPull = pull;
+  window.cloudPush = pushAll;
+
+  // каждое локальное сохранение ставит в очередь отправку в облако
+  const _baseSave = save;
+  save = function(){ _baseSave(); schedulePush(); };
+})();
+</script>
+<script>
+// ---------- СТАРТ ----------
+currentTab = 'home'; render('home');
+if (!isAuthed())authOverlay();
+else (async function(){
+    // Возвращающийся пользователь: вход без SMS, если сессия сохранена на устройстве
+    try {
+        if (!S.profile.phone) S.profile.phone = localStorage.getItem(AUTH_KEY) || '';
+    } catch (e) {}
+    // Дополняем профиль данными из общей базы profiles (имя, адрес — с любого устройства)
+    try {
+        var r = await db.from('profiles').select('name,city,address,entrance,floor').eq('phone', S.profile.phone).maybeSingle();
+        if (r && r.data) {
+            if (!S.profile.name && r.data.name) S.profile.name = r.data.name;
+            ['city','address','entrance','floor'].forEach(function(k){
+                if (!S.profile[k] && r.data[k]) S.profile[k] = r.data[k];
+            });
+            save();
+        }
+    } catch (e) {}
+    if (window.upsertProfile) upsertProfile(S.profile);
+    if (window.cloudPull) { try { await window.cloudPull(); } catch (e) {} }
+    rerender();
+})();
+if (location.hash === '#admin')openAdminCode();
+
+</script>
 </body>
 </html>
+  

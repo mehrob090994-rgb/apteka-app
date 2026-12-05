@@ -1,0 +1,7 @@
+open ftp://u3748338:SruSjxsiCM540KV8@server20.hosting.reg.ru/
+option batch continue
+option passive on
+cd /www/ateka.site
+rm .git
+ls
+exit
