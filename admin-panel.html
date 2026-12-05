@@ -167,6 +167,30 @@
             border-top: 1px solid var(--line); padding: 8px 12px; text-align: center;
             font-size: 11px; color: var(--mut)
         }
+    
+        /* ===== АДАПТИВ: компьютер ===== */
+        @media (min-width: 960px) {
+            .wrap { max-width: 1100px }
+            #modal .box { max-width: 680px }
+            header { padding: 14px 24px }
+            header b { font-size: 18px }
+            .tabs { padding: 0 24px 10px }
+            .search, .frow, .netwarn { margin-left: 24px; margin-right: 24px }
+            .card { padding: 16px }
+            .tbl { font-size: 13px }
+            .tbl th { font-size: 12px }
+            .btn { font-size: 13px; padding: 9px 16px }
+        }
+        /* ===== АДАПТИВ: маленькие телефоны ===== */
+        @media (max-width: 420px) {
+            header { padding: 10px }
+            header b { font-size: 14px }
+            .wrap { padding: 0 8px }
+            .card { padding: 10px }
+            .mrow { flex-wrap: wrap }
+            .mrow > div { min-width: 45% }
+            .tbl { font-size: 11px }
+        }
     </style>
 
     <!-- ===== SUPABASE: подключаем РАНЬШЕ всего кода ===== -->
@@ -316,6 +340,7 @@ var PROD_TABLES = ['products', 'product', 'items', 'drugs', 'medicines', 'goods'
 var USER_TABLES = ['profiles', 'users', 'clients', 'accounts', 'user_profiles'];
 var CONS_TABLES = ['consultations', 'cons', 'questions', 'appeals'];
 var FILT_ST = '', FILT_SORT = 'new';
+var PROD_PAGE = 0, PROD_Q = '', PROD_TOTAL = 0, PROD_PER = 50;
 
 // из числа клиента (0..7) или строки → имя статуса админки
 function statusToAdmin(n) {
@@ -348,12 +373,49 @@ async function loadAll() {
         try { ORDERS = JSON.parse(localStorage.getItem('apteka_orders_cache')) || []; } catch(e2) { ORDERS = []; }
         document.getElementById('netwarn').style.display = 'block';
     }
-    await loadProducts();
-    await loadUsers();
-    await loadCouriers();
-    await detectLogTable();
+    await Promise.all([
+        loadProducts().catch(function(e) { console.error('Товары:', e); }),
+        loadUsers().catch(function(e) { console.error('Пользователи:', e); }),
+        loadCouriers().catch(function(e) { console.error('Курьеры:', e); }),
+        detectLogTable().catch(function(e) { console.error('Журнал:', e); })
+    ]);
 }
 function loadMore() { ORD_LIMIT += 200; render(); }
+
+// ---------- Товары: загрузка из базы с пагинацией ----------
+async function loadProducts(page) {
+    if (typeof page !== 'number') page = PROD_PAGE;
+    if (!PRODUCTS_TABLE) {
+        for (var i = 0; i < PROD_TABLES.length; i++) {
+            var t = PROD_TABLES[i];
+            var probe = await db.from(t).select('id').limit(1);
+            if (!probe.error) { PRODUCTS_TABLE = t; break; }
+            if (probe.error && probe.error.code !== '42P01') { PRODUCTS_TABLE = t; break; }
+        }
+    }
+    if (!PRODUCTS_TABLE) { PRODUCTS = []; PROD_TOTAL = 0; return; }
+    var cnt = await db.from(PRODUCTS_TABLE).select('id', { count: 'exact', head: true });
+    PROD_TOTAL = (cnt && cnt.count) || 0;
+    var res = await db.from(PRODUCTS_TABLE).select('*').order('id', { ascending: true })
+        .range(page * PROD_PER, (page + 1) * PROD_PER - 1);
+    if (res.error) { console.error('Товары не читаются:', res.error); PRODUCTS = []; return; }
+    PRODUCTS = res.data || [];
+    PROD_PAGE = page;
+}
+function searchProducts() {
+    var el = document.getElementById('pq');
+    PROD_Q = el ? el.value.trim() : '';
+    loadProducts(0).then(renderProducts).catch(function(e) { console.error('Поиск товаров:', e); });
+}
+// следующий артикул ATK-xxx по максимальному номеру в загруженных товарах
+function nextProductId() {
+    var max = 0;
+    PRODUCTS.forEach(function(p) {
+        var m = String(p.sku || '').match(/(\d+)\s*$/);
+        if (m) { var n = parseInt(m[1], 10); if (n > max) max = n; }
+    });
+    return max + 1;
+}
 
 // ==================== ТОВАРЫ (полный редактор) ====================
 function renderProducts() {
@@ -408,6 +470,18 @@ function renderProducts() {
 }
 
 // форма товара в модальном окне: все поля таблицы products
+
+// какое поле картинки реально есть в таблице products
+function imageKeyOf() {
+    var cands = ['image', 'img', 'photo', 'image_url', 'picture'];
+    var sample = PRODUCTS[0] || null;
+    if (sample) {
+        for (var i = 0; i < cands.length; i++) if (sample[cands[i]] !== undefined) return cands[i];
+        return null;
+    }
+    return 'image';
+}
+
 function editProduct(id) {
     if (!SESSION) return;
     var p = id ? PRODUCTS.find(function(x) { return String(x.id) === String(id); }) : null;
@@ -437,6 +511,14 @@ function editProduct(id) {
         +'<div style="flex:0 0 80px"><label>Отзывов</label><input id="pf_rev" type="number" value="'+v('reviews_count')+'"></div></div>'
         +'<div style="margin-top:8px"><label>Описание</label><textarea id="pf_desc" class="ta">'+v('description')+'</textarea></div>'
         +'<div style="margin-top:8px"><label>Ключевые слова (через ;)</label><input id="pf_kw" value="'+v('keywords')+'"></div>'
+        +'<div style="margin-top:8px"><label>Фото товара</label>'
+        +'<div style="display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap">'
+        +'<input type="file" id="pf_file" accept="image/*" style="font-size:12px;max-width:260px" onchange="uploadPhoto(\'pf_file\',\'pf_img\')">'
+        +'<img id="pf_imgprev" alt="" src="'+v('image')+'" style="height:56px;width:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)'+(v('image') ? '' : ';display:none')+'">'
+        +'</div>'
+        +(imageKeyOf() ? '<input id="pf_img" type="hidden" value="'+v('image')+'">'
+          : '<div class="meta" style="margin-top:4px">⚠ В таблице products нет колонки для фото. SQL для добавления — в инструкции ниже.</div>')
+        +'</div>'
         +'<label style="display:block;margin-top:10px;font-size:13px"><input type="checkbox" id="pf_active"'+(p && p.is_active === false ? '' : ' checked')+'> Показывать на витрине</label>'
         +'<div class="mrow" style="margin-top:12px">'
         +'<button class="btn btn-p" style="flex:1" onclick="saveProduct('+(p ? esc(p.id) : 0)+')">Сохранить</button>'
@@ -471,6 +553,13 @@ async function saveProduct(id) {
         row.id = nextProductId();
         res = await db.from('products').insert(row);
         addLog('Добавлен товар: ' + name);
+    }
+    if (res.error && /does not exist/i.test(res.error.message || '') && imgKey && imgVal) {
+        // колонки для фото в базе нет — сохраняем товар без неё
+        delete row[imgKey];
+        res = id ? await db.from('products').update(row).eq('id', id)
+                 : await db.from('products').insert(row);
+        if (!res.error) toast('Товар сохранён, но фото не записано: в таблице products нет колонки image');
     }
     if (res.error) { toast('Ошибка сохранения: ' + res.error.message); return; }
     closeModal();
@@ -511,7 +600,9 @@ async function uploadPhoto(fileInputId, targetInputId) {
         if (up.error) { toast('Ошибка загрузки: ' + up.error.message); return; }
         var pub = db.storage.from('products').getPublicUrl(name);
         document.getElementById(targetInputId).value = pub.data.publicUrl;
-        toast('Фото загружено ✔ Ссылка вставлена в поле «Фото»');
+        var pv = document.getElementById('pf_imgprev');
+        if (pv) { pv.src = pub.data.publicUrl; pv.style.display = ''; }
+        toast('Фото загружено ✔ сохраните товар, чтобы закрепить его');
     } catch (e) {
         toast('Ошибка: ' + (e.message || e));
     }
