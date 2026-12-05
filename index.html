@@ -919,6 +919,18 @@
             background: linear-gradient(135deg,#43a047,#2e7d32)!important;
             box-shadow: 0 4px 12px rgba(46,125,50,.3)!important
         }
+        /* Фильтры-пилюли каталога */
+        .fpillbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+        .fpillbar::-webkit-scrollbar{display:none}
+        .fpill{flex-shrink:0;border:1.5px solid #dfe4ea;background:#fff;border-radius:20px;
+            padding:7px 13px;font-size:12px;font-weight:700;color:#444;cursor:pointer;white-space:nowrap}
+        .fpill.on{background:var(--pri2);border-color:var(--pri2);color:#fff}
+        /* Значки на карточке товара */
+        .ptags{position:absolute;bottom:7px;right:7px;display:flex;gap:4px}
+        .ptag{font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px;color:#fff}
+        .tg-hit{background:#ff7043}
+        .tg-new{background:#43a047}
+        .tg-pop{background:#8e24aa}
     </style>
 </head>
 <body>
@@ -1079,7 +1091,8 @@
                 country: x.country || '', price: +x.price || 0, old: +x.old || 0,
                 img: x.img || '', description: x.description || '',
                 rating: +x.rating || 0, reviews: +x.reviews_count || 0,
-                sku: x.sku || '', otc: x.dispensation_type || ''
+                sku: x.sku || '', otc: x.dispensation_type || '',
+                is_hit: !!x.is_hit, is_new: !!x.is_new, popular: !!x.popular
             };
         }
 
@@ -1510,9 +1523,13 @@
             const inCart = S.cart.some(c => c.id === p.id);
             const st = stockOf(p.id);
             const stk = st === 0?'<span class="stockout">Нет в наличии</span>': (st <= 5?'<span class="stkbadge">Осталось '+st+' шт</span>': '');
+            const fl = pFlag(p);
+            const tags = (fl.hit?'<span class="ptag tg-hit">🔥</span>':'')
+                +(fl.isNew?'<span class="ptag tg-new">NEW</span>':'')
+                +(fl.pop?'<span class="ptag tg-pop">⭐</span>':'');
             const analogs = analogsOf(p);
             return '<div class="ptile" onclick="openProduct('+p.id+')">'
-            +'<div class="pimg" style="background:'+grad(p.cat)+'">'+p.em+stk
+            +'<div class="pimg" style="background:'+grad(p.cat)+'">'+p.em+stk+(tags?'<div class="ptags">'+tags+'</div>':'')
             +'<button class="sharebtn" onclick="event.stopPropagation();shareProduct(byId('+p.id+'))" title="Поделиться">🔗</button>'
             +'<button class="heartbtn" onclick="event.stopPropagation();toggleFav('+p.id+')" title="В избранное">'+fav+'</button></div>'
             +'<div class="pname">'+p.name+'</div>'
@@ -1619,9 +1636,10 @@
             const ql = (q || '').trim().toLowerCase();
             if (!ql)return '';
             if (!SR_RES)SR_RES = DB.filter(p => ((p.name+' '+p.subst+' '+p.brand).toLowerCase().includes(ql)));
-            const shown = SR_RES.slice(0, SR_LIMIT);
-            const rest = SR_RES.length - shown.length;
-            return '<h2 class="h2">Найдено: '+SR_RES.length+'</h2><div class="grid">'+(SR_RES.length?shown.map(p => cardHtml(p)).join(''): '<div class="empty">Ничего не нашлось 🤷</div>')+'</div>'
+            const filt = applyPfilter(SR_RES);
+            const shown = filt.slice(0, SR_LIMIT);
+            const rest = filt.length - shown.length;
+            return '<h2 class="h2">Найдено: '+filt.length+'</h2><div class="grid">'+(filt.length?shown.map(p => cardHtml(p)).join(''): '<div class="empty">Ничего не нашлось 🤷</div>')+'</div>'
             +(rest > 0?'<button class="okbtn" style="margin:6px 0 16px" onclick="searchMore(\''+(boxId || 'results')+'\')">Показать ещё '+Math.min(24, rest)+'</button>': '');
         }
         function runSearch(q, boxId) {
@@ -1660,12 +1678,58 @@
             const box = document.getElementById(boxId || 'results');
             if (box)box.innerHTML = searchResultHtml(q, boxId || 'results');
         }
+        // ---------- ФИЛЬТРЫ КАТАЛОГА (рецепт/хиты/новинки/популярные) ----------
+        function otcIsRx(v){
+            if(!v)return false;
+            v = String(v);
+            if(/без рецепта/i.test(v))return false;
+            return /по рецепту|\brx\b/i.test(v);
+        }
+        function pFlag(p){
+            return {
+                rx: otcIsRx(p.otc) || isRx(p.id),
+                hit: !!p.is_hit || p.old > 0,
+                isNew: !!p.is_new,
+                pop: !!p.popular
+            };
+        }
+        var PFILTER = '';
+        function pillBarHtml(prefix){
+            var defs = [['','Все'],['rx','📜 По рецепту'],['otc','💊 Без рецепта'],
+                ['hit','🔥 Хиты'],['new','✨ Новинки'],['pop','⭐ Популярные']];
+            return '<div class="fpillbar">'+defs.map(function(d){
+                return '<button class="fpill'+(PFILTER===d[0]?' on':'')+
+                '" onclick="setPfilter(\''+d[0]+'\',\''+prefix+'\')">'+d[1]+'</button>';
+            }).join('')+'</div>';
+        }
+        function setPfilter(f, prefix){
+            PFILTER = (PFILTER===f)?'':f;
+            var qel = document.getElementById('q');
+            var q = qel ? qel.value.trim() : '';
+            if(prefix==='cat' && (typeof currentView==='undefined' || currentView==='catalog') && q){
+                window._pq = q; runSearch(q, 'results'); return;
+            }
+            if(prefix==='home' && q){ runSearch(q, 'hresults'); return; }
+            rerender();
+        }
+        function applyPfilter(list){
+            if(!PFILTER)return list;
+            return list.filter(function(p){
+                var f = pFlag(p);
+                if(PFILTER==='rx')return f.rx;
+                if(PFILTER==='otc')return !f.rx;
+                if(PFILTER==='hit')return f.hit;
+                if(PFILTER==='new')return f.isNew;
+                if(PFILTER==='pop')return f.pop;
+                return true;
+            });
+        }
         function homeHtml() {
-            const hits = DB.filter(p => p.old > 0).slice(0, 8);
-            const nov = DB.slice().reverse().slice(0, 8);
+            let hits = applyPfilter(DB.filter(p => pFlag(p).hit)); if (!hits.length)hits = DB.filter(p => p.old > 0).slice(0, 8);
+            let nov = applyPfilter(DB.filter(p => pFlag(p).isNew)); if (!nov.length)nov = DB.slice().reverse().slice(0, 8);
             const act = activeOrder();
             return '<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="q" placeholder="Найти …" oninput="homeSearch(this.value)"><button class="clear" onclick="document.getElementById(\'q\').value=\'\';homeSearch(\'\')">✕</button></div></div>'
-            +'<div id="hresults"></div>'
+            +pillBarHtml('home')+'<div id="hresults"></div>'
             +(act?orderCardHtml(act): '')
             +'<h2 class="h2">Хиты продаж</h2><div class="row">'+hits.map(p => cardHtml(p)).join('')+'</div>'
             +'<h2 class="h2">Новинки</h2><div class="row">'+nov.map(p => cardHtml(p)).join('')+'</div>';
@@ -1673,10 +1737,10 @@
                 function homeSearch(q) {
             runSearch(q, 'hresults')}
         function catalogHtml() {
-            return '<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="q" placeholder="Найти" oninput="doSearch(this.value)"><button class="clear" onclick="document.getElementById(\'q\').value=\'\';doSearch(\'\')">✕</button></div><button class="icbtn" onclick="openSearch()" title="Голос и сканер">🎤</button></div>'
-            +'<div id="results"></div>'
+            return '<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="q" value="'+(window._pq || '')+'" placeholder="Найти" oninput="doSearch(this.value)"><button class="clear" onclick="document.getElementById(\'q\').value=\'\';doSearch(\'\')">✕</button></div><button class="icbtn" onclick="openSearch()" title="Голос и сканер">🎤</button></div>'
+            +pillBarHtml('cat')+'<div id="results"></div>'
             +'<div class="catgrid">'+CATS.map(c => '<div class="cattile" onclick="openCat(\''+c.id+'\')"><span class="em">'+c.em+'</span>'+c.name+'</div>').join('')+'</div>'
-            +'<h2 class="h2">Популярные товары</h2><div class="grid">'+DB.filter(p => p.old > 0).slice(0, 6).map(p => cardHtml(p)).join('')+'</div>';
+            +'<h2 class="h2">Популярные товары</h2><div class="grid">'+applyPfilter(DB).filter(p => pFlag(p).pop || p.old > 0).slice(0, 6).map(p => cardHtml(p)).join('')+'</div>';
         }
                 function doSearch(q) {
             runSearch(q, 'results')}
@@ -1693,16 +1757,18 @@
             if (!CATS.find(x => x.id === curCat))curCat = CATS[0].id;
             const c = CATS.find(x => x.id === curCat);
             const q = (window._catq || '').trim().toLowerCase();
-            const all = DB.filter(p => p.cat === curCat && (!q || p.name.toLowerCase().includes(q)));
+            let all = DB.filter(p => p.cat === curCat && (!q || p.name.toLowerCase().includes(q)));
+            all = applyPfilter(all);
             const qv = (window._catq || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
             return '<div class="topbar"><button class="ic" onclick="show(\'catalog\')">←</button><h1>'+c.em+' '+c.name+'</h1></div>'
             +'<div class="searchrow"><div class="sinput"><span class="lupa">🔍</span><input id="cq" value="'+qv+'" placeholder="Найти в категории" oninput="filterCat(this.value)"><button class="clear" onclick="window._catq=\'\';document.getElementById(\'cq\').value=\'\';filterCat(\'\')">✕</button></div></div>'
-            +'<div class="grid" id="catgrid">'+catItemsHtml(all)+'</div>';
+            +pillBarHtml('cat')+'<div class="grid" id="catgrid">'+catItemsHtml(all)+'</div>';
         }
         function filterCat(q) {
             window._catq = q || '';
             q = (window._catq || '').trim().toLowerCase();
-            const all = DB.filter(p => p.cat === curCat && (!q || p.name.toLowerCase().includes(q)));
+            let all = DB.filter(p => p.cat === curCat && (!q || p.name.toLowerCase().includes(q)));
+            all = applyPfilter(all);
             const box = document.getElementById('catgrid');
             if (box)box.innerHTML = all.length?catItemsHtml(all): '<div class="empty">В категории ничего не нашлось 🤷</div>';
         }
@@ -2424,6 +2490,8 @@ function authLogout() {
                 11: 1, 12: 1, 19: 1
             };
             window.isRx = function(id) {
+                const p = byId(id);
+                if (p && p.otc)return otcIsRx(p.otc);
                 return !!RX_IDS[id]};
 
             // Черновик фото рецепта (переживает закрытие приложения и плохую связь)
@@ -2470,8 +2538,8 @@ function authLogout() {
                     if (cur.length+added >= 3) {
                         done++; next(); return
                     }
-                    if (f.size > 5*1024*1024) {
-                        toast(f.name+' — больше 5 МБ 📏'); done++; next(); return
+                    if (f.size > 25*1024*1024) {
+                        toast(f.name+' — больше 25 МБ 📏'); done++; next(); return
                     }
                     rxDownscale(f).then(function(d) {
                         if (d) {
@@ -3594,7 +3662,7 @@ if (location.hash === '#admin')openAdminCode();
         };
         files.forEach(function(f, fi) {
             if (item.photos.length + added >= 3) { done++; fin(); return; }
-            if (f.size > 5 * 1024 * 1024) { toast(f.name + ' — больше 5 МБ 📏'); done++; fin(); return; }
+            if (f.size > 25 * 1024 * 1024) { toast(f.name + ' — больше 25 МБ 📏'); done++; fin(); return; }
             downscale(f).then(function(d) {
                 if (!d) { done++; fin(); return; }
                 uploadPhoto(d, item.code, fi).then(function(u) {
