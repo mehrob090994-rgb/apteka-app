@@ -1089,7 +1089,7 @@
                 form: x.form || '', dose: x.dosage || '', pack: x.pack || '',
                 shelf: x.expiry || '', storage: x.storage_conditions || '',
                 country: x.country || '', price: +x.price || 0, old: +x.old || 0,
-                img: x.img || '', description: x.description || '',
+               img: x.image || x.img || '', description: x.description || '',
                 rating: +x.rating || 0, reviews: +x.reviews_count || 0,
                 sku: x.sku || '', otc: x.dispensation_type || '',
                 is_hit: !!x.is_hit, is_new: !!x.is_new, popular: !!x.popular
@@ -3795,6 +3795,67 @@ if (location.hash === '#admin')openAdminCode();
     adminHtmlInner = function() {
         return _admH2() + rxClinHtml();
     };
+})();
+</script>
+<script>
+// ===== МОДУЛЬ: ФОТО ТОВАРОВ НА ВИТРИНЕ (карточки · страница товара · корзина) =====
+(function() {
+    // <img> товара: заполняет блок целиком; если не загрузился — убирается, остаётся эмодзи
+    function imgTag(url) {
+        return '<img src="' + String(url || '').replace(/"/g, '&quot;') + '" alt="" loading="lazy" '
+            + 'style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover" '
+            + 'onerror="this.remove()">';
+    }
+    function withStyle(attrs, extra) {
+        if (/style="[^"]*"/.test(attrs)) return attrs.replace(/style="([^"]*)"/, 'style="$1;' + extra + '"');
+        return attrs + ' style="' + extra + '"';
+    }
+
+    // --- 1. Карточки в сетках и лентах: Главная, Каталог, Категория, Избранное, поиск ---
+    if (typeof cardHtml === 'function') {
+        const _card = cardHtml;
+        cardHtml = function(p, extra) {
+            let h = _card(p, extra);
+            if (p && p.img) h = h.replace(/<div class="pimg"([^>]*)>([\s\S]*?)<\/div>/, function(m, attrs, inner) {
+                const kept = (inner.match(/<(?:span class="(?:stockout|stkbadge)"|button class="(?:heartbtn|sharebtn)")[\s\S]*?<\/(?:span|button)>/g) || []).join('');
+                return '<div class="pimg"' + withStyle(attrs, 'overflow:hidden') + '>' + imgTag(p.img) + kept + '</div>';
+            });
+            return h;
+        };
+    }
+
+    // --- 2. Большая картинка на странице товара ---
+    if (typeof productHtml === 'function') {
+        const _prod = productHtml;
+        productHtml = function() {
+            let h = _prod();
+            const p = byId(curProd);
+            if (p && p.img) h = h.replace(/<div class="pdbig"([^>]*)>([\s\S]*?)<\/div>/, function(m, attrs, inner) {
+                const badges = (inner.match(/<span class="stockout"[\s\S]*?<\/span>/g) || []).join('');
+                return '<div class="pdbig"' + withStyle(attrs, 'overflow:hidden') + '>' + imgTag(p.img) + badges + '</div>';
+            });
+            return h;
+        };
+    }
+
+    // --- 3. Миниатюры в корзине ---
+    if (typeof cartHtml === 'function') {
+        const _cart = cartHtml;
+        cartHtml = function() {
+            let h = _cart();
+            h = h.replace(/<div class="cimg"([^>]*)>([^<]*)<\/div><div style="flex:1"><div style="font-size:13px;font-weight:600;line-height:1.3">([^<]+)<\/div>/g,
+                function(m, attrs, em, name) {
+                    const p = DB.find(function(x) { return x && x.img && x.name === name; });
+                    if (!p) return m;
+                    return '<div class="cimg"' + withStyle(attrs, 'position:relative;overflow:hidden') + '>' + imgTag(p.img) + '</div>'
+                        + '<div style="flex:1"><div style="font-size:13px;font-weight:600;line-height:1.3">' + name + '</div>';
+                });
+            return h;
+        };
+    }
+
+    // перерисовать текущий экран сразу после старта
+    setTimeout(function() { try { rerender(); } catch (e) {} }, 50);
 })();
 </script>
 
