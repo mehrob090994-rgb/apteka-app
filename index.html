@@ -3343,93 +3343,89 @@ function authLogout() {
     };
 })();
 
-// ==================== МОДУЛЬ 7: КОЛЛ-ЦЕНТР + ФАРМАЦЕВТ-КОНСУЛЬТАНТ ====================
+// ==================== МОДУЛЬ 7: КОЛЛ-ЦЕНТР ФАРМАЦЕВТ-КОНСУЛЬТАНТ ====================
 (function() {
-    const PHARM_PHONE = '+992905959435'; 
-    const WA_PHONE = '992905959435';    
-    const CONS_KEY = 'apteka_consults';
-    const HOURS = '9:00–18:00';
-    function onDuty() { const d = new Date(); return d.getHours() >= 8 && d.getHours() < 20 }
-    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
-    function loadC() { try { return JSON.parse(localStorage.getItem(CONS_KEY)) || [] } catch (e) { return [] } }
-    function saveC(a) { localStorage.setItem(CONS_KEY, JSON.stringify(a)) }
+  const PHARM_PHONE = '+992905959435';
+  const WA_PHONE    = '992905959435';
+  const HOURS       = '8:00–20:00';
 
-    if (!document.getElementById('consFAB')) {
-        const b = document.createElement('button');
-        b.id = 'consFAB';
-        b.innerHTML = '☎️<span id="consBadge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;line-height:18px;font-weight:700"></span>';
-        b.style.cssText = 'position:fixed;bottom:76px;right:12px;z-index:70;width:48px;height:48px;border-radius:24px;border:none;background:#7b3fe4;color:#fff;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer';
-        b.onclick = openHelp;
-        document.body.appendChild(b);
+  function onDuty() {
+    const d = new Date();
+    return d.getHours() >= 8 && d.getHours() < 20;
+  }
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  function loadC() { try { return JSON.parse(localStorage.getItem('apteka_consults')) || [] } catch (e) { return [] } }
+
+  window.updateBadge = function() {
+    const badge = document.getElementById('consBadge');
+    if (!badge) return;
+    const n = loadC().filter(function(c) { return c.status !== 'answered' }).length;
+    badge.style.display = n ? 'block' : 'none';
+    badge.textContent = n;
+  };
+
+  if (!document.getElementById('consFAB')) {
+    const b = document.createElement('button');
+    b.id = 'consFAB';
+    b.innerHTML = '☎️<span id="consBadge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;line-height:18px;font-weight:700"></span>';
+    b.style.cssText = 'position:fixed;bottom:76px;right:12px;z-index:70;width:48px;height:48px;border-radius:24px;border:none;background:#7b3fe4;color:#fff;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer';
+    b.onclick = openHelp;
+    document.body.appendChild(b);
+  }
+  updateBadge();
+
+  window.openHelp = function() {
+    let h = '<h3>☎️ Справка и консультации</h3>';
+    if (!onDuty()) {
+      h += '<div class="ahint">🌙 Фармацевт на связи ' + HOURS + '. Вопрос можно оставить сейчас — ответим с открытием.</div>';
     }
-    window.openHelp = function() {
-        let h = '<h3>☎️ Справка и консультации</h3>';
-        h += onDuty() ? '' : '<div class="ahint">🌙 Фармацевт на связи '+HOURS+'. Вопрос можно оставить сейчас — ответим с открытием.</div>';
-        h += '<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="tel:'+PHARM_PHONE+'">'
-        + '<span style="flex:1">📞 Позвонить в аптеку<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">'+PHARM_PHONE+' · '+HOURS+'</span></span></a>';
-        h += '<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="https://wa.me/'+WA_PHONE+'" target="_blank">'
-        + '<span style="flex:1">💬 WhatsApp аптеки<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">отвечаем в течение 15 минут</span></span></a>';
-        h += '<div class="opt" onclick="askForm()"><span style="flex:1">💊 Спросить фармацевта<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">дозировка, совместимость, замена</span></span></div>';
-        h += '<div class="opt" onclick="myConsults()"><span style="flex:1">📋 Мои вопросы<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">история и ответы</span></span></div>';
-        openSheet(h);
-    };
-    window.askForm = function() {
-        openSheet('<h3>💊 Вопрос фармацевту</h3>'
-        + '<div class="ahint">Опишите, что подсказать: препарат, дозировку, совместимость или замену. Ответ придёт в приложение, а при необходимости фармацевт позвонит.</div>'
-        + '<input id="q_phone" placeholder="Ваш телефон (необязательно)" inputmode="tel" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit">'
-        + '<textarea id="q_text" placeholder="Ваш вопрос…" style="width:100%;box-sizing:border-box;min-height:90px;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit;resize:vertical"></textarea>'
-        + '<div class="ahint" style="font-size:11px">Консультация не заменяет назначение врача.</div>'
-        + '<button class="btn" style="width:100%;margin-top:8px" onclick="sendQ()">Отправить вопрос</button>');
-    };
-    window.sendQ = function() {
-        const t = (document.getElementById('q_text').value || '').trim();
-        if (t.length < 5) { toast('Опишите вопрос подробнее'); return }
-        const a = loadC();
-        const seq = +(localStorage.getItem('apteka_consults_seq') || 0)+1;
-        localStorage.setItem('apteka_consults_seq', seq);
-        a.push({ id: seq, phone: (document.getElementById('q_phone').value || '').trim(), text: t, ts: Date.now(), status: 'new', reply: '' });
-        saveC(a);
-        closeSheet();
-        pushNotif('Вопрос №'+seq+' принят. Фармацевт ответит в приложении ('+HOURS+')');
-    };
-    window.myConsults = function() {
-        const a = loadC();
-        if (!a.length) { openSheet('<h3>📋 Мои вопросы</h3><div class="ahint">Пока вопросов нет — задайте первый 💊</div>'); return }
-        let h = '<h3>📋 Мои вопросы</h3>';
-        a.slice().reverse().forEach(function(c) {
-            const d = new Date(c.ts);
-            h += '<div class="opt" style="display:block">'
-            + '<div style="font-weight:700">Вопрос №'+c.id+' <span style="font-weight:400;color:#8a8f98;font-size:11px">'+d.toLocaleDateString('ru')+' '+d.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })+'</span></div>'
-            + '<div style="font-size:13px;margin-top:4px">'+esc(c.text)+'</div>';
-            if (c.reply) h += '<div style="margin-top:6px;background:#f4f8ff;border-radius:8px;padding:8px;font-size:13px"><b>Фармацевт:</b> '+esc(c.reply)+'</div>';
-            else h += '<div style="margin-top:6px;color:#8a8f98;font-size:12px">⏳ Ждём ответа фармацевта</div>';
-            h += '</div>';
-        });
-        openSheet(h);
-        let changed = false;
-        a.forEach(function(c) { if (c.status === 'answered') { c.status = 'read'; changed = true } });
-        if (changed) saveC(a);
-    };
-    setInterval(function() {
-        const a = loadC();
-        let changed = false;
-        a.forEach(function(c) {
-            if (c.status === 'answered' && !c.notified) {
-                c.notified = true; changed = true;
-                pushNotif('💊 Ответ фармацевта на вопрос №'+c.id+': '+c.reply);
-            }
-        });
-        if (changed) saveC(a);
-        const unread = a.filter(function(c) { return c.status === 'answered' }).length;
-        const b = document.getElementById('consBadge');
-        if (b) { b.style.display = unread ? 'block' : 'none'; b.textContent = unread }
-    }, 8000);
+    h += '<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="tel:' + PHARM_PHONE + '">'
+       +   '<span style="flex:1">📞 Позвонить в аптеку<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">' + PHARM_PHONE + ' · ' + HOURS + '</span></span></a>';
+    h += '<a class="opt" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit" href="https://wa.me/' + WA_PHONE + '" target="_blank">'
+       +   '<span style="flex:1">💬 WhatsApp аптеки<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">отвечаем в течение 15 минут</span></span></a>';
+    h += '<div class="opt" onclick="askForm()"><span style="flex:1">💊 Спросить фармацевта<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">дозировка, совместимость, замена</span></span></div>';
+    h += '<div class="opt" onclick="myConsults()"><span style="flex:1">📋 Мои вопросы<span style="display:block;font-weight:400;font-size:11px;color:#8a8f98">история и ответы</span></span></div>';
+    openSheet(h);
+  };
+
+  window.askForm = function() {
+    openSheet('<h3>💊 Вопрос фармацевту</h3>'
+      + '<div class="ahint">Опишите, что подсказать: препарат, дозировку, совместимость или замену. Ответ придёт в приложение, а при необходимости фармацевт позвонит.</div>'
+      + '<input id="q_phone" placeholder="Ваш телефон (необязательно)" inputmode="tel" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit">'
+      + '<textarea id="q_text" placeholder="Ваш вопрос…" style="width:100%;box-sizing:border-box;min-height:90px;padding:10px;border:1px solid #e3e5ea;border-radius:10px;margin:8px 0;font:inherit;resize:vertical"></textarea>'
+      + '<div class="ahint" style="font-size:11px">Консультация не заменяет назначение врача.</div>'
+      + '<button class="btn" style="width:100%;margin-top:8px" onclick="sendQ()">Отправить вопрос</button>');
+  };
+
+  window.myConsults = function() {
+    const a = loadC().slice().reverse();
+    if (!a.length) {
+      openSheet('<h3>📋 Мои вопросы</h3><div class="ahint">Пока вопросов нет — задайте первый 💊</div>');
+      return;
+    }
+    let h = '<h3>📋 Мои вопросы</h3>';
+    a.forEach(function(c) {
+      const d = new Date(c.ts);
+      const when = d.toLocaleDateString('ru') + ', ' + d.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+      const answered = c.status === 'answered' && c.reply;
+      h += '<div class="opt" style="flex-direction:column;align-items:stretch">'
+        +   '<div><b>Вопрос №' + (c.dbid || c.id) + '</b> <span style="font-size:11px;color:#8a8f98">· ' + when + '</span></div>'
+        +   '<div style="font-size:13px;margin-top:4px">' + esc(c.text) + '</div>'
+        + (answered
+          ? '<div style="font-size:12px;margin-top:6px;padding:8px 10px;background:#eaf7ec;border-left:3px solid #43a047;border-radius:8px"><b>Ответ фармацевта:</b> ' + esc(c.reply) + '</div>'
+          : '<div style="font-size:11px;color:#8a8f98;margin-top:6px">⏳ Ожидает ответа (' + HOURS + ')</div>')
+        + '</div>';
+    });
+    openSheet(h);
+  };
 })();
+
 </script>
 <script>
 // ===== МОДУЛЬ 8: ВОПРОСЫ ФАРМАЦЕВТУ → БАЗА SUPABASE =====
 (function() {
-    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
     function loadC() { try { return JSON.parse(localStorage.getItem('apteka_consults')) || [] } catch (e) { return [] } }
     function saveC(a) { localStorage.setItem('apteka_consults', JSON.stringify(a)) }
     function norm(p) { return String(p || '').replace(/[^+\d]/g, '') }
@@ -3454,13 +3450,14 @@ function authLogout() {
     window.sendQ = function() {
         const t = (document.getElementById('q_text').value || '').trim();
         if (t.length < 5) { toast('Опишите вопрос подробнее'); return }
-        const seq = +(localStorage.getItem('apteka_consults_seq') || 0)+1;
+        const seq = +(localStorage.getItem('apteka_consults_seq') || 0) + 1;
         localStorage.setItem('apteka_consults_seq', seq);
-        const c = { id: seq, phone: (document.getElementById('q_phone').value || '').trim(), text: t, ts: Date.now(), status: 'new', reply: '' };
+        const c = { id: seq, dbid: null, phone: (document.getElementById('q_phone').value || '').trim(), text: t, ts: Date.now(), status: 'new', reply: '' };
         const a = loadC(); a.push(c); saveC(a);
+        if (window.updateBadge) updateBadge();
         uploadC(seq);
         closeSheet();
-        pushNotif('Вопрос №'+seq+' принят. Фармацевт ответит в приложении (8:00–20:00)');
+        pushNotif('Вопрос №' + seq + ' принят. Фармацевт ответит в приложении (8:00–20:00)');
     };
 
     // Подтягиваем ответы фармацевта и вопросы, заданные с других устройств
@@ -3483,7 +3480,7 @@ function authLogout() {
                 if (x.reply && x.reply !== c.reply) { c.reply = x.reply; c.status = 'answered'; c.notified = false; changed = true; }
                 else if (x.status === 'answered' && c.status !== 'answered') { c.status = 'answered'; changed = true; }
             });
-            if (changed) saveC(a);
+            if (changed) { saveC(a); if (window.updateBadge) updateBadge(); }
         } catch (e) {}
     }
 
@@ -3491,60 +3488,8 @@ function authLogout() {
         loadC().forEach(function(v) { if (!v.dbid) uploadC(v.id) });
         syncConsults();
     }, 8000);
-
-    // ---------- АДМИНКА: список вопросов и ответы ----------
-    window.CONSULTS_CACHE = [];
-    async function loadConsults() {
-        try {
-            const r = await db.from('consults').select('*').order('id', { ascending: false }).limit(50);
-            if (!r.error && r.data) {
-                window.CONSULTS_CACHE = r.data;
-                if (currentView === 'admin') rerender();
-            }
-        } catch (e) {}
-    }
-    loadConsults(); setInterval(loadConsults, 15000);
-
-    window.adminConsReply = async function(id) {
-        const el = document.getElementById('cons_reply_' + id);
-        const reply = (el && el.value.trim()) || '';
-        if (reply.length < 3) { toast('Напишите ответ'); return }
-        const r = await db.from('consults').update({ status: 'answered', reply: reply }).eq('id', id);
-        if (r.error) { toast('Не удалось сохранить: ' + r.error.message); return }
-        const c = CONSULTS_CACHE.find(function(x) { return x.id === id });
-        if (c) { c.status = 'answered'; c.reply = reply }
-        toast('Ответ отправлен клиенту ✅');
-        rerender();
-    };
-
-    function consHtml() {
-        let h = '<h2 class="h2">💊 Вопросы фармацевту ('+CONSULTS_CACHE.length+')</h2>';
-        if (!CONSULTS_CACHE.length) h += '<div class="ahint">Новых вопросов нет</div>';
-        CONSULTS_CACHE.forEach(function(c) {
-            const d = new Date(c.created_at);
-            const st = c.status === 'new' ? '<span class="stbadge" style="background:#fff3e0;color:#e65100">новый</span>'
-                : c.status === 'answered' ? '<span class="stbadge" style="background:#e9f7ef;color:#2e7d32">отвечен</span>'
-                : '<span class="stbadge" style="background:#eef1f5;color:#777">прочитан</span>';
-            h += '<div class="card" style="padding:12px;margin-bottom:8px">'
-            + '<div style="font-size:13px;font-weight:700">№'+c.id+' · '+(c.phone || 'без телефона')+' <span style="font-weight:400;color:#8a8f98;font-size:11px">'+d.toLocaleDateString('ru')+' '+d.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })+'</span> '+st+'</div>'
-            + '<div style="font-size:13px;margin:8px 0;line-height:1.5">'+esc(c.text)+'</div>';
-            if (c.reply) h += '<div style="background:#f4f8ff;border-radius:10px;padding:8px;font-size:13px"><b>Ответ:</b> '+esc(c.reply)+'</div>';
-            if (c.status !== 'answered') h += '<div style="display:flex;gap:8px;margin-top:8px"><input id="cons_reply_'+c.id+'" placeholder="Ответ фармацевта…" style="flex:1;padding:10px;border:1px solid #e3e5ea;border-radius:10px;font:inherit"><button class="okbtn" style="width:auto;padding:10px 16px" onclick="adminConsReply('+c.id+')">Ответить</button></div>';
-            h += '</div>';
-        });
-        return h;
-    }
-
-    const _admH3 = adminHtmlInner;
-    adminHtmlInner = function() {
-        let h = _admH3();
-        const i = h.indexOf('<div class="exportrow">');
-        if (i >= 0) h = h.slice(0, i)+consHtml()+h.slice(i);
-        return h;
-    };
 })();
-</script>
-
+</script> 
  <script>
 // ===== МОДУЛЬ: СВЯЗЬ С SUPABASE (отправка заказов + живой трекинг) =====
 (function() {
