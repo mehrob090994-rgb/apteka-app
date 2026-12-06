@@ -3426,6 +3426,124 @@ function authLogout() {
     }, 8000);
 })();
 </script>
+<script>
+// ===== МОДУЛЬ 8: ВОПРОСЫ ФАРМАЦЕВТУ → БАЗА SUPABASE =====
+(function() {
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+    function loadC() { try { return JSON.parse(localStorage.getItem('apteka_consults')) || [] } catch (e) { return [] } }
+    function saveC(a) { localStorage.setItem('apteka_consults', JSON.stringify(a)) }
+    function norm(p) { return String(p || '').replace(/[^+\d]/g, '') }
+
+    // Отправка вопроса в базу. При сбое сети вопрос остаётся локальным
+    // и повторно уйдёт при следующем тике — интерфейс не блокируем
+    async function uploadC(localId) {
+        const a = loadC();
+        const c = a.find(function(v) { return v.id === localId && !v.dbid });
+        if (!c) return;
+        try {
+            const r = await db.from('consults')
+                .insert({ phone: c.phone || '', text: c.text, status: 'new' })
+                .select('id').single();
+            if (r.error) throw r.error;
+            c.dbid = r.data.id;
+            saveC(a);
+        } catch (e) {}
+    }
+
+    // Отправка: сохраняем локально сразу (мгновенный отклик), в базу — параллельно
+    window.sendQ = function() {
+        const t = (document.getElementById('q_text').value || '').trim();
+        if (t.length < 5) { toast('Опишите вопрос подробнее'); return }
+        const seq = +(localStorage.getItem('apteka_consults_seq') || 0)+1;
+        localStorage.setItem('apteka_consults_seq', seq);
+        const c = { id: seq, phone: (document.getElementById('q_phone').value || '').trim(), text: t, ts: Date.now(), status: 'new', reply: '' };
+        const a = loadC(); a.push(c); saveC(a);
+        uploadC(seq);
+        closeSheet();
+        pushNotif('Вопрос №'+seq+' принят. Фармацевт ответит в приложении (8:00–20:00)');
+    };
+
+    // Подтягиваем ответы фармацевта и вопросы, заданные с других устройств
+    async function syncConsults() {
+        try {
+            const r = await db.from('consults').select('*').order('id', { ascending: false }).limit(50);
+            if (r.error || !r.data) return;
+            const mine = norm(S.profile && S.profile.phone);
+            const a = loadC(); let changed = false;
+            r.data.forEach(function(x) {
+                const c = a.find(function(v) { return v.dbid === x.id });
+                if (!c) {
+                    // вопрос с другого устройства этого же номера
+                    if (norm(x.phone) && mine && norm(x.phone) === mine) {
+                        a.push({ id: x.id, dbid: x.id, phone: x.phone || '', text: x.text, ts: +new Date(x.created_at) || Date.now(), status: x.status || 'new', reply: x.reply || '' });
+                        changed = true;
+                    }
+                    return;
+                }
+                if (x.reply && x.reply !== c.reply) { c.reply = x.reply; c.status = 'answered'; c.notified = false; changed = true; }
+                else if (x.status === 'answered' && c.status !== 'answered') { c.status = 'answered'; changed = true; }
+            });
+            if (changed) saveC(a);
+        } catch (e) {}
+    }
+
+    setInterval(function() {
+        loadC().forEach(function(v) { if (!v.dbid) uploadC(v.id) });
+        syncConsults();
+    }, 8000);
+
+    // ---------- АДМИНКА: список вопросов и ответы ----------
+    window.CONSULTS_CACHE = [];
+    async function loadConsults() {
+        try {
+            const r = await db.from('consults').select('*').order('id', { ascending: false }).limit(50);
+            if (!r.error && r.data) {
+                window.CONSULTS_CACHE = r.data;
+                if (currentView === 'admin') rerender();
+            }
+        } catch (e) {}
+    }
+    loadConsults(); setInterval(loadConsults, 15000);
+
+    window.adminConsReply = async function(id) {
+        const el = document.getElementById('cons_reply_' + id);
+        const reply = (el && el.value.trim()) || '';
+        if (reply.length < 3) { toast('Напишите ответ'); return }
+        const r = await db.from('consults').update({ status: 'answered', reply: reply }).eq('id', id);
+        if (r.error) { toast('Не удалось сохранить: ' + r.error.message); return }
+        const c = CONSULTS_CACHE.find(function(x) { return x.id === id });
+        if (c) { c.status = 'answered'; c.reply = reply }
+        toast('Ответ отправлен клиенту ✅');
+        rerender();
+    };
+
+    function consHtml() {
+        let h = '<h2 class="h2">💊 Вопросы фармацевту ('+CONSULTS_CACHE.length+')</h2>';
+        if (!CONSULTS_CACHE.length) h += '<div class="ahint">Новых вопросов нет</div>';
+        CONSULTS_CACHE.forEach(function(c) {
+            const d = new Date(c.created_at);
+            const st = c.status === 'new' ? '<span class="stbadge" style="background:#fff3e0;color:#e65100">новый</span>'
+                : c.status === 'answered' ? '<span class="stbadge" style="background:#e9f7ef;color:#2e7d32">отвечен</span>'
+                : '<span class="stbadge" style="background:#eef1f5;color:#777">прочитан</span>';
+            h += '<div class="card" style="padding:12px;margin-bottom:8px">'
+            + '<div style="font-size:13px;font-weight:700">№'+c.id+' · '+(c.phone || 'без телефона')+' <span style="font-weight:400;color:#8a8f98;font-size:11px">'+d.toLocaleDateString('ru')+' '+d.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })+'</span> '+st+'</div>'
+            + '<div style="font-size:13px;margin:8px 0;line-height:1.5">'+esc(c.text)+'</div>';
+            if (c.reply) h += '<div style="background:#f4f8ff;border-radius:10px;padding:8px;font-size:13px"><b>Ответ:</b> '+esc(c.reply)+'</div>';
+            if (c.status !== 'answered') h += '<div style="display:flex;gap:8px;margin-top:8px"><input id="cons_reply_'+c.id+'" placeholder="Ответ фармацевта…" style="flex:1;padding:10px;border:1px solid #e3e5ea;border-radius:10px;font:inherit"><button class="okbtn" style="width:auto;padding:10px 16px" onclick="adminConsReply('+c.id+')">Ответить</button></div>';
+            h += '</div>';
+        });
+        return h;
+    }
+
+    const _admH3 = adminHtmlInner;
+    adminHtmlInner = function() {
+        let h = _admH3();
+        const i = h.indexOf('<div class="exportrow">');
+        if (i >= 0) h = h.slice(0, i)+consHtml()+h.slice(i);
+        return h;
+    };
+})();
+</script>
 
  <script>
 // ===== МОДУЛЬ: СВЯЗЬ С SUPABASE (отправка заказов + живой трекинг) =====
