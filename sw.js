@@ -1,4 +1,4 @@
-const CACHE_NAME = 'app-v8';
+const CACHE_NAME = 'app-v9';
 const ASSETS = [
   '/index.html',
   '/admin-panel.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   '/icons/icon-512.png',
   '/icons/maskable.png',
 ];
+
 // Установка: кладём статику в кэш
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -29,7 +30,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Запросы: кэш-старт для статики, сеть — для остального
+// Запросы: страницы — сеть-первый (обновляются сами), статика — кэш-первый
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
@@ -38,6 +39,21 @@ self.addEventListener('fetch', (event) => {
   // Не трогаем ответы с чужих origin (API, CDN)
   if (!request.url.startsWith(self.location.origin)) return;
 
+  // HTML-страницы: сначала сеть, кэш — только если нет интернета
+  if (request.headers.get('accept').includes('text/html')) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          return response;
+        })
+        .catch(() => caches.match(request).then((c) => c || caches.match('/')))
+    );
+    return;
+  }
+
+  // Остальное (иконки, manifest): кэш-первый + тихое обновление в фоне
   event.respondWith(
     caches.match(request).then((cached) => {
       const network = fetch(request)
