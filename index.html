@@ -1494,17 +1494,21 @@
             }
             document.body.removeChild(ta);
         }
-        function shareProduct(p) {
-            const text = p.name+' — '+fmt(p.price)+' TJS';
+               function shareProduct(p) {
+            const url = location.origin + '/?p=' + p.id;
+            const text = p.name + ' — ' + fmt(p.price) + ' TJS';
+            const done = function() { toast('Информация о товаре скопирована 🔗'); };
             if (navigator.share) {
-                navigator.share({ title: p.name, text: text }).catch(()=> {});
-            } else if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(
-                    ()=>toast('Информация о товаре скопирована 🔗'),
-                    ()=>fallbackCopy(text)
-                );
+                navigator.share({ title: p.name, text: text, url: url })
+                    .then(done)
+                    .catch(function(e) {
+                        if (e && e.name === 'AbortError') return;
+                        fallbackCopy(text + ' ' + url);
+                    });
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text + ' ' + url).then(done, function() { fallbackCopy(text + ' ' + url); });
             } else {
-                fallbackCopy(text);
+                fallbackCopy(text + ' ' + url);
             }
         }
 
