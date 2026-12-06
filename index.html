@@ -3,25 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Аптека — заказать лекарства онлайн c доставкой по городу Душанбе</title>
+  <title>Аtek — лекарств, доставка по городу Душанбе</title>
 
   <meta name="description" content="Заказ лекарств онлайн с доставкой. Аптека: наличие, цены, бронирование. Звоните или заказывайте на сайте.">
   <meta name="theme-color" content="#7c3aed">
   <link rel="canonical" href="https://ateka.site/">
 
-  <meta property="og:title" content="Аптека — заказ лекарств онлайн">
-  <meta property="og:description" content="Заказывайте лекарства онлайн с доставкой в удобную аптеку.">
-  <meta property="og:url" content="https://ateka.site/">
-  <meta property="og:image" content="https://ateka.site/icons/icon-512.png">
-  <meta name="yandex-verification" content="7e2c93df1d5c3729"/>
+  <!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Атека — заказать лекарства онлайн">
+<meta property="og:description" content="Поиск и заказ лекарств с доставкой по Душанбе. Аптеки рядом, цены и наличие — на ateka.site">
+<meta property="og:url" content="https://ateka.site/">
+<meta property="og:image" content="https://ateka.site/icons/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Атека">
 
-  <!-- Если в репозитории файл называется manifest.webmanifest — замените href ниже на ./manifest.webmanifest -->
-  <link rel="manifest" href="./manifest.json">
+<!-- Вебмастер -->
+<meta name="yandex-verification" content="7e2c93df1d5c3729"/>
 
-  <link rel="icon" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- PWA -->
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="https://ateka.site/icons/icon-192.png">
+<link rel="apple-touch-icon" href="https://ateka.site/icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -33,7 +41,7 @@
 
   <style>
 :root {
-        --pri: #2c68bba6;
+        --pri: #2c68bb;
         --pri2: #2b7de9;
         --bg: #f2f4f8;
         --txt: #1a1a1a
@@ -1649,8 +1657,9 @@
                 else if (view === 'admin')html = isAdmin?adminHtml(): adminLoginHtml();
                 else html = homeHtml();
             }catch(e) {
-                html = '<div class="topbar"><button class="ic" onclick="show(\'home\')">←</button><h1>Экран</h1></div>'
-                +'<div class="empty"><span class="em">⚠️</span>Экран не открылся, данные не пострадали<br><button class="okbtn" style="margin-top:14px" onclick="rerender()">Обновить</button></div>';
+                 html = '<div class="topbar"><button class="ic" onclick="show(\'home\')">←</button><h1>Ateka</h1></div>'
+                  +'<div class="empty"><span class="em">⚠️</span>Экран не открылся, данные не пострадали<br><button class="okbtn" style="margin-top:14px" onclick="rerender()">Обновить</button></div>';
+
             }
             v.innerHTML = html;
             try {
@@ -3336,10 +3345,10 @@ function authLogout() {
 
 // ==================== МОДУЛЬ 7: КОЛЛ-ЦЕНТР + ФАРМАЦЕВТ-КОНСУЛЬТАНТ ====================
 (function() {
-    const PHARM_PHONE = '+992000000000'; // ← ЗАМЕНИТЕ на номер колл-центра аптеки
-    const WA_PHONE = '992000000000';     // ← ЗАМЕНИТЕ на WhatsApp аптеки (без +)
+    const PHARM_PHONE = '+992905959435'; 
+    const WA_PHONE = '992905959435';    
     const CONS_KEY = 'apteka_consults';
-    const HOURS = '8:00–20:00';
+    const HOURS = '9:00–18:00';
     function onDuty() { const d = new Date(); return d.getHours() >= 8 && d.getHours() < 20 }
     function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
     function loadC() { try { return JSON.parse(localStorage.getItem(CONS_KEY)) || [] } catch (e) { return [] } }

@@ -1,7 +1,7 @@
 {
   "name": "Ateka",
-  "short_name": "Ateka",
-  "description": "Заказать лекарство с доставкой по городу Душанбе. Доставка лекарств в Душанбе. Аптека онлайн.",
+  "short_name": "Атека",
+  "description": "Заказ лекарств с доставкой по Душанбе",
   "lang": "ru",
   "dir": "ltr",
   "id": "/?source=pwa",
@@ -17,4 +17,3 @@
     { "src": "icons/maskable.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
   ]
 }
-
