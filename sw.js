@@ -1,4 +1,4 @@
-const CACHE_NAME = 'app-v10';
+const CACHE_NAME = 'app-v11';
 const ASSETS = [
   '/index.html',
   '/admin-panel.html',
