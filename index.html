@@ -3888,7 +3888,7 @@ if (location.hash === '#admin')openAdminCode();
         };
     }
 
-    // --- 2. Большая картинка на странице товара ---
+        // --- 2. Большая картинка на странице товара ---
     if (typeof productHtml === 'function') {
         const _prod = productHtml;
         productHtml = function() {
@@ -3896,11 +3896,17 @@ if (location.hash === '#admin')openAdminCode();
             const p = byId(curProd);
             if (p && p.img) h = h.replace(/<div class="pdbig"([^>]*)>([\s\S]*?)<\/div>/, function(m, attrs, inner) {
                 const badges = (inner.match(/<span class="stockout"[\s\S]*?<\/span>/g) || []).join('');
-                return '<div class="pdbig"' + withStyle(attrs, 'overflow:hidden') + '>' + imgTag(p.img) + badges + '</div>';
+                return '<div class="pdbig" style="aspect-ratio:4/3;width:100%;overflow:hidden;'
+                    + 'border-radius:16px;display:flex;align-items:center;justify-content:center">'
+                    + '<img src="' + p.img + '" alt="' + (p.name || '').replace(/"/g, '&quot;') + '" loading="lazy" '
+                    + 'style="width:100%;height:100%;object-fit:cover;display:block" '
+                    + 'onerror="this.style.display=\'none\'">'
+                    + badges + '</div>';
             });
             return h;
         };
     }
+
 
     // --- 3. Миниатюры в корзине ---
     if (typeof cartHtml === 'function') {
