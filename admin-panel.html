@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+     <!-- Запрет индексации админки -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="googlebot" content="noindex, nofollow">
+
+    <title>Ateka · Админ-панель</title>
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        :root {
+            --pri: #0a7d43;
+            --bg: #f4f6f8;
+            --card: #fff;
+            --line: #e3e8ee;
+            --txt: #1c2733;
+            --mut: #8a8f98
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0 }
+        body {
+            font-family: -apple-system, Roboto, Arial, sans-serif;
+            background: var(--bg); color: var(--txt); padding-bottom: 60px
+        }
+        header {
+            position: sticky; top: 0; background: var(--pri); color: #fff;
+            padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+            z-index: 50; flex-wrap: wrap
+        }
+        header b { font-size: 16px }
+        header .sp { flex: 1 }
+        header .who { font-size: 11px; opacity: .85; max-width: 160px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap }
+        .hbtn {
+            background: rgba(255,255,255,.15); color: #fff; border: 0;
+            border-radius: 8px; padding: 7px 12px; font-size: 12px; cursor: pointer
+        }
+        .hbtn:hover { background: rgba(255,255,255,.28) }
+        .sums { display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto }
+        .sum {
+            background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 8px 12px; min-width: 110px; flex-shrink: 0
+        }
+        .sum .v { font-size: 17px; font-weight: 800 }
+        .sum .l { font-size: 10px; color: var(--mut); margin-top: 2px }
+        .sum.alert { border-color: #e53935; background: #fff5f5 }
+        .tabs { display: flex; gap: 6px; padding: 0 12px 8px; overflow-x: auto }
+        .tab {
+            background: #fff; border: 1px solid var(--line); border-radius: 20px;
+            padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap
+        }
+        .tab.on { background: var(--pri); color: #fff; border-color: var(--pri) }
+        .chip {
+            background: #fff; border: 1px solid var(--line); border-radius: 20px;
+            padding: 6px 13px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap
+        }
+        .chip.on { background: var(--pri); color: #fff; border-color: var(--pri) }
+        .mini { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 8px; vertical-align: middle }
+        .mini.rx { background: #e53935; color: #fff }
+        .search { margin: 0 12px 10px }
+        .search input {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+            border-radius: 10px; font-size: 14px
+        }
+        .frow { display: flex; gap: 8px; margin: 0 12px 10px; flex-wrap: wrap }
+        .wrap { max-width: 760px; margin: 0 auto; padding: 0 12px }
+        .card {
+            background: var(--card); border: 1px solid var(--line);
+            border-radius: 12px; padding: 12px; margin-bottom: 10px
+        }
+        .card.rxp { border-color: #f6a723; background: #fffdf4 }
+        .card.ttl { background: #eef7f1; border-color: var(--pri) }
+        .oh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px }
+        .num { font-weight: 800; font-size: 15px }
+        .badge {
+            font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 10px; color: #fff
+        }
+        .b-new { background: #1e88e5 }
+        .b-ok { background: #8e24aa }
+        .b-assembled { background: #f6a723 }
+        .b-way { background: #00897b }
+        .b-done { background: var(--pri) }
+        .b-cancel { background: #e53935 }
+        .meta { font-size: 12px; color: var(--mut); line-height: 1.5 }
+        .items { margin: 8px 0; font-size: 13px }
+        .items .it {
+            display: flex; justify-content: space-between; padding: 3px 0;
+            border-bottom: 1px dashed var(--line)
+        }
+        .rxline { font-size: 12px; font-weight: 700; color: #f6a723; margin-top: 4px }
+        .total {
+            display: flex; justify-content: space-between; font-weight: 800; font-size: 15px;
+            margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line)
+        }
+        .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center }
+        .btn {
+            border: 0; border-radius: 8px; padding: 8px 12px; font-size: 12px;
+            font-weight: 700; cursor: pointer
+        }
+        .btn-p { background: var(--pri); color: #fff }
+        .btn-s { background: #eef1f4; color: var(--txt) }
+        .btn-w { background: #00897b; color: #fff }
+        .btn-d { background: #e53935; color: #fff }
+        select.sel {
+            padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px;
+            font-size: 12px; background: #fff
+        }
+        .ta {
+            width: 100%; box-sizing: border-box; min-height: 70px; padding: 8px 10px;
+            border: 1px solid var(--line); border-radius: 8px; font-size: 13px;
+            font-family: inherit; margin-top: 8px; resize: vertical
+        }
+        .empty { text-align: center; color: var(--mut); padding: 30px 0; font-size: 13px }
+        .alog { font-size: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line) }
+        .alog .t { color: var(--mut); font-size: 10px }
+        .embtn {
+            background: #eef1f4; border: 1px solid var(--line); border-radius: 8px;
+            padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer
+        }
+        .cform { display: flex; gap: 6px; margin-top: 8px }
+        .cform input {
+            flex: 1; padding: 8px 10px; border: 1px solid var(--line);
+            border-radius: 8px; font-size: 13px; min-width: 60px
+        }
+        .netwarn {
+            margin: 0 12px 10px; padding: 10px 12px; border-radius: 10px;
+            background: #fff8e1; border: 1px solid #f6a723; font-size: 12px; display: none
+        }
+        .tbl { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff;
+            border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+        .tbl th { background: #eef1f4; padding: 8px 6px; text-align: left; font-size: 11px; white-space: nowrap }
+        .tbl td { padding: 7px 6px; border-top: 1px solid var(--line); vertical-align: middle }
+        .tblwrap { overflow-x: auto; margin-bottom: 10px }
+        .pform { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px }
+        .pform input { flex: 1; min-width: 70px; padding: 8px 10px; border: 1px solid var(--line);
+            border-radius: 8px; font-size: 13px }
+        .weekrow { display: flex; align-items: flex-end; height: 96px; margin-top: 8px }
+        #authOverlay {
+            position: fixed; inset: 0; background: var(--pri); display: none;
+            align-items: center; justify-content: center; z-index: 300; padding: 16px
+        }
+        #authOverlay .abx {
+            background: #fff; border-radius: 16px; padding: 24px; max-width: 380px;
+            width: 100%; box-sizing: border-box
+        }
+        #authOverlay h2 { margin-bottom: 4px; font-size: 20px }
+        #authOverlay .sub { font-size: 12px; color: var(--mut); margin-bottom: 14px }
+        #authOverlay input {
+            width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid var(--line);
+            border-radius: 10px; font-size: 14px; margin-bottom: 10px
+        }
+        #li_err { color: #e53935; font-size: 12px; margin-bottom: 8px; display: none }
+        #authOverlay .hint { font-size: 11px; color: var(--mut); margin-top: 12px; line-height: 1.5 }
+        #modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none;
+            align-items: center; justify-content: center; z-index: 100; padding: 16px
+        }
+        #modal.open { display: flex }
+        #modal .box {
+            background: #fff; border-radius: 14px; max-width: 520px; width: 100%;
+            max-height: 86vh; overflow: auto; padding: 16px
+        }
+        #modal img { width: 100%; border-radius: 8px; margin: 6px 0; border: 1px solid var(--line) }
+        #modal h3 { margin-bottom: 8px; font-size: 16px }
+        .mrow { display: flex; gap: 8px; margin-top: 12px }
+        .phth {
+            width: 64px; height: 64px; object-fit: cover; border-radius: 8px;
+            border: 1px solid var(--line); cursor: pointer
+        }
+        footer {
+            position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+            border-top: 1px solid var(--line); padding: 8px 12px; text-align: center;
+            font-size: 11px; color: var(--mut)
+        }
+
+        /* Зона выбора фото товара */
+        .pzone {
+            margin-top: 10px; border: 2px dashed var(--line); border-radius: 12px;
+            padding: 14px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+            background: #fafbfc; transition: background .15s, border-color .15s
+        }
+        .pzone:active { background: #eef7f1 }
+        .pzone img {
+            width: 64px; height: 64px; object-fit: cover; border-radius: 10px;
+            border: 1px solid var(--line); display: none; flex-shrink: 0
+        }
+        .pzone.has { border-style: solid; border-color: var(--pri); background: #fff }
+        .pzone.has img { display: block }
+        .pzt { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0 }
+        .pzt b { font-size: 14px }
+        .pzic { font-size: 24px; line-height: 1 }
+        .prow { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap }
+        /* Адаптивность: Android/телефон */
+        @media (max-width: 640px) {
+            #modal { padding: 0 }
+            #modal .box { max-width: 100vw; max-height: 96vh; border-radius: 0; padding: 12px }
+            #modal h3 { position: sticky; top: 0; background: #fff; padding: 4px 0; z-index: 2 }
+            .mrow { flex-direction: column; gap: 6px }
+            .mrow > div { width: 100% !important }
+            .pzone { padding: 12px }
+        }
+        /* Адаптивность: широкий экран компьютера */
+        @media (min-width: 900px) {
+            #modal .box { max-width: 720px }
+            #modal .box .mrow { gap: 10px }
+        }
+
+        /* ===== РАБОЧИЙ СТОЛ: интерфейс для компьютера (экран от 900px) ===== */
+        @media (min-width: 900px) {
+            .wrap { max-width: 1280px; padding: 0 20px }
+            header b { font-size: 18px }
+            .hbtn { font-size: 13px; padding: 8px 14px }
+            .sum { min-width: 130px; padding: 10px 14px }
+            .sum .v { font-size: 20px }
+            .sum .l { font-size: 11px }
+            .tab, .chip { font-size: 13px; padding: 8px 16px }
+            .search input { font-size: 15px; padding: 12px 14px }
+            .card { padding: 16px }
+            .card .meta, .items { font-size: 13.5px }
+            .num { font-size: 17px }
+            .btn { font-size: 13px; padding: 9px 14px }
+            .tbl { font-size: 13px }
+            .tbl th { font-size: 12px; padding: 9px 8px }
+            .tbl td { padding: 8px }
+            #list.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start }
+            #list.cols2 .card { margin-bottom: 0 }
+            #modal .box { max-width: 880px }
+        }
+    </style>
+
+    <!-- ===== SUPABASE: подключаем РАНЬШЕ всего кода ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        var db = supabase.createClient(
+            'https://ulmcahkwgftaoszyeubx.supabase.co',
+            'sb_publishable_o4ZnXdnm4t-Q8umi3WlAsQ_ZZ53AndX'
+        );
+    </script>
+</head>
+<body>
+    <header>
+        <b>💊 Аптека · Админ</b><span class="sp"></span>
+        <span class="who" id="whoBox" style="display:none"></span>
+        <button class="hbtn" onclick="refreshAll()">↻ Обновить</button>
+        <button class="hbtn" onclick="exportCsv()">⬇ CSV</button>
+        <button class="hbtn" id="logoutBtn" onclick="doLogout()" style="display:none">Выйти</button>
+    </header>
+    <div class="netwarn" id="netwarn">⚠ Нет связи с базой — показаны последние сохранённые заказы</div>
+    <div class="sums" id="sums"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="search">
+        <input id="q" placeholder="Поиск: номер, адрес, телефон, товар…" oninput="renderList()">
+    </div>
+    <div class="frow" id="frow" style="display:none"></div>
+    <div class="wrap">
+        <div id="list"></div>
+    </div>
+    <div id="modal" onclick="if(event.target===this)closeModal()">
+        <div class="box" id="mbox"></div>
+    </div>
+
+    <!-- ===== ЭКРАН ВХОДА ===== -->
+    <div id="authOverlay">
+        <div class="abx">
+            <h2>💊 Вход в админ-панель</h2>
+            <div class="sub">Доступ только для администрации</div>
+            <input id="li_email" type="email" placeholder="Email" autocomplete="username">
+            <input id="li_pass" type="password" placeholder="Пароль" autocomplete="current-password">
+            <div id="li_err"></div>
+            <button class="btn btn-p" style="width:100%;padding:11px;font-size:14px" onclick="doLogin()">Войти</button>
+            <div class="hint">Логин и пароль выдаёт администратор.</div>
+        </div>
+    </div>
+
+    <footer>
+        Ateka · данные из Supabase · живое обновление
+    </footer>
+
+<script>
+// ==================== АВТОРИЗАЦИЯ ====================
+var SESSION = null;
+
+function showLogin() { document.getElementById('authOverlay').style.display = 'flex'; }
+function hideLogin() { document.getElementById('authOverlay').style.display = 'none'; }
+
+function requestNotify() {
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+}
+
+// проверка: этот аккаунт есть в списке админов?
+async function isAdminUser(userId) {
+    try {
+        var chk = await db.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle();
+        return !!chk.data;
+    } catch (e) {
+        console.error('Проверка роли:', e);
+        return false;   // если таблица недоступна — не пускаем
+    }
+}
+
+async function doLogin() {
+    var e = (document.getElementById('li_email').value || '').trim();
+    var p = document.getElementById('li_pass').value || '';
+    var err = document.getElementById('li_err');
+    err.style.display = 'none';
+    if (!e || !p) { err.textContent = 'Введите email и пароль'; err.style.display = 'block'; return; }
+    var res = await db.auth.signInWithPassword({ email: e, password: p });
+    if (res.error) {
+        err.textContent = 'Ошибка входа: ' + res.error.message;
+        err.style.display = 'block';
+        return;
+    }
+    // проверка роли ДО входа в панель: не-админ не увидит ни данных, ни интерфейса
+    if (!(await isAdminUser(res.data.session.user.id))) {
+        await db.auth.signOut();
+        err.textContent = 'Этот аккаунт не имеет доступа к панели';
+        err.style.display = 'block';
+        return;
+    }
+    SESSION = res.data.session;
+    requestNotify();
+    hideLogin();
+    boot();
+}
+
+function doLogout() {
+    db.auth.signOut();
+    SESSION = null;
+    showLogin();
+}
+
+async function checkAuth() {
+    var res = await db.auth.getSession();
+    if (res.data && res.data.session) {
+        // сессия есть — но пускаем только админа (защита от SMS-сессии сайта)
+        if (!(await isAdminUser(res.data.session.user.id))) {
+            await db.auth.signOut();
+            showLogin();
+            return;
+        }
+        SESSION = res.data.session;
+        hideLogin();
+        boot();
+    } else {
+        showLogin();
+    }
+}
+
+db.auth.onAuthStateChange(async function(ev, session) {
+    if ((ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') && session) {
+        // вторая линия обороны: если сессию подменил SMS-вход с сайта — разлогиниваем
+        if (!(await isAdminUser(session.user.id))) { await db.auth.signOut(); return; }
+        SESSION = session;
+        hideLogin();
+        boot();
+    }
+    if (ev === 'SIGNED_OUT') { SESSION = null; showLogin(); }
+});
+
+// восстановление сессии при загрузке страницы
+checkAuth();
+
+// ==================== ХРАНИЛИЩЕ (Supabase + локальный кэш) ====================
+var ORDERS = [];            // заказы из облака
+var ORDERS_READY = false;   // удалось ли получить данные из базы
+var ORD_LIMIT = 200;        // пагинация: сколько заказов грузим за раз
+var PRODUCTS = [], PRODUCTS_TABLE = null, PRODUCTS_COLS = { name: 'name', price: 'price', stock: 'stock' };
+var PROD_PAGE = 0, PROD_Q = '', PROD_TOTAL = 0, PROD_PER = 50, PROD_F = 'all';
+var USERS = [], USERS_TABLE = null;
+var COURIERS = [], COURIERS_DB = null;
+var LOGS_DB = null;
+var CONS = [], CONS_TABLE = null, CONS_REPLY_COL = 'reply';
+var PROD_TABLES = ['products', 'product', 'items', 'drugs', 'medicines', 'goods'];
+var USER_TABLES = ['profiles', 'users', 'clients', 'accounts', 'user_profiles'];
+var CONS_TABLES = ['consultations', 'cons', 'questions', 'appeals'];
+var FILT_ST = '', FILT_SORT = 'new';
+
+// из числа клиента (0..7) или строки → имя статуса админки
+function statusToAdmin(n) {
+    if (n === 'cancel') return 'cancel';
+    var stages = ['new', 'ok', 'ok', 'assembled', 'way', 'way', 'way', 'done'];
+    return stages[Math.min(+n || 0, 7)];
+}
+
+async function loadAll() {
+    try {
+        var res = await db.from('orders').select('*').order('id', { ascending: false }).limit(ORD_LIMIT);
+        if (res.error) throw res.error;
+        ORDERS = (res.data || []).map(function(r) {
+            var o = r.data || {};
+            o.status = statusToAdmin(o.status);   // число из клиента → имя статуса
+            if (o.cancelled) o.status = 'cancel';
+            o._dbId = r.id;                       // служебное поле: id строки в базе
+            return o;
+        });
+        // в кэш кладём копии без служебного _dbId
+        try {
+            localStorage.setItem('apteka_orders_cache', JSON.stringify(
+                ORDERS.map(function(o) { var c = Object.assign({}, o); delete c._dbId; return c; })
+            ));
+        } catch(e) {}
+        ORDERS_READY = true;
+        document.getElementById('netwarn').style.display = 'none';
+    } catch(e) {
+        console.error('База недоступна:', e);
+        try { ORDERS = JSON.parse(localStorage.getItem('apteka_orders_cache')) || []; } catch(e2) { ORDERS = []; }
+        document.getElementById('netwarn').style.display = 'block';
+    }
+    await Promise.all([loadProducts(), loadUsers(), loadCouriers(), detectLogTable()]);
+}
+// Полная перезагрузка данных (по кнопке «Обновить», после входа, по событиям базы)
+async function refreshAll() {
+    await Promise.all([loadAll(), loadCons(), loadRx(CUR_TAB === 'rxdocs')]);
+    await render();
+}
+// Отложенная перезагрузка: не чаще раза в 2 секунды
+var REFRESH_TIMER = null;
+function scheduleRefresh() {
+    if (REFRESH_TIMER) return;
+    REFRESH_TIMER = setTimeout(function() { REFRESH_TIMER = null; refreshAll(); }, 2000);
+}
+function loadMore() { ORD_LIMIT += 200; refreshAll(); }
+
+// ---------- Загрузка товаров из базы (пагинация + поиск) ----------
+async function loadProducts(page) {
+    if (typeof page === 'number') PROD_PAGE = page;
+    if (PROD_PAGE < 0) PROD_PAGE = 0;
+    if (!PRODUCTS_TABLE) {
+        for (var i = 0; i < PROD_TABLES.length; i++) {
+            var t = PROD_TABLES[i];
+            var probe = await db.from(t).select('*').limit(1);
+            if (!probe.error) { PRODUCTS_TABLE = t; break; }
+            if (probe.error && probe.error.code === '42P01') continue;
+            PRODUCTS_TABLE = t;
+            break;
+        }
+    }
+    if (!PRODUCTS_TABLE) { PRODUCTS = []; PROD_TOTAL = 0; return; }
+    var from = PROD_PAGE * PROD_PER;
+    var res = await db.from(PRODUCTS_TABLE).select('*', { count: 'exact' })
+        .order('id', { ascending: false })
+        .range(from, from + PROD_PER - 1);
+    if (res.error) {
+        console.error('Товары не читаются:', res.error);
+        PRODUCTS = []; PROD_TOTAL = 0;
+        return;
+    }
+    PRODUCTS = res.data || [];
+    PROD_TOTAL = res.count || PRODUCTS.length;
+}
+
+function searchProducts() {
+    var el = document.getElementById('pq');
+    PROD_Q = (el && el.value || '').trim();
+    loadProducts(0).then(renderProducts);
+}
+
+function nextProductId() {
+    var max = 0;
+    for (var i = 0; i < PRODUCTS.length; i++) {
+        var n = Number(PRODUCTS[i].id);
+        if (n > max) max = n;
+    }
+    return max + 1;
+}
+
+// ==================== КАТЕГОРИИ ====================
+var CATS = {
+    lek: '💊 Лекарства',
+    vit: '🧡 Витамины и БАДы',
+    cos: '🧴 Косметика и уход',
+    hyg: '🪥 Гигиена',
+    mom: '🍼 Мама и малыш',
+    dev: '🩺 Медприборы',
+    med: '🩹 Медизделия',
+    ort: '🦴 Ортопедия',
+    opt: '👓 Оптика',
+    spo: '⚽ Спорт и здоровье'
+};
+// ==================== ТОВАРЫ (полный редактор) ====================
+function renderProducts() {
+    var q = PROD_Q.toLowerCase();
+    var list = PRODUCTS.filter(function(p) {
+        if (PROD_F === 'rx' && prodDisp(p) !== 'rx') return false;
+        if (PROD_F === 'otc' && prodDisp(p) !== 'otc') return false;
+        if (PROD_F === 'hit' && !flagOf(p, ['is_hit', 'hit'])) return false;
+        if (PROD_F === 'new' && !flagOf(p, ['is_new', 'new', 'novelty'])) return false;
+        if (PROD_F === 'pop' && !flagOf(p, ['is_popular', 'popular'])) return false;
+        if (!q) return true;
+        return ((p.name || '') + ' ' + (p.sku || '') + ' ' + (p.brand || '') + ' ' + (p.subst || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    var html = '<div class="card"><b>📦 Товары</b>'
+        +(PRODUCTS_TABLE ? '<span class="meta"> · таблица: '+esc(PRODUCTS_TABLE)+' · всего: '+PRODUCTS.length+(q ? ' · найдено: '+list.length : '')+'</span>' : '')
+        +'<div class="pform" style="margin-top:8px">'
+               +'<input id="pq" placeholder="Поиск: название, бренд, артикул" value="'+esc(PROD_Q)+'" onkeydown="if(event.key===\'Enter\')searchProducts()" style="min-width:180px">'
+        +'<button class="btn btn-s" onclick="searchProducts()">Найти</button>'
+        +'<button class="btn btn-p" onclick="editProduct(0)">+ Добавить товар</button></div>'
+        +'<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'
+        +[['all', 'Все'], ['rx', 'По рецепту'], ['otc', 'Без рецепта'], ['hit', '🔥 Хиты'], ['new', '✨ Новинки'], ['pop', '⭐ Популярные']]
+            .map(function(f) {
+                return '<button class="chip' + (PROD_F === f[0] ? ' on' : '') + '" onclick="setProdF(\'' + f[0] + '\')">' + f[1] + '</button>';
+            }).join('')
+        +'</div>';
+    if (!PRODUCTS_TABLE) {
+        html += '<div class="meta">Таблица products недоступна. Проверьте, что SQL-скрипт каталога выполнен в Supabase.</div></div>';
+        document.getElementById('list').innerHTML = html;
+        return;
+    }
+    if (!PRODUCTS.length) {
+        html += '<div class="meta">Товаров пока нет — нажмите «+ Добавить товар» или импортируйте CSV.</div></div>';
+        document.getElementById('list').innerHTML = html;
+        return;
+    }
+    html += '<div class="tblwrap"><table class="tbl">'
+        +'<tr><th>Товар</th><th>Категория</th><th>Цена</th><th>Остаток</th><th></th></tr>';
+    list.slice(PROD_PAGE * PROD_PER, PROD_PAGE * PROD_PER + PROD_PER).forEach(function(p) {
+        var on = p.is_active !== false;
+        html += '<tr>'
+            +'<td><b>'+esc(p.name || '—')+'</b>'
+            +(prodDisp(p) === 'rx' ? ' <span class="mini rx">Rx</span>' : '')
+            +(flagOf(p, ['is_hit', 'hit']) ? ' 🔥' : '')+(flagOf(p, ['is_new', 'new', 'novelty']) ? ' ✨' : '')+(flagOf(p, ['is_popular', 'popular']) ? ' ⭐' : '')
+            +(p.sku ? '<div class="meta">'+esc(p.sku)+'</div>' : '')+'</td>'
+            +'<td>'+esc(CATS[p.cat] || p.cat || '—')+'</td>'
+            +'<td>'+(+p.price || 0)+(p.old > 0 ? ' <s class="meta">'+p.old+'</s>' : '')+'</td>'
+            +'<td>'+(+p.stock || 0)+'</td>'
+            +'<td style="white-space:nowrap">'
+            +'<button class="embtn" title="'+(on ? 'Скрыть с витрины' : 'Вернуть на витрину')+'" onclick="toggleProduct(\''+esc(p.id)+'\')">'+(on ? '👁' : '🚫')+'</button> '
+            +'<button class="embtn" onclick="editProduct(\''+esc(p.id)+'\')">✎</button> '
+            +'<button class="embtn" onclick="delProduct(\''+esc(p.id)+'\')">🗑</button></td></tr>';
+    });
+    html += '</table></div>'
+    var pages = Math.max(1, Math.ceil(PROD_TOTAL / PROD_PER));
+    if (pages > 1) {
+        html += '<div class="pform" style="margin-top:8px">'
+            +'<button class="btn btn-s" '+(PROD_PAGE > 0 ? 'onclick="loadProducts(' + (PROD_PAGE - 1) + ').then(renderProducts)"' : 'disabled')+'>&larr; Назад</button>'
+            +'<span class="meta" style="padding:0 10px">Стр. ' + (PROD_PAGE + 1) + ' из ' + pages + ' · всего ' + PROD_TOTAL + '</span>'
+            +'<button class="btn btn-s" '+(PROD_PAGE + 1 < pages ? 'onclick="loadProducts(' + (PROD_PAGE + 1) + ').then(renderProducts)"' : 'disabled')+'>Вперёд &rarr;</button></div>';
+    }
+
+       html += '<div class="meta" style="margin-top:6px">👁/🚫 — показать или скрыть товар с витрины. '
+        +'Изменения видны на сайте после перезагрузки страницы клиентом.</div></div>';
+    document.getElementById('list').innerHTML = html;
+}
+
+// форма товара в модальном окне: все поля таблицы products
+function editProduct(id) {
+    if (!SESSION) return;
+    var p = id ? PRODUCTS.find(function(x) { return String(x.id) === String(id); }) : null;
+    var v = function(k, d) { return esc(p ? (p[k] != null ? p[k] : (d || '')) : (d || '')); };
+    var catOpts = Object.keys(CATS).map(function(k) {
+        return '<option value="'+k+'"'+(p && p.cat === k ? ' selected' : '')+'>'+CATS[k]+'</option>';
+    }).join('');
+    var dv = p && p.dispensation_type ? String(p.dispensation_type) : 'OTC (без рецепта)';
+    var dispOpts = [['OTC (без рецепта)', 'Без рецепта (OTC)'], ['Rx (по рецепту)', 'По рецепту (Rx)']]
+        .map(function(o) { return '<option value="' + o[0] + '"' + (dv === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
+    if (['OTC (без рецепта)', 'Rx (по рецепту)'].indexOf(dv) < 0) dispOpts += '<option value="' + esc(dv) + '" selected>' + esc(dv) + '</option>';
+    document.getElementById('mbox').innerHTML =
+        '<h3>'+(p ? '✎ Товар · '+v('name') : '+ Новый товар')+'</h3>'
+        +'<div class="mrow"><div style="flex:2"><label>Название *</label><input id="pf_name" value="'+v('name')+'"></div>'
+        +'<div style="flex:1"><label>Артикул (SKU)</label><input id="pf_sku" value="'+v('sku', p ? '' : 'ATK-'+String(nextProductId()).padStart(3,'0'))+'"></div></div>'
+        +'<div class="mrow"><div style="flex:1"><label>Категория</label><select id="pf_cat" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px">'+catOpts+'</select></div>'
+        +'<div style="flex:0 0 70px"><label>Иконка</label><input id="pf_em" value="'+v('em','💊')+'"></div></div>'
+        +'<div class="mrow"><div style="flex:1"><label>Бренд</label><input id="pf_brand" value="'+v('brand')+'"></div>'
+        +'<div style="flex:1"><label>Действующее вещество</label><input id="pf_subst" value="'+v('subst')+'"></div></div>'
+        +'<div class="mrow"><div style="flex:1"><label>Форма выпуска</label><input id="pf_form" value="'+v('form')+'"></div>'
+        +'<div style="flex:1"><label>Дозировка</label><input id="pf_dosage" value="'+v('dosage')+'"></div>'
+        +'<div style="flex:1"><label>Упаковка</label><input id="pf_pack" value="'+v('pack')+'"></div></div>'
+        +'<div class="mrow"><div style="flex:1"><label>Срок годности</label><input id="pf_expiry" value="'+v('expiry')+'"></div>'
+        +'<div style="flex:1"><label>Условия хранения</label><input id="pf_storage" value="'+v('storage_conditions')+'"></div>'
+        +'<div style="flex:1"><label>Страна</label><input id="pf_country" value="'+v('country')+'"></div></div>'
+        +'<div class="mrow"><div style="flex:1"><label>Цена, TJS *</label><input id="pf_price" type="number" step="0.01" value="'+v('price')+'"></div>'
+        +'<div style="flex:1"><label>Старая цена</label><input id="pf_old" type="number" step="0.01" value="'+v('old')+'"></div>'
+        +'<div style="flex:1"><label>Остаток</label><input id="pf_stock" type="number" value="'+v('stock')+'"></div></div>'
+        +'<div class="mrow"><div style="flex:1"><label>Отпуск</label><select id="pf_disp" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px">'+dispOpts+'</select></div>'
+        +'<div style="flex:0 0 70px"><label>Рейтинг</label><input id="pf_rating" type="number" step="0.1" max="5" value="'+v('rating')+'"></div>'
+        +'<div style="flex:0 0 80px"><label>Отзывов</label><input id="pf_rev" type="number" value="'+v('reviews_count')+'"></div></div>'
+        +'<div style="margin-top:8px"><label>Описание</label><textarea id="pf_desc" class="ta">'+v('description')+'</textarea></div>'
+        +'<div style="margin-top:8px"><label>Ключевые слова (через ;)</label><input id="pf_kw" value="'+v('keywords')+'"></div>'
+        +'<div class="mrow" style="margin-top:10px;gap:16px;flex-wrap:wrap;font-size:13px">'
+        +'<label><input type="checkbox" id="pf_hit"'+(flagOf(p,['is_hit','hit'])?' checked':'')+'> 🔥 Хит продаж</label>'
+        +'<label><input type="checkbox" id="pf_new"'+(flagOf(p,['is_new','new','novelty'])?' checked':'')+'> ✨ Новинка</label>'
+        +'<label><input type="checkbox" id="pf_pop"'+(flagOf(p,['is_popular','popular'])?' checked':'')+'> ⭐ Популярный</label></div>'
+        +'<label style="display:block;margin-top:10px;font-size:13px"><input type="checkbox" id="pf_active"'+(p && p.is_active === false ? '' : ' checked')+'> Показывать на витрине</label>'
+        +'<div class="pzone'+(p && photoOf(p) ? ' has' : '')+'" id="ph_zone" onclick="pickPhoto()">'
+        +'<img id="ph_prev" src="'+esc(p ? (photoOf(p) || '') : '')+'" alt="">'
+        +'<div class="pzt"><span class="pzic">📷</span><b>Нажмите, чтобы выбрать фото</b>'
+        +'<span class="meta">Галерея или камера · до 5 МБ · сжатие автоматическое</span></div></div>'
+        +'<input type="file" id="pf_file" accept="image/*" style="display:none" onchange="onPhotoChosen()">'
+        +'<input type="hidden" id="pf_img" value="'+esc(p ? (photoOf(p) || '') : '')+'">'
+        +'<div class="prow"><span class="meta" id="ph_status"></span>'
+        +'<button class="btn btn-s" onclick="clearPhoto()">Убрать фото</button></div>'
+        +'<div class="mrow" style="margin-top:12px">'
+        +'<button class="btn btn-p" style="flex:1" onclick="saveProduct('+(p ? esc(p.id) : 0)+')">Сохранить</button>'
+        +'<button class="btn btn-s" onclick="closeModal()">Отмена</button></div>';
+    document.getElementById('modal').classList.add('open');
+}
+
+async function saveProduct(id) {
+    if (!SESSION) return;
+    var val = function(k) { var el = document.getElementById(k); return el ? el.value.trim() : ''; };
+    var name = val('pf_name');
+    if (!name) { toast('Введите название товара'); return; }
+    var row = {
+        name: name,
+        sku: val('pf_sku') || ('ATK-' + String(nextProductId()).padStart(3, '0')),
+        cat: val('pf_cat') || 'lek',
+        em: val('pf_em') || '💊',
+        subst: val('pf_subst'), brand: val('pf_brand'), form: val('pf_form'),
+        dosage: val('pf_dosage'), pack: val('pf_pack'), expiry: val('pf_expiry'),
+        country: val('pf_country'), storage_conditions: val('pf_storage'),
+        price: +val('pf_price') || 0, old: +val('pf_old') || 0, stock: +val('pf_stock') || 0,
+        dispensation_type: val('pf_disp') || 'OTC (без рецепта)',
+        description: val('pf_desc'), keywords: val('pf_kw'),
+        rating: Math.min(5, +val('pf_rating') || 0), reviews_count: +val('pf_rev') || 0,
+        is_active: !!(document.getElementById('pf_active') && document.getElementById('pf_active').checked)
+    };
+    var flagExtra = {};
+    var setFlag = function(elId, col, defName) {
+        var el = document.getElementById(elId);
+        if (!el) return;
+        if (col) row[col] = el.checked;
+        else { row[defName] = el.checked; flagExtra[defName] = true; }
+    };
+    setFlag('pf_hit', flagColumn(['is_hit', 'hit', 'is_best']), 'is_hit');
+    setFlag('pf_new', flagColumn(['is_new', 'new', 'novelty']), 'is_new');
+    setFlag('pf_pop', flagColumn(['is_popular', 'popular']), 'popular');
+    var imgEl = document.getElementById('pf_img');
+    var imgVal = imgEl ? imgEl.value.trim() : '';
+    var pcol = photoColumn();
+    if (imgVal && pcol) row[pcol] = imgVal;
+    var res;
+    var trySave = function(r) {
+        if (id) return db.from('products').update(r).eq('id', id);
+        r.id = nextProductId();
+        return db.from('products').insert(r);
+    };
+    res = await trySave(row);
+    if (res.error && Object.keys(flagExtra).length && /column/i.test(res.error.message || '')) {
+        var rowBase = Object.assign({}, row);
+        Object.keys(flagExtra).forEach(function(k) { delete rowBase[k]; });
+        res = await trySave(rowBase);
+        if (!res.error) toast('Сохранил без меток 🔥✨⭐: нет колонок в таблице. SQL: alter table products add column is_hit boolean default false, add column is_new boolean default false, add column popular boolean default false');
+    }
+    if (res.error) { toast('Ошибка сохранения: ' + res.error.message); return; }
+    addLog(id ? 'Товар изменён: ' + name : 'Добавлен товар: ' + name);
+    if (imgVal && !pcol) toast('Сохранил товар, но фото не вписал: в таблице нет колонки image (SQL alter table)');
+    closeModal();
+    toast(id ? 'Сохранено ✔' : 'Товар добавлен 📦');
+    scheduleRefresh();
+}
+
+// ---------- Поле фото товара: выбор, сжатие, превью ----------
+function photoOf(p) {
+    if (!p) return '';
+    var keys = ['image', 'img', 'photo', 'photo_url', 'picture', 'image_url', 'img_url'];
+    for (var i = 0; i < keys.length; i++) if (p[keys[i]]) return p[keys[i]];
+    return '';
+}
+function photoColumn() {
+    var keys = ['image', 'img', 'photo', 'photo_url', 'picture', 'image_url', 'img_url'];
+    var s = PRODUCTS[0];
+    if (!s) return 'image';
+    for (var i = 0; i < keys.length; i++) if (s[keys[i]] !== undefined) return keys[i];
+    return null;
+}
+function flagColumn(names) {
+    var s = PRODUCTS[0];
+    if (!s) return null;
+    for (var i = 0; i < names.length; i++) if (s[names[i]] !== undefined) return names[i];
+    return null;
+}
+function flagOf(p, names) {
+    if (!p) return false;
+    for (var i = 0; i < names.length; i++) if (p[names[i]]) return true;
+    return false;
+}
+function prodDisp(p) {
+    var d = String((p && p.dispensation_type) || '');
+    if (!d) return 'otc';
+    if (/rx/i.test(d) || (/рецепт/i.test(d) && !/без рецепта/i.test(d))) return 'rx';
+    return 'otc';
+}
+function setProdF(f) { PROD_F = f; PROD_PAGE = 0; renderProducts(); }
+function pickPhoto() {
+    var inp = document.getElementById('pf_file');
+    if (inp) inp.click();
+}
+async function onPhotoChosen() {
+    var input = document.getElementById('pf_file');
+    var f = input && input.files[0];
+    if (!f) return;
+    var st = document.getElementById('ph_status');
+    if (f.size > 5 * 1024 * 1024) {
+        if (st) st.textContent = 'Файл больше 5 МБ — выберите поменьше';
+        toast('Файл больше 5 МБ — выберите поменьше');
+        return;
+    }
+    if (st) st.textContent = 'Сжимаю фото…';
+    try {
+        var small = await shrinkImage(f);
+        if (st) st.textContent = 'Загружаю на сервер…';
+        var name = 'p' + Date.now() + '_' + Math.floor(Math.random() * 1000) + '.jpg';
+        var up = await db.storage.from('products').upload(name, small, { contentType: 'image/jpeg', upsert: false });
+        if (up.error) {
+            var m = up.error.message || '';
+            if (/bucket/i.test(m)) m = 'Корзина products не создана — выполните SQL для storage';
+            else if (/policy|row-level|security/i.test(m)) m = 'База запрещает загрузку — выполните политику для storage';
+            if (st) st.textContent = 'Ошибка: ' + m;
+            toast(m);
+            return;
+        }
+        var pub = db.storage.from('products').getPublicUrl(name);
+        var url = pub && pub.data ? pub.data.publicUrl : '';
+        var hidden = document.getElementById('pf_img');
+        if (hidden) hidden.value = url;
+        var pv = document.getElementById('ph_prev');
+        if (pv) pv.src = url;
+        var zone = document.getElementById('ph_zone');
+        if (zone) zone.classList.add('has');
+        if (st) st.textContent = 'Фото загружено ✔ Нажмите «Сохранить»';
+        toast('Фото загружено ✔');
+    } catch (e) {
+        if (st) st.textContent = 'Ошибка: ' + (e.message || e);
+        toast('Ошибка: ' + (e.message || e));
+    }
+}
+function clearPhoto() {
+    var hidden = document.getElementById('pf_img'); if (hidden) hidden.value = '';
+    var pv = document.getElementById('ph_prev'); if (pv) pv.src = '';
+    var zone = document.getElementById('ph_zone'); if (zone) zone.classList.remove('has');
+    var st = document.getElementById('ph_status'); if (st) st.textContent = '';
+    var inp = document.getElementById('pf_file'); if (inp) inp.value = '';
+}
+
+// ---------- Загрузка фото товара в Storage ----------
+// сжимает картинку до 800px по большой стороне и заливает в корзину products
+function shrinkImage(file) {
+    return new Promise(function(resolve) {
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function() {
+            var k = Math.min(1, 800 / Math.max(img.width, img.height));
+            var c = document.createElement('canvas');
+            c.width = Math.round(img.width * k);
+            c.height = Math.round(img.height * k);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            c.toBlob(function(b) { resolve(b || file) }, 'image/jpeg', 0.85);
+        };
+        img.onerror = function() { URL.revokeObjectURL(url); resolve(file) };
+        img.src = url;
+    });
+}
+
+async function uploadPhoto(fileInputId, targetInputId) {
+    var input = document.getElementById(fileInputId);
+    var f = input && input.files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { toast('Файл больше 5 МБ — выберите поменьше'); return; }
+    toast('Загружаю фото…');
+    try {
+        var small = await shrinkImage(f);
+        var ext = 'jpg';
+        var name = 'p' + Date.now() + '_' + Math.floor(Math.random() * 1000) + '.' + ext;
+        var up = await db.storage.from('products').upload(name, small, { contentType: 'image/jpeg', upsert: false });
+        if (up.error) { toast('Ошибка загрузки: ' + up.error.message); return; }
+        var pub = db.storage.from('products').getPublicUrl(name);
+        document.getElementById(targetInputId).value = pub.data.publicUrl;
+        toast('Фото загружено ✔ Ссылка вставлена в поле «Фото»');
+    } catch (e) {
+        toast('Ошибка: ' + (e.message || e));
+    }
+}
+
+
+async function toggleProduct(id) {
+    if (!SESSION) return;
+    var p = PRODUCTS.find(function(x) { return String(x.id) === String(id); });
+    if (!p) return;
+    p.is_active = (p.is_active === false);
+    var res = await db.from('products').update({ is_active: p.is_active }).eq('id', id);
+    if (res.error) { toast('Не удалось переключить: ' + res.error.message); return; }
+    addLog('Товар ' + (p.is_active ? 'вернут на витрину' : 'скрыт с витрины') + ': ' + (p.name || id));
+    toast('Готово');
+    render();
+}
+
+async function delProduct(id) {
+    if (!SESSION) return;
+    var p = PRODUCTS.find(function(x) { return String(x.id) === String(id); });
+    if (!p) return;
+    if (!confirm('Удалить товар «' + (p.name || id) + '» безвозвратно?')) return;
+    var res = await db.from('products').delete().eq('id', id);
+    if (res.error) { toast('Не удалось удалить: ' + res.error.message); return; }
+    PRODUCTS.splice(PRODUCTS.indexOf(p), 1);
+    addLog('Удалён товар: ' + (p.name || id));
+    toast('Товар удалён 🗑');
+    render();
+}
+// ---------- Пользователи: автопоиск таблицы, только просмотр ----------
+async function loadUsers() {
+    USERS = [];
+    if (USERS_TABLE) {
+        var res = await db.from(USERS_TABLE).select('*').order('id', { ascending: false }).limit(1000);
+        if (res.error) { console.error('Пользователи не читаются:', res.error); return; }
+        USERS = res.data || [];
+        return;
+    }
+    for (var i = 0; i < USER_TABLES.length; i++) {
+        var t = USER_TABLES[i];
+        var res = await db.from(t).select('*').order('id', { ascending: false }).limit(1000);
+        if (!res.error) { USERS_TABLE = t; USERS = res.data || []; return; }
+        if (res.error && res.error.code === '42P01') continue;
+        USERS_TABLE = t;
+        console.error('Пользователи не читаются:', res.error);
+        return;
+    }
+}
+
+// ---------- Курьеры: в базе, с откатом на localStorage ----------
+async function loadCouriers() {
+    if (COURIERS_DB === null) { COURIERS = couriers(); return; }  // таблицы нет — уже выяснили
+    var r = await db.from('couriers').select('*').order('id', { ascending: true });
+    if (!r.error) {
+        COURIERS_DB = 'couriers';
+        COURIERS = r.data || [];
+        return;
+    }
+    COURIERS_DB = null;
+    COURIERS = couriers();   // запасной вариант: localStorage
+}
+
+// ---------- Журнал: если таблица есть — пишем и в неё ----------
+async function detectLogTable() {
+    var probe = await db.from('admin_log').select('*').limit(1);
+    LOGS_DB = probe.error ? null : 'admin_log';
+}
+
+function findOrder(num) {
+    return ORDERS.find(function(o) { return String(o.num) === String(num); });
+}
+
+async function saveOrder(o) {
+    // обратная конвертация: строка админки → число клиента
+    var numMap = { new: 0, ok: 1, assembled: 3, way: 4, done: 7 };
+    var copy = Object.assign({}, o);
+    if (o.status === 'cancel') {
+        copy.status = 'cancel';                     // отмена — строкой, клиент поймёт
+        copy.cancelled = true;                      // клиент проверяет именно этот флаг
+        if (!copy.cancelDate) copy.cancelDate = fmtDT(new Date());
+    } else {
+        copy.status = (numMap[o.status] === undefined) ? 0 : numMap[o.status];
+        copy.cancelled = false;                     // если отменили по ошибке и вернули
+    }
+    // курьер: клиент ждёт courierName / courierPhone / courierId
+    if (o.courier) {
+        copy.courierName = o.courier.name || '';
+        copy.courierPhone = o.courier.phone || '';
+        copy.courierId = o.courier.id || null;
+    } else {
+        copy.courierName = '';
+        copy.courierPhone = '';
+        copy.courierId = null;
+    }
+    delete copy._dbId;
+    var res = await db.from('orders')
+        .update({ status: String(copy.status), data: copy })
+        .eq('id', o._dbId);
+    if (res.error) {
+        console.error('Ошибка сохранения:', res.error);
+        toast('Ошибка сети — изменения не сохранены');
+        return false;
+    }
+    return true;
+}
+
+async function delOrder(num) {
+    if (!confirm('Удалить заказ №' + num + ' безвозвратно?')) return;
+    var o = findOrder(num);
+    if (!o) return;
+    var res = await db.from('orders').delete().eq('id', o._dbId);
+    if (res.error) { toast('Не удалось удалить'); return; }
+    ORDERS.splice(ORDERS.indexOf(o), 1);
+    addLog('Заказ №' + num + ' удалён');
+    toast('Заказ удалён 🗑');
+    render();
+}
+
+// ==================== КУРЬЕРЫ И ЖУРНАЛ: локальный запасной вариант ====================
+var COURIER_KEY = 'apteka_admin_couriers';
+var LOG_KEY = 'apteka_admin_log';
+
+function couriers() {
+    try { return JSON.parse(localStorage.getItem(COURIER_KEY)) || []; } catch(e) { return []; }
+}
+function saveCouriers(c) { localStorage.setItem(COURIER_KEY, JSON.stringify(c)); }
+function log() {
+    try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch(e) { return []; }
+}
+function addLog(text) {
+    // всегда пишем локально (мгновенный отклик), а если таблица есть — ещё и в базу
+    try {
+        var l = log(); l.unshift({ t: fmtDT(new Date()), text: text });
+        localStorage.setItem(LOG_KEY, JSON.stringify(l.slice(0, 200)));
+    } catch(e) {}
+    if (LOGS_DB && SESSION && SESSION.user) {
+        db.from('admin_log').insert({ email: SESSION.user.email, text: text })
+            .then(function(r) { if (r.error) console.error('Журнал:', r.error); });
+    }
+}
+
+var ST_NAME = { new: 'Новый', ok: 'Подтверждён', assembled: 'Собран',
+                way: 'У курьера', done: 'Доставлен', cancel: 'Отменён' };
+var ST_FLOW = { new: 'ok', ok: 'assembled', assembled: 'way', way: 'done' };
+var CUR_TAB = 'review';
+
+function fmtDT(d) {
+    function p(n) { return (n < 10 ? '0' : '') + n }
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear()
+         + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function todayStr() {
+    var d = new Date(); function p(n) { return (n < 10 ? '0' : '') + n }
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
+}
+// дата 'ДД.ММ.ГГГГ' → 'ГГГГММДД' (для сортировки и фильтра периода)
+function d2k(s) {
+    var m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(String(s || ''));
+    return m ? m[3] + m[2] + m[1] : '00000000';
+}
+function toast(msg) {
+    var t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);'
+        + 'background:#1c2733;color:#fff;padding:10px 18px;border-radius:20px;'
+        + 'font-size:13px;z-index:200;box-shadow:0 4px 12px rgba(0,0,0,.3)';
+    document.body.appendChild(t);
+    setTimeout(function() { t.remove(); }, 2600);
+}
+
+// ==================== ЗВУК И УВЕДОМЛЕНИЕ О НОВОМ ЗАКАЗЕ ====================
+var AC = null;
+function beep() {
+    try {
+        AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+        if (AC.state === 'suspended') AC.resume();
+        [0, 240].forEach(function(delay) {
+            var t = AC.currentTime + delay / 1000;
+            var o = AC.createOscillator(), gn = AC.createGain();
+            o.connect(gn); gn.connect(AC.destination);
+            o.frequency.value = 880; gn.gain.value = 0.07;
+            o.start(t); o.stop(t + 0.16);
+        });
+    } catch (e) {}
+}
+function notifyOrder(o) {
+    var msg = '🛎 Новый заказ №' + (o.num || '?') + (o.phone ? ' от ' + o.phone : '')
+            + (o.total ? ' — ' + o.total + ' TJS' : '');
+    toast(msg);
+    beep();
+    if ('Notification' in window && document.hidden && Notification.permission === 'granted') {
+        try { new Notification('Ateka · новый заказ', { body: msg }); } catch(e) {}
+    }
+}
+
+// ==================== ИЗВЛЕЧЕНИЕ ДАННЫХ ЗАКАЗА ====================
+function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function g(o, keys, def) {
+    for (var i = 0; i < keys.length; i++) {
+        var k = keys[i].split('.'); var v = o; var ok = true;
+        for (var j = 0; j < k.length; j++) {
+            if (v && typeof v === 'object' && k[j] in v) v = v[k[j]];
+            else { ok = false; break }
+            }
+        if (ok && v !== undefined && v !== null && v !== '') return v;
+    }
+    return def;
+}
+function addrOf(o) {
+    var a = g(o, ['addr', 'address', 'delivery'], null);
+    var parts = [];
+    if (a && typeof a === 'object') {
+        ['street', 'house', 'district', 'entrance', 'floor', 'apt', 'flat'].forEach(function(k) {
+            if (a[k]) parts.push(a[k]);
+        });
+        if (o.geoName) parts.push('(карта: ' + o.geoName + ')');
+    } else if (typeof a === 'string' && a) parts.push(a);
+    if (o.district && !parts.length) parts.push(o.district);
+    return parts.join(', ') || 'адрес не указан';
+}
+function phoneOf(o) { return g(o, ['phone', 'tel', 'clientPhone', 'contact'], null) || '' }
+function rxPhotos(o) {
+    var out = [];
+    if (Array.isArray(o.photos)) out = out.concat(o.photos);
+    if (Array.isArray(o.rxPhotos)) out = out.concat(o.rxPhotos);
+    if (o.rx && typeof o.rx === 'object' && Array.isArray(o.rx.photos)) out = out.concat(o.rx.photos);
+    return out.filter(function(x) { return typeof x === 'string' && x.length > 10 });
+}
+function isRx(o) {
+    var its = o.items || o.cart || [];
+    return its.some(function(it) { return it && (it.rx || it.rxRequired || it.needsRx); });
+}
+function rxState(o) { return g(o, ['rxStatus', 'rx_status', 'rx.state'], '') }
+function itemsOf(o) { return o.items || o.cart || [] }
+function sumOf(o) {
+    if (o.total !== undefined && o.total !== null) return +o.total || 0;
+    return itemsOf(o).reduce(function(s, it) {
+        return s + (+it.price || 0) * (+it.qty || 1);
+    }, 0) + (o.fee ? +o.fee : 0);
+}
+
+// ==================== ОБЗОР ====================
+function weekStats() {
+    var out = [];
+    for (var i = 6; i >= 0; i--) {
+        var d = new Date(); d.setDate(d.getDate() - i);
+        var ds = fmtDT(d).slice(0, 10);
+        var dos = ORDERS.filter(function(o) { return (o.date || '').indexOf(ds) >= 0; });
+        out.push({
+            d: ds.slice(0, 5),
+            n: dos.length,
+            s: dos.reduce(function(x, o) { return x + sumOf(o); }, 0)
+        });
+    }
+    return out;
+}
+function topItems() {
+    var m = {};
+    ORDERS.forEach(function(o) {
+        itemsOf(o).forEach(function(it) {
+            var nm = g(it, ['name', 'title'], '');
+            if (!nm) return;
+            if (!m[nm]) m[nm] = { n: 0, s: 0 };
+            m[nm].n += (+it.qty || 1);
+            m[nm].s += (+it.price || 0) * (+it.qty || 1);
+        });
+    });
+    return Object.keys(m).map(function(k) { return { name: k, n: m[k].n, s: m[k].s }; })
+        .sort(function(a, b) { return b.s - a.s; }).slice(0, 5);
+}
+function renderReview() {
+    var t = todayStr();
+    var today = ORDERS.filter(function(o) { return (o.date || '').indexOf(t) >= 0; });
+    var sum = today.reduce(function(x, o) { return x + sumOf(o); }, 0);
+    var avg = today.length ? Math.round(sum / today.length) : 0;
+    var active = ORDERS.filter(function(o) {
+        return ['new', 'ok', 'assembled', 'way'].indexOf(o.status || 'new') >= 0;
+    }).length;
+    var rxPend = ORDERS.filter(function(o) {
+        return isRx(o) && rxState(o) !== 'ok' && o.status !== 'cancel' && o.status !== 'done';
+    }).length;
+    var ws = weekStats();
+    var maxN = Math.max.apply(null, ws.map(function(x) { return x.n; }).concat([1]));
+    var bars = ws.map(function(x) {
+        var h = Math.max(2, Math.round(64 * x.n / maxN));
+        return '<div style="flex:1;text-align:center">'
+            +'<div style="height:'+h+'px;background:var(--pri);border-radius:4px 4px 0 0;margin:0 3px"></div>'
+            +'<div style="font-size:9px;color:var(--mut);margin-top:3px">'+esc(x.d)+'</div>'
+            +'<div style="font-size:10px;font-weight:800">'+x.n+'</div></div>';
+    }).join('');
+    var top = topItems();
+    var html = ''
+    +'<div class="sums" style="padding:0 0 10px">'
+    +'<div class="sum"><div class="v">'+ORDERS.length+'</div><div class="l">Заказов всего (в выборке)</div></div>'
+    +'<div class="sum"><div class="v">'+active+'</div><div class="l">Активных</div></div>'
+    +'<div class="sum"><div class="v">'+sum+' TJS</div><div class="l">Сумма за сегодня</div></div>'
+    +'<div class="sum"><div class="v">'+avg+'</div><div class="l">Средний чек сегодня</div></div>'
+    +'<div class="sum'+(rxPend?' alert':'')+'"><div class="v">'+rxPend+'</div><div class="l">Рецепты на проверке</div></div>'
+    +'<div class="sum"><div class="v">'+PRODUCTS.length+'</div><div class="l">Товаров</div></div>'
+    +'<div class="sum"><div class="v">'+(USERS_TABLE ? USERS.length : '—')+'</div><div class="l">Пользователей</div></div>'
+    +'</div>'
+    +'<div class="card"><b>📊 Заказы за 7 дней</b><div class="weekrow">'+bars+'</div>'
+    +'<div class="meta" style="margin-top:4px">за неделю: '
+    + ws.reduce(function(x, w) { return x + w.n; }, 0) + ' заказов на '
+    + ws.reduce(function(x, w) { return x + w.s; }, 0) + ' TJS</div></div>'
+    +'<div class="card"><b>🏆 Топ-5 товаров</b>'
+    +(top.length
+        ? '<div class="tblwrap" style="margin:8px 0 0"><table class="tbl">'
+          +'<tr><th>Товар</th><th>Продано шт.</th><th>Выручка TJS</th></tr>'
+          + top.map(function(x) {
+                return '<tr><td>'+esc(x.name)+'</td><td>'+x.n+'</td><td><b>'+x.s+'</b></td></tr>';
+            }).join('') + '</table></div>'
+        : '<div class="meta" style="margin-top:6px">Пока нет продаж</div>')
+    +'</div>'
+    +'<div class="card"><b>Последние 5 заказов</b><div class="tblwrap" style="margin:8px 0 0">'
+    +'<table class="tbl"><tr><th>№</th><th>Дата</th><th>Статус</th><th>Адрес</th><th>Сумма</th></tr>';
+    var last = ORDERS.slice(0, 5);
+    if (!last.length) html += '<tr><td colspan="5" class="empty">Заказов пока нет</td></tr>';
+    last.forEach(function(o) {
+        html += '<tr><td><b>'+esc(o.num||'—')+'</b></td>'
+            +'<td>'+esc(o.date||'')+' '+esc(o.time||'')+'</td>'
+            +'<td><span class="badge b-'+esc(o.status||'new')+'">'+esc(ST_NAME[o.status]||o.status||'')+'</span></td>'
+            +'<td>'+esc(addrOf(o))+'</td>'
+            +'<td><b>'+sumOf(o)+' TJS</b></td></tr>';
+    });
+    html += '</table></div>'
+    +'<button class="btn btn-p" style="margin-top:8px" onclick="CUR_TAB=\'all\';render()">Открыть все заказы →</button></div>'
+    +(PRODUCTS_TABLE ? '' : '<div class="card"><div class="meta">ℹ Таблица товаров не найдена — раздел «Товары» пуст. Проверьте название таблицы в базе.</div></div>')
+    +(USERS_TABLE ? '' : '<div class="card"><div class="meta">ℹ Таблица пользователей не найдена (profiles/users/clients). Раздел «Пользователи» пуст.</div></div>');
+    document.getElementById('list').innerHTML = html;
+}
+
+// ==================== СВОДКА (полоска сверху) ====================
+function renderSums() {
+    var t = todayStr();
+    var today = ORDERS.filter(function(o) { return (o.date || '').indexOf(t) >= 0; });
+    var sum = today.reduce(function(x, o) { return x + sumOf(o); }, 0);
+    var rxPend = ORDERS.filter(function(o) {
+        return isRx(o) && rxState(o) !== 'ok' && o.status !== 'cancel' && o.status !== 'done';
+    });
+    var exp = today.filter(function(o) { return o.slot === 'asap'; }).length;
+    var done = today.filter(function(o) { return o.status === 'done'; }).length;
+    var fresh = today.filter(function(o) { return o.status === 'new'; });
+    var act = today.filter(function(o) {
+        return ['new', 'ok', 'assembled', 'way'].indexOf(o.status) >= 0;
+    });
+    var consNo = (CONS_TABLE ? consPending() : 0);
+    var html = ''
+    +'<div class="sum"><div class="v">'+today.length+'</div><div class="l">Заказов сегодня</div></div>'
+    +'<div class="sum"><div class="v">'+sum+' TJS</div><div class="l">Сумма за день</div></div>'
+    +'<div class="sum'+(rxPend.length?' alert': '')+'"><div class="v">'+rxPend.length+'</div><div class="l">Рецепты на проверке</div></div>'
+    +'<div class="sum"><div class="v">'+exp+'</div><div class="l">Экспрессов сегодня</div></div>'
+    +'<div class="sum"><div class="v">'+done+'</div><div class="l">Доставлено сегодня</div></div>'
+    +'<div class="sum'+(fresh.length?' alert': '')+'"><div class="v">'+fresh.length+'</div><div class="l">Новые сегодня</div></div>'
+    +'<div class="sum'+(act.length?' alert': '')+'"><div class="v">'+act.length+'</div><div class="l">Активные сегодня</div></div>'
+    +'<div class="sum'+(consNo?' alert': '')+'"><div class="v">'+consNo+'</div><div class="l">Консультации без ответа</div></div>';
+    document.getElementById('sums').innerHTML = html;
+}
+
+// ==================== ТАБЫ ====================
+function renderTabs() {
+    var tabs = [['review', '📊 Обзор'], ['all', 'Все заказы'], ['active', 'Активные'],
+                ['today', 'На сегодня'], ['rx', '💊 Рецепты'], ['rxdocs', '📷 Рецепты']];
+    if (CONS_TABLE) tabs.push(['cons', '💬 Консультации']);
+    tabs.push(['products', '📦 Товары'], ['users', '👥 Пользователи'],
+              ['couriers', '🛵 Курьеры'], ['log', 'Журнал']);
+    var html = tabs.map(function(t) {
+        var c = CUR_TAB === t[0] ? ' on' : ''; var n = t[1];
+        if (t[0] === 'products') {
+            n += ' (' + PRODUCTS.length + ')';
+        }
+        if (t[0] === 'rx') {
+            var p = ORDERS.filter(function(o) {
+                return isRx(o) && rxState(o) !== 'ok' && o.status !== 'cancel' && o.status !== 'done';
+            }).length;
+            if (p) n += ' (' + p + ')';
+        }
+        if (t[0] === 'cons') {
+            var cp = consPending();
+            if (cp) n += ' (' + cp + ')';
+        }
+        if (t[0] === 'rxdocs') {
+            var rp = RXDOCS.filter(function(x) { return x && x.status !== 'done'; }).length;
+            if (rp) n += ' (' + rp + ')';
+        }
+        return '<div class="tab'+c+'" onclick="CUR_TAB=\''+t[0]+'\'";render()">'+n+'</div>';
+    }).join('')
+    + '<div class="tab" style="background:#fff8e1;border-color:#f6a723;color:#8a6d00" onclick="checkDiag()">📷 Проверить фото</div>';
+    document.getElementById('tabs').innerHTML = html;
+}
+
+// ---------- Диагностика фото товаров: база, колонка image, корзина storage ----------
+function checkDiag() {
+    var out = [];
+    var ok = function(s) { out.push('<div>\u2705 ' + s + '</div>'); };
+    var bad = function(s, sql) {
+        out.push('<div>\u274c ' + s + (sql ? '<div style="margin-top:6px"><b>SQL для копирования:</b>'
+            + '<textarea class="ta" onclick="this.select()" style="font-size:11px;font-family:monospace">'
+            + sql + '</textarea></div>' : '') + '</div>');
+    };
+    var runChecks = async function() {
+        try {
+            var t = await db.from('products').select('*').limit(1);
+            if (t.error) {
+                bad('Таблица products недоступна: ' + t.error.message,
+                    'create table if not exists products (id bigint primary key, name text, price numeric, stock int, image text);');
+            } else {
+                ok('Таблица products читается');
+                var p = (t.data || [])[0] || {};
+                var hasImg = ['image','img','photo','photo_url','picture','image_url','img_url'].some(function(k) { return p[k] !== undefined; });
+                if (hasImg) ok('Колонка фото в таблице есть');
+                else bad('Колонки фото в таблице products нет',
+                    'alter table products add column if not exists image text;');
+                var rx = ['dispensation_type'].some(function(k) { return p[k] !== undefined; });
+                if (rx) ok('Колонка dispensation_type (отпуск) есть');
+                var fl = ['is_hit','is_new','popular'].some(function(k) { return p[k] !== undefined; });
+                if (!fl) bad('Нет колонок меток \u1f525\u2728\u2b50',
+                    'alter table products add column if not exists is_hit boolean default false, add column if not exists is_new boolean default false, add column if not exists popular boolean default false;');
+            }
+            try {
+                var up = await db.storage.from('products').list('', { limit: 1 });
+                if (up && !up.error) ok('Корзина products в storage доступна');
+                else bad('Корзина products недоступна или пуста',
+                    "insert into storage.buckets (id, name, public) values ('products', 'products', true) on conflict (id) do nothing;\n"
+                    + 'create policy "public read products" on storage.objects for select using (bucket_id = \'products\');\n'
+                    + 'create policy "admin write products" on storage.objects for all using (bucket_id = \'products\') with check (bucket_id = \'products\');');
+            } catch(e) { bad('Storage не отвечает: ' + (e.message || e)); }
+        } catch(e) {
+            bad('Нет связи с базой: ' + (e.message || e));
+        }
+        openModal('\ud83d\udcf7 Диагностика фото',
+            out.join('')
+            + '<div class="meta" style="margin-top:10px">Если всё \u2705 \u2014 фото товаров работает. \u274c исправляется SQL-скриптом: нажмите на текст внутри рамки \u2014 он выделится целиком, скопируйте и выполните в Supabase \u2192 SQL Editor \u2192 Run.</div>');
+    };
+    runChecks();
+}
+// ==================== КАРТОЧКА ЗАКАЗА (по номеру!) ====================
+function orderCard(o) {
+    var num = String(o.num || '');
+    var st = o.status || 'new';
+    var badge = ST_NAME[st] ? ('<span class="badge b-'+st+'">'+ST_NAME[st]+'</span>')
+                            : ('<span class="badge b-new">'+esc(st)+'</span>');
+    var its = itemsOf(o).map(function(it) {
+        var hasRx = it && (it.rx || it.rxRequired);
+        return '<div class="it"><span>'+esc(g(it, ['name', 'title'], 'Товар'))
+            +(hasRx ? ' <span style="color:#f6a723;font-weight:700">💊 Rx</span>' : '')
+            +' × '+(+it.qty || 1)+'</span><span>'
+            +((+it.price || 0) * (+it.qty || 1))+' TJS</span></div>';
+    }).join('');
+    var feeTxt = o.fee === 0 ? 'бесплатно' : (o.fee ? o.fee+' TJS' : '—');
+    var slotTxt = g(o, ['slotName', 'slot'], '');
+    var rx = rxState(o);
+    var rxLine = '';
+    if (isRx(o)) {
+        var rn = rx === 'ok' ? '<span style="color:var(--pri)">✔ рецепт подтверждён</span>'
+               : rx === 'no' ? '<span style="color:#e53935">✘ рецепт отклонён</span>'
+               : '⏳ рецепт на проверке';
+        rxLine = '<div class="rxline">Рецепт: '+rn
+            +' <button class="embtn" style="padding:3px 8px;margin-left:6px" onclick="openRx(\''+num+'\')">Фото рецепта</button></div>';
+    }
+    var sel = '<select class="sel" onchange="assignCourier(\''+num+'\',this.value)"><option value="">— курьер —</option>'
+    + COURIERS.map(function(c) {
+        return '<option value="'+esc(c.name)+'" '
+            +(o.courier && o.courier.name === c.name ? 'selected' : '')+'>'+esc(c.name)+'</option>';
+    }).join('') + '</select>';
+    // статус меняется прямо в выпадающем списке
+    var selSt = '<select class="sel" onchange="setStatus(\''+num+'\',this.value)" title="Сменить статус">'
+        + Object.keys(ST_NAME).map(function(k) {
+            return '<option value="'+k+'"'+(k===st?' selected':'')+'>'+ST_NAME[k]+'</option>';
+        }).join('') + '</select>';
+    var btns = '';
+    if (st === 'way' && o.courier && o.courier.phone)
+        btns += '<a class="btn btn-w" style="text-decoration:none" href="tel:'+esc(o.courier.phone)+'">📞 '+esc(o.courier.name)+'</a>';
+    btns += '<button class="btn btn-d" onclick="delOrder(\''+num+'\')">🗑</button>';
+    var courierTxt = o.courier
+        ? (' · 🛵 '+esc(o.courier.name)+(o.courier.phone ? ' '+esc(o.courier.phone) : ''))
+        : '';
+    return '<div class="card'
+        +(isRx(o) && rx !== 'ok' && rx !== 'no' && st !== 'cancel' && st !== 'done' ? ' rxp' : '')+'">'
+    +'<div class="oh"><span class="num">Заказ №'+esc(o.num || '—')+'</span>'+badge
+        +'<span style="flex:1"></span><span class="meta">'+esc(o.date || '')+' '+esc(o.time || '')+'</span></div>'
+    +'<div class="meta">📍 '+esc(addrOf(o))
+        +(phoneOf(o) ? ' · 📞 '+esc(phoneOf(o)) : '')+courierTxt+'</div>'
+    +'<div class="meta">🚚 '+esc(slotTxt || 'слот не указан')+' · доставка: '+feeTxt
+        +(o.eta ? ' · ETA: '+esc(o.eta) : '')+'</div>'
+    +'<div class="items">'+(its || '<div class="meta">товары не распознаны</div>')+'</div>'
+    +rxLine
+    +'<div class="total"><span>Итого</span><span>'+sumOf(o)+' TJS</span></div>'
+    +'<div class="row">'+selSt+sel+btns+'</div>'
+    +'</div>';
+}
+
+// ==================== ФИЛЬТРЫ И СПИСОК ====================
+function sortKey(o) { return d2k(o.date || '') + ' ' + String(o.time || '00:00'); }
+
+function renderFrow() {
+    var el = document.getElementById('frow');
+    if (['all', 'active', 'today'].indexOf(CUR_TAB) < 0) { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    var stOpts = '<option value="">Все статусы</option>' + Object.keys(ST_NAME).map(function(k) {
+        return '<option value="'+k+'"'+(FILT_ST === k ? ' selected' : '')+'>'+ST_NAME[k]+'</option>';
+    }).join('');
+    var soOpts = [['new', 'Сначала новые'], ['old', 'Сначала старые'],
+                  ['sum_desc', 'Сумма: сначала больше'], ['sum_asc', 'Сумма: сначала меньше']]
+        .map(function(x) {
+            return '<option value="'+x[0]+'"'+(FILT_SORT === x[0] ? ' selected' : '')+'>'+x[1]+'</option>';
+        }).join('');
+    el.innerHTML = '<select class="sel" onchange="FILT_ST=this.value;renderList()">'+stOpts+'</select>'
+        +'<select class="sel" onchange="FILT_SORT=this.value;renderList()">'+soOpts+'</select>';
+}
+
+function filtered() {
+    var os = ORDERS.slice();
+    var q = (document.getElementById('q').value || '').toLowerCase().trim();
+    if (q) os = os.filter(function(o) {
+        var hay = [o.num, addrOf(o), phoneOf(o), (o.date || '')]
+            .concat(itemsOf(o).map(function(it) { return g(it, ['name', 'title'], ''); }))
+            .join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+    });
+    if (CUR_TAB === 'active') os = os.filter(function(o) {
+        return ['new', 'ok', 'assembled', 'way'].indexOf(o.status || 'new') >= 0;
+    });
+    if (CUR_TAB === 'today') os = os.filter(function(o) {
+        return (o.date || '').indexOf(todayStr()) >= 0;
+    });
+    if (CUR_TAB === 'rx') os = os.filter(function(o) {
+        return isRx(o) && rxState(o) !== 'ok' && o.status !== 'cancel' && o.status !== 'done';
+    });
+    if (FILT_ST) os = os.filter(function(o) { return (o.status || 'new') === FILT_ST; });
+    if (FILT_SORT === 'old') os.sort(function(a, b) { return sortKey(a) < sortKey(b) ? -1 : 1; });
+    else if (FILT_SORT === 'sum_desc') os.sort(function(a, b) { return sumOf(b) - sumOf(a); });
+    else if (FILT_SORT === 'sum_asc') os.sort(function(a, b) { return sumOf(a) - sumOf(b); });
+    else os.sort(function(a, b) { return sortKey(a) > sortKey(b) ? -1 : 1; });
+    return os;
+}
+
+function renderList() {
+    var os = filtered();
+    if (!os.length) {
+        document.getElementById('list').innerHTML =
+            '<div class="empty">Заказов нет'
+            + (CUR_TAB === 'rx' ? ' — все рецепты обработаны ✓' : '') + '</div>';
+        return;
+    }
+    var html = os.map(orderCard).join('');
+    var box = document.getElementById('list');
+    var gridTabs = ['review', 'all', 'active', 'today', 'rx', 'rxdocs'];
+    box.className = gridTabs.indexOf(CUR_TAB) >= 0 && window.innerWidth >= 900 ? 'cols2' : '';
+    if (ORDERS_READY && ORDERS.length >= ORD_LIMIT) {
+        html += '<div class="card" style="text-align:center">'
+            +'<div class="meta" style="margin-bottom:6px">Показаны последние '+ORDERS.length+' заказов</div>'
+            +'<button class="btn btn-s" onclick="loadMore()">Загрузить ещё 200</button></div>';
+    }
+    document.getElementById('list').innerHTML = html;
+}
+
+// ==================== ДЕЙСТВИЯ (по номеру заказа) ====================
+async function setStatus(num, st) {
+    var o = findOrder(num); if (!o) return;
+    o.status = st;
+
+    if (st === 'done') o.doneAt = fmtDT(new Date());
+    if (st === 'cancel') o.cancelAt = fmtDT(new Date());
+    var ok = await saveOrder(o);
+    if (!ok) return;
+    addLog('Заказ №' + (o.num || '—') + ' → «' + (ST_NAME[st] || st) + '»');
+    render();
+}
+
+async function assignCourier(num, name) {
+    var o = findOrder(num); if (!o) return;
+    var c = COURIERS.filter(function(x) { return x.name === name; })[0];
+    if (!name) {
+        o.courier = null;
+    } else {
+        o.courier = c || { name: name };
+        if (['new', 'ok', 'assembled'].indexOf(o.status || 'new') >= 0) o.status = 'way';
+    }
+    var ok = await saveOrder(o);
+    if (!ok) return;
+    if (name) addLog('Заказ №' + (o.num || '—') + ' назначен курьеру: ' + name);
+    render();
+}
+
+// ==================== РЕЦЕПТЫ ====================
+function openRx(num) {
+    var o = findOrder(num); if (!o) return;
+    var ph = rxPhotos(o);
+    var html = '<h3>💊 Рецепт · Заказ №'+esc(o.num || '—')+'</h3>'
+    + (ph.length
+        ? ('<div style="display:flex;gap:6px;flex-wrap:wrap">' + ph.map(function(p, i) {
+              return '<img class="phth" src="'+esc(p)+'" onclick="showPhoto('+i+',\''+num+'\')">';
+          }).join('') + '</div><div id="bigph"></div>')
+        : '<div class="meta">Фото рецепта не загружено клиентом</div>');
+    html += '<div class="mrow">'
+        +'<button class="btn btn-p" style="flex:1" onclick="rxDecide(\''+num+'\',\'ok\')">✔ Подтвердить</button>'
+        +'<button class="btn btn-d" style="flex:1" onclick="rxDecide(\''+num+'\',\'no\')">✘ Отклонить</button></div>';
+    document.getElementById('mbox').innerHTML = html;
+    document.getElementById('modal').classList.add('open');
+}
+
+function showPhoto(i, num) {
+    var o = findOrder(num); if (!o) return;
+    var ph = rxPhotos(o);
+    document.getElementById('bigph').innerHTML = '<img src="'+esc(ph[i])+'" style="width:100%">';
+}
+
+async function rxDecide(num, dec) {
+    var o = findOrder(num); if (!o) return;
+    o.rxStatus = dec;
+    if (dec === 'no' && o.status !== 'cancel') o.status = 'cancel';
+    var ok = await saveOrder(o);
+    if (!ok) return;
+    addLog('Заказ №' + (o.num || '—') + ' · рецепт ' + (dec === 'ok' ? 'подтверждён' : 'отклонён'));
+    closeModal(); render();
+}
+
+// открывает модальное окно с заголовком и содержимым
+function openModal(title, html) {
+    document.getElementById('mbox').innerHTML =
+        '<h3>' + title + '</h3>' + html;
+    document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open') }
+
+// ==================== КОНСУЛЬТАЦИИ ====================
+function consName(c) { return g(c, ['name', 'client_name', 'fio', 'username'], '') }
+function consPhone(c) { return g(c, ['phone', 'tel'], '') }
+function consQ(c) { return g(c, ['question', 'text', 'message', 'msg'], '') }
+function consA(c) { return g(c, ['reply', 'answer', 'response'], '') }
+function consPending() { return CONS.filter(function(c) { return !consA(c); }).length }
+
+async function loadCons() {
+    CONS = [];
+    if (!CONS_TABLE) {
+        for (var i = 0; i < CONS_TABLES.length; i++) {
+            var t = CONS_TABLES[i];
+            var res = await db.from(t).select('*').order('id', { ascending: false }).limit(200);
+            if (!res.error) { CONS_TABLE = t; CONS = res.data || []; break; }
+            if (res.error && res.error.code === '42P01') continue;
+            CONS_TABLE = t; break;   // таблица есть, но не читается — покажем подсказку
+        }
+    } else {
+        var res = await db.from(CONS_TABLE).select('*').order('id', { ascending: false }).limit(200);
+        if (!res.error) CONS = res.data || [];
+        else console.error('Консультации:', res.error);
+    }
+    if (CONS.length) {
+        var s = CONS[0];
+        CONS_REPLY_COL = ('reply' in s) ? 'reply' : (('answer' in s) ? 'answer' : 'reply');
+    }
+}
+function renderCons() {
+    var html = '<div class="card"><b>💬 Консультации клиентов</b>'
+        +'<span class="meta"> · таблица: '+esc(CONS_TABLE)+'</span>';
+    if (!CONS.length) {
+        html += '<div class="meta" style="margin-top:8px">Вопросов пока нет. '
+            +'Если клиенты присылали вопросы, а здесь пусто — проверьте политику чтения (SELECT) для таблицы '+esc(CONS_TABLE)+'.</div>';
+        document.getElementById('list').innerHTML = html + '</div>';
+        return;
+    }
+    CONS.forEach(function(c) {
+        var a = consA(c);
+        var dt = g(c, ['created_at', 'ts', 'date'], '');
+        dt = dt ? String(dt).slice(0, 16).replace('T', ' ') : '';
+        html += '<div class="card">'
+            +'<div class="oh"><span class="num">'+esc(consName(c) || 'Клиент')+'</span>'
+            +(consPhone(c) ? '<span class="meta">📞 '+esc(consPhone(c))+'</span>' : '')
+            +'<span class="badge '+(a ? 'b-done' : 'b-new')+'">'+(a ? 'Отвечено' : 'Новый вопрос')+'</span>'
+            +'<span style="flex:1"></span><span class="meta">'+esc(dt)+'</span></div>'
+            +'<div style="margin-top:6px;white-space:pre-wrap;font-size:13px">'+esc(consQ(c) || '—')+'</div>'
+            + (a
+                ? '<div class="total"><span>Наш ответ</span><span></span></div>'
+                  +'<div style="white-space:pre-wrap;color:var(--pri);font-size:13px">'+esc(a)+'</div>'
+                : '<textarea class="ta" id="ans_'+esc(c.id)+'" placeholder="Ответ клиенту…"></textarea>'
+                  +'<div class="row"><button class="btn btn-p" onclick="answerCons(\''+esc(c.id)+'\')">Отправить ответ</button>'
+                  +'<button class="btn btn-d" onclick="delCons(\''+esc(c.id)+'\')">🗑</button></div>')
+            +'</div>';
+    });
+    document.getElementById('list').innerHTML = html;
+}
+async function answerCons(id) {
+    if (!SESSION) return;
+    var ta = document.getElementById('ans_' + id);
+    var t = (ta && ta.value || '').trim();
+    if (!t) { toast('Введите текст ответа'); return; }
+    var upd = { status: 'answered' };
+    upd[CONS_REPLY_COL] = t;
+    var res = await db.from(CONS_TABLE).update(upd).eq('id', id);
+    if (res.error) {
+        toast('Не удалось сохранить ответ: ' + res.error.message);
+        return;
+    }
+    addLog('Ответ на консультацию #' + id);
+    toast('Ответ сохранён ✔');
+    scheduleRefresh();
+}
+async function delCons(id) {
+    if (!SESSION) return;
+    if (!confirm('Удалить консультацию #' + id + '?')) return;
+    var res = await db.from(CONS_TABLE).delete().eq('id', id);
+    if (res.error) { toast('Не удалось удалить'); return; }
+    scheduleRefresh();
+}
+
+// ==================== ПОЛЬЗОВАТЕЛИ (только просмотр) ====================
+function renderUsers() {
+    var html = '<div class="card"><b>👥 Пользователи</b>'
+        +(USERS_TABLE ? '<span class="meta"> · таблица: '+esc(USERS_TABLE)+' · только просмотр</span>' : '');
+    if (!USERS_TABLE) {
+        html += '<div class="meta" style="margin-top:8px">Таблица пользователей не найдена. '
+            +'Ожидаемые названия: profiles, users, clients. Заведите её в Supabase — и она появится здесь.</div></div>';
+        document.getElementById('list').innerHTML = html;
+        return;
+    }
+    if (!USERS.length) {
+        html += '<div class="meta" style="margin-top:8px">Список пуст. Если пользователей в базе есть — '
+            +'проверьте RLS-политику чтения (SELECT) для этой таблицы.</div></div>';
+        document.getElementById('list').innerHTML = html;
+        return;
+    }
+    html += '<div class="tblwrap"><table class="tbl">'
+        +'<tr><th>Имя</th><th>Телефон</th><th>Email</th><th>Регистрация</th></tr>';
+    USERS.forEach(function(u) {
+        var created = g(u, ['created_at', 'ts', 'registered_at', 'date'], '');
+        var cd = created ? String(created).slice(0, 10) : '—';
+        html += '<tr><td>'+esc(g(u, ['name', 'full_name', 'fio', 'username'], '—'))+'</td>'
+            +'<td>'+esc(g(u, ['phone', 'tel'], '—'))+'</td>'
+            +'<td>'+esc(g(u, ['email', 'mail'], '—'))+'</td>'
+            +'<td>'+esc(cd)+'</td></tr>';
+    });
+    html += '</table></div><div class="meta" style="margin-top:6px">Раздел только для просмотра: '
+        +'личные данные клиентов изменять через панель не нужно — так безопаснее.</div></div>';
+    document.getElementById('list').innerHTML = html;
+}
+
+// ==================== КУРЬЕРЫ (вкладка) ====================
+function renderCouriers() {
+    var html = '<div class="card"><b>🛵 Курьеры</b>'
+        +(COURIERS_DB
+            ? '<span class="meta"> · хранятся в базе — видны на любом устройстве</span>'
+            : '<span class="meta"> · пока только в этом браузере (таблица couriers не найдена — выполните SQL)</span>');
+    html += (COURIERS.length ? COURIERS.map(function(c, i) {
+        return '<div class="it" style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)">'
+            +'<span>'+esc(c.name)+' <span class="meta">'+esc(c.phone || '')+'</span></span>'
+            +'<button class="embtn" onclick="delCourierIdx('+i+')">✕</button></div>';
+    }).join('') : '<div class="meta" style="margin-top:6px">Курьеров пока нет — добавьте первого</div>')
+    +'<div class="cform"><input id="cn" placeholder="Имя курьера">'
+    +'<input id="cp" placeholder="Телефон">'
+    +'<button class="btn btn-p" onclick="addCourier()">+ Добавить</button></div></div>'
+    +'<div class="card"><div class="meta">Курьер назначается на карточке заказа (список «— курьер —»). '
+    +'При назначении заказ автоматически переходит в статус «У курьера».</div></div>';
+    document.getElementById('list').innerHTML = html;
+}
+
+async function addCourier() {
+    var n = (document.getElementById('cn').value || '').trim();
+    var p = (document.getElementById('cp').value || '').trim();
+    if (!n) { toast('Введите имя курьера'); return }
+    if (COURIERS_DB) {
+        var res = await db.from('couriers').insert({ name: n, phone: p });
+        if (res.error) { toast('Не удалось сохранить курьера: ' + res.error.message); return; }
+    } else {
+        var cs = couriers(); cs.push({ name: n, phone: p });
+        saveCouriers(cs);
+    }
+    addLog('Добавлен курьер: ' + n);
+    toast('Курьер добавлен 🛵');
+    render();
+}
+
+async function delCourierIdx(i) {
+    var c = COURIERS[i]; if (!c) return;
+    if (COURIERS_DB) {
+        var res = await db.from('couriers').delete().eq('id', c.id);
+        if (res.error) { toast('Не удалось удалить'); return; }
+    } else {
+        var cs = couriers();
+        cs.splice(cs.indexOf(c), 1); saveCouriers(cs);
+    }
+    addLog('Удалён курьер: ' + c.name);
+    render();
+}
+
+// ==================== ЖУРНАЛ ====================
+async function renderLog() {
+    var html = '<div class="card"><b>Журнал действий</b>'
+        +(LOGS_DB
+            ? '<span class="meta"> · хранится в базе (admin_log) — виден на всех устройствах</span>'
+            : '<span class="meta"> · пока только в этом браузере (таблица admin_log не найдена — выполните SQL)</span>')
+        +'<div style="margin-top:6px">';
+    if (LOGS_DB) {
+        var res = await db.from('admin_log').select('*').order('id', { ascending: false }).limit(200);
+        var rows = res.data || [];
+        html += rows.length
+            ? rows.map(function(e) {
+                  var t = e.ts ? fmtDT(new Date(e.ts)) : '';
+                  return '<div class="alog"><span class="t">'+esc(t)+(e.email ? ' · '+esc(e.email) : '')+'</span><br>'+esc(e.text)+'</div>';
+              }).join('')
+            : '<div class="empty">Журнал пуст</div>';
+    } else {
+        var l = log();
+        html += l.length
+            ? l.map(function(e) {
+                  return '<div class="alog"><span class="t">'+esc(e.t)+'</span><br>'+esc(e.text)+'</div>';
+              }).join('')
+            : '<div class="empty">Журнал пуст</div>';
+    }
+    document.getElementById('list').innerHTML = html + '</div></div>';
+}
+
+// ==================== ЭКСПОРТ CSV (с периодом) ====================
+function exportCsv() {
+    var from = prompt('Экспорт: с даты (ДД.ММ.ГГГГ).\nОставьте пустым — с самого начала:', '');
+    if (from === null) return;
+    var to = prompt('Экспорт: по дату (ДД.ММ.ГГГГ).\nОставьте пустым — по сегодня:', '');
+    if (to === null) return;
+    var f = d2k((from || '').trim()) || '00000000';
+    var t = d2k((to || '').trim()) || '99999999';
+    var list = ORDERS.filter(function(o) {
+        var k = d2k(o.date || '');
+        return k >= f && k <= t;
+    });
+    if (!list.length) { toast('За выбранный период заказов нет'); return; }
+    var rows = [['Номер', 'Дата', 'Время', 'Статус', 'Слот', 'Доставка TJS',
+                 'Итого TJS', 'Адрес', 'Телефон', 'Курьер', 'Рецепт']];
+    list.forEach(function(o) {
+        rows.push([o.num || '', o.date || '', o.time || '',
+            ST_NAME[o.status] || o.status || '', o.slot || '',
+            o.fee === 0 ? 'бесплатно' : (o.fee || ''), sumOf(o),
+            addrOf(o), phoneOf(o), o.courier ? o.courier.name : '',
+            isRx(o) ? rxState(o) : '']);
+    });
+    var csv = '\ufeff' + rows.map(function(r) {
+        return r.map(function(c) {
+            return '"' + String(c).replace(/"/g, '""') + '"';
+        }).join(';');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'orders_' + (f !== '00000000' || t !== '99999999'
+        ? f + '_' + t : todayStr().replace(/\./g, '-')) + '.csv';
+    a.click();
+    toast('Экспортировано заказов: ' + list.length);
+}
+
+// ==================== ОБЩИЙ РЕНДЕР И СТАРТ ====================
+var RENDER_QUEUED = false;
+async function render() {
+    if (!SESSION) return;               // без входа данных не грузим
+    if (RENDER_QUEUED) return;          // защита от дребезга: не рендерим параллельно
+    RENDER_QUEUED = true;
+    try {
+        renderSums(); renderTabs(); renderFrow();
+        if (CUR_TAB === 'review') return renderReview();
+        if (CUR_TAB === 'products') return renderProducts();
+        if (CUR_TAB === 'users') return renderUsers();
+        if (CUR_TAB === 'cons') return renderCons();
+        if (CUR_TAB === 'couriers') return renderCouriers();
+        if (CUR_TAB === 'log') return await renderLog();
+        if (CUR_TAB === 'rxdocs') return renderRxDocs();
+        renderList();
+    } finally {
+        RENDER_QUEUED = false;
+    }
+}
+function boot() {
+    var w = document.getElementById('whoBox');
+    if (SESSION && SESSION.user) {
+        w.textContent = SESSION.user.email;
+        w.style.display = '';
+        document.getElementById('logoutBtn').style.display = '';
+    }
+    // мгновенная отрисовка из кэша: экран живёт, пока база догружается
+    if (!ORDERS.length) {
+        try { ORDERS = JSON.parse(localStorage.getItem('apteka_orders_cache')) || []; } catch (e) {}
+        if (ORDERS.length) { try { render(); } catch (e) {} }
+    }
+    refreshAll();
+}
+
+// живое обновление: база сама сообщает об изменениях
+db.channel('orders-room')
+  .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, function(payload) {
+      scheduleRefresh();
+      var o = (payload.new && payload.new.data) || {};
+      notifyOrder(o);
+  })
+  .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, function() { scheduleRefresh(); })
+  .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'orders' }, function() { scheduleRefresh(); })
+  .subscribe();
+
+// страховка, если realtime оборвался: тихий опрос раз в минуту
+setInterval(scheduleRefresh, 60000);
+
+// синхронизация журнала и курьеров между окнами
+window.addEventListener('storage', function(e) {
+    if (e.key === COURIER_KEY || e.key === LOG_KEY) render();
+});
+
+// Enter в форме входа
+document.getElementById('li_pass').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+document.getElementById('li_email').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+
+
+// ==================== РЕЦЕПТЫ КЛИЕНТОВ (таблица prescriptions) ====================
+var RXDOCS = [];
+var RX_LAST_FETCH = 0;
+
+async function loadRx(force) {
+    if (!force && Date.now() - RX_LAST_FETCH < 15000) return;
+    RX_LAST_FETCH = Date.now();
+    try {
+        var res = await db.from('prescriptions').select('*').order('id', { ascending: false }).limit(50);
+        if (!res.error) RXDOCS = res.data || [];
+    } catch (e) {}
+}
+
+async function rxDocDone(code) {
+    var res = await db.from('prescriptions').update({ status: 'done' }).eq('code', code);
+    if (res.error) { toast('Ошибка: ' + res.error.message); return; }
+    loadRx(true);
+    toast('Рецепт обработан ✓');
+    if (CUR_TAB === 'rxdocs') setTimeout(render, 600);
+}
+
+async function rxDocDel(code) {
+    if (!confirm('Удалить рецепт ' + code + ' безвозвратно?')) return;
+    var res = await db.from('prescriptions').delete().eq('code', code);
+    if (res.error) { toast('Не удалось удалить'); return; }
+    loadRx(true);
+    toast('Рецепт удалён');
+    if (CUR_TAB === 'rxdocs') setTimeout(render, 600);
+}
+
+function rxDocBig(srcImg) {
+    document.getElementById('mbox').innerHTML = '<h3>📷 Фото рецепта</h3>'
+        + '<img src="' + srcImg + '" style="width:100%">'
+        + '<div class="mrow"><button class="btn btn-s" style="flex:1" onclick="closeModal()">Закрыть</button></div>';
+    document.getElementById('modal').classList.add('open');
+}
+
+function renderRxDocs() {
+    var pend = RXDOCS.filter(function(x) { return x && x.status !== 'done'; });
+    var html = '<div class="card"><b>📷 Рецепты клиентов</b>'
+        + '<span class="meta"> · таблица: prescriptions · новых: ' + pend.length + '</span></div>';
+    if (!RXDOCS.length) {
+        html += '<div class="empty">Рецептов пока нет. Их загружают клиенты через кнопку 📷 в приложении — появятся здесь автоматически.</div>';
+        document.getElementById('list').innerHTML = html;
+        return;
+    }
+    html += RXDOCS.map(function(x) {
+        var ph = Array.isArray(x.photos) ? x.photos : [];
+        var st = x.status === 'done';
+        return '<div class="card' + (st ? '' : ' rxp') + '">'
+        + '<div class="oh"><span class="num">' + esc(x.code || '—') + '</span>'
+        + '<span class="badge ' + (st ? 'b-ok' : 'b-new') + '">' + (st ? 'обработан' : 'новый') + '</span>'
+        + '<span style="flex:1"></span><span class="meta">'
+        + esc(x.created_at ? String(x.created_at).replace('T', ' ').slice(0, 16) : '') + '</span></div>'
+        + '<div class="meta">📞 ' + esc(x.phone || 'номер не указан') + '</div>'
+        + (ph.length
+            ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">' + ph.map(function(p) {
+                return '<img class="phth" src="' + esc(p) + '" onclick="rxDocBig(\'' + esc(p) + '\')">';
+              }).join('') + '</div>'
+            : '<div class="meta" style="margin:8px 0">Фото не приложены</div>')
+        + (!st ? '<div class="row"><button class="btn btn-p" onclick="rxDocDone(\'' + esc(x.code) + '\')">✔ Обработан</button>'
+            + '<button class="btn btn-d" onclick="rxDocDel(\'' + esc(x.code) + '\')">🗑 Удалить</button></div>' : '')
+        + '</div>';
+    }).join('');
+    document.getElementById('list').innerHTML = html;
+}
+
+checkAuth();
+</script>
+</body>
+</html>
+
