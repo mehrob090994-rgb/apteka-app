@@ -1,4 +1,4 @@
-const CACHE_NAME = 'app-v11';
+const CACHE_NAME = 'app-v12';
 const ASSETS = [
   '/index.html',
   '/admin-panel.html',
@@ -35,12 +35,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
 
   if (request.method !== 'GET') return;
-
-  // Не трогаем ответы с чужих origin (API, CDN)
   if (!request.url.startsWith(self.location.origin)) return;
 
   // HTML-страницы: сначала сеть, кэш — только если нет интернета
-  if (request.headers.get('accept').includes('text/html')) {
+  if ((request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       fetch(request)
         .then((response) => {
