@@ -3870,13 +3870,18 @@ if (location.hash === '#admin')openAdminCode();
         return attrs + ' style="' + extra + '"';
     }
 
-    // --- 1. Карточки в сетках и лентах: Главная, Каталог, Категория, Избранное, поиск ---
+       // --- 1. Карточки в сетках и лентах: Главная, Каталог, Категория, Избранное, поиск ---
     if (typeof cardHtml === 'function') {
         const _card = cardHtml;
         cardHtml = function(p, extra) {
             let h = _card(p, extra);
+            // на главном экране убираем 🔗 и ❤️ с карточек
+            if (currentTab === 'home') {
+                h = h.replace(/<button class="sharebtn"[\s\S]*?<\/button>/g, '')
+                     .replace(/<button class="heartbtn"[\s\S]*?<\/button>/g, '');
+            }
             if (p && p.img) h = h.replace(/<div class="pimg"([^>]*)>([\s\S]*?)<\/div>/, function(m, attrs, inner) {
-                const kept = (inner.match(/<(?:span class="(?:stockout|stkbadge)"|button class="(?:heartbtn|sharebtn)")[\s\S]*?<\/(?:span|button)>/g) || []).join('');
+                const kept = (inner.match(/<(?:span class="(?:stockout|stkbadge)"|button class="(?:heartbtn|sharebtn)"|button class="analogbtn")[\s\S]*?<\/(?:span|button)>/g) || []).join('');
                 return '<div class="pimg"' + withStyle(attrs, 'overflow:hidden') + '>' + imgTag(p.img) + kept + '</div>';
             });
             return h;
