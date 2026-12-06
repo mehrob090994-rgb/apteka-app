@@ -1777,13 +1777,10 @@
         function productHtml() {
             const p = byId(curProd);
             if (!p)return '<div class="empty">Товар не найден</div>';
-            const fav = S.fav.includes(p.id)?'❤️': '🤍';
             const inCart = S.cart.some(c => c.id === p.id);
             const st = stockOf(p.id);
             const analogs = analogsOf(p);
             return '<div class="topbar"><button class="ic" onclick="show(currentTab)">←</button><div style="flex:1"></div>'
-            +'<button class="ic" onclick="shareProduct(byId('+p.id+'))" title="Поделиться">🔗</button>'
-            +'<button class="ic" onclick="toggleFav('+p.id+')">'+fav+'</button></div>'
             +'<div class="pdbig" style="background:'+grad(p.cat)+'">'+p.em+(st === 0?'<span class="stockout" style="bottom:12px;left:12px">Нет в наличии</span>': '')+'</div>'
             +'<h1 style="font-size:18px;margin:14px 0 4px;line-height:1.3">'+p.name+'</h1>'
             +(p.subst !== '—'?'<div style="font-size:13px;color:#8a8f98;margin-bottom:4px">Активное вещество: '+p.subst+'</div>': '')
@@ -3855,7 +3852,7 @@ if (location.hash === '#admin')openAdminCode();
     }
 
     // перерисовать текущий экран сразу после старта
-    setTimeout(function() { try { rerender(); } catch (e) {} }, 50);
+    setTimeout(function() { try { rerender(); } catch (e) {} }, 25);
 })();
 </script>
 
